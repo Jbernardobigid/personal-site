@@ -5,8 +5,16 @@
     <link>https://www.jorgebernardo.tech/blog/</link>
     <description>Ensaios sobre tecnologia, identidade negra, ciclismo, carreira e empreendedorismo.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Fri, 27 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://www.jorgebernardo.tech/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>O Censo conta quantos somos, o samba lembra quem fomos</title>
+      <link>https://www.jorgebernardo.tech/blog/posts/2026-11-29-o-censo-conta-quantos-somos-o-samba-de-balde-de-gede-lima.html</link>
+      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-11-29-o-censo-conta-quantos-somos-o-samba-de-balde-de-gede-lima.html</guid>
+      <pubDate>Sun, 29 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Em Samba de Balde, Gêde Lima transforma o quintal em música. O Censo diz que somos 55,51% do país; a música guarda o que nenhuma planilha consegue contar.</description>
+      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-11-29-o-censo-conta-quantos-somos-o-samba-de-balde-de-gede-lima.jpg" length="214044" type="image/jpeg"/>
+    </item>
     <item>
       <title>300 mil a mais estudando para ensinar no Brasil</title>
       <link>https://www.jorgebernardo.tech/blog/posts/2026-11-27-trezentas-mil-pessoas-a-mais-escolheram-estudar-para-ensinar.html</link>
@@ -158,14 +166,6 @@
       <pubDate>Fri, 23 Oct 2026 12:00:00 GMT</pubDate>
       <description>A Meta removeu um vídeo do projeto Revelando, com MC Cabelinho, alegando uso de IA. A decisão foi revertida, mas a pergunta sobre quem a plataforma protege…</description>
       <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-10-23-um-video-jornalistico-sumiu-do-instagram-por-24-horas-a.jpg" length="144139" type="image/jpeg"/>
-    </item>
-    <item>
-      <title>Empreendedorismo negro além das feiras e dos dados</title>
-      <link>https://www.jorgebernardo.tech/blog/posts/2026-10-19-porto-alegre-teve-uma-feira-o-que-ela-diz-sobre.html</link>
-      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-10-19-porto-alegre-teve-uma-feira-o-que-ela-diz-sobre.html</guid>
-      <pubDate>Mon, 19 Oct 2026 12:00:00 GMT</pubDate>
-      <description>O BatukBaile reuniu marcas negras em Porto Alegre e revelou algo que os dados sobre empreendedorismo negro ainda não conseguem capturar direito.</description>
-      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-10-19-porto-alegre-teve-uma-feira-o-que-ela-diz-sobre.jpg" length="138961" type="image/jpeg"/>
     </item>
   </channel>
 </rss>

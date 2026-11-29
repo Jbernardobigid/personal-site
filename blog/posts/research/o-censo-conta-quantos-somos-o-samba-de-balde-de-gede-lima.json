@@ -1,0 +1,85 @@
+{
+  "topic": "IBGE população negra Brasil pretos e pardos percentual Síntese de Indicadores Sociais",
+  "slug": "o-censo-conta-quantos-somos-o-samba-de-balde-de-gede-lima",
+  "generated_at": "2026-11-29T12:00:43.772Z",
+  "sources": [
+    "https://www.geledes.org.br/como-estao-os-direitos-humanos-da-populacao-negra-uma-analise-dos-dados-do-censo-2022-ibge",
+    "https://www.iniciativaempresarial.com.br/a-classificacao-por-cor-ou-raca-no-brasil",
+    "https://www.instagram.com/p/Dfj97N-lesi",
+    "https://educa.ibge.gov.br/criancas/brasil/2848-nosso-povo/23072-um-brasil-preto-e-pardo.html",
+    "https://www.instagram.com/p/Df-vUGMt08j",
+    "https://www.gov.br/igualdaderacial/pt-br/composicao/secretaria-de-gestao-do-sistema-nacional-de-promocao-da-igualdade-racial/diretoria-de-avaliacao-monitoramento-e-gestao-da-informacao/informativos/Informe-edicao-censo-demogrfico2022.pdf/@@display-file/file",
+    "https://dippg.cefet-rj.br/pprer/attachments/article/81/192_Danielle%20Chaves%20de%20Oliveira.pdf",
+    "https://www.gov.br/igualdaderacial/pt-br/composicao/secretaria-de-gestao-do-sistema-nacional-de-promocao-da-igualdade-racial/diretoria-de-avaliacao-monitoramento-e-gestao-da-informacao/hub-igualdade-racial/populacao",
+    "https://biblioteca.ibge.gov.br/visualizacao/livros/liv102240.pdf",
+    "https://static.poder360.com.br/2024/12/sintese-indicadores-sociais-ibge-2024.pdf",
+    "https://educa.ibge.gov.br/jovens/conheca-o-brasil/populacao/18319-cor-ou-raca.html"
+  ],
+  "insights": [
+    "A população negra, composta por pretos e pardos, representa 55,51% da população residente no Brasil, superando a população branca em 12,05 pontos percentuais.",
+    "A população parda se tornou o maior grupo de cor ou raça no Brasil, com 45,34% dos habitantes.",
+    "As mulheres negras constituem 28,08% da população, enquanto os homens negros representam 27,44%.",
+    "As taxas de não contribuição para a população negra são significativamente superiores às da população branca, com 38,00% para pardos e 36,59% para pretos.",
+    "O crescimento da população negra foi de 54,2% desde o último censo em 2010."
+  ],
+  "stats": [
+    {
+      "value": "55,51%",
+      "context": "percentual da população negra (pretos e pardos) no Brasil segundo o Censo 2022",
+      "source": "https://www.geledes.org.br/como-estao-os-direitos-humanos-da-populacao-negra-uma-analise-dos-dados-do-censo-2022-ibge"
+    },
+    {
+      "value": "45,34%",
+      "context": "percentual da população parda no Brasil segundo o Censo 2022",
+      "source": "https://www.iniciativaempresarial.com.br/a-classificacao-por-cor-ou-raca-no-brasil"
+    },
+    {
+      "value": "10,17%",
+      "context": "percentual da população preta no Brasil segundo o Censo 2022",
+      "source": "https://www.iniciativaempresarial.com.br/a-classificacao-por-cor-ou-raca-no-brasil"
+    },
+    {
+      "value": "38,00%",
+      "context": "taxa de não contribuição da população parda",
+      "source": "https://www.geledes.org.br/como-estao-os-direitos-humanos-da-populacao-negra-uma-analise-dos-dados-do-censo-2022-ibge"
+    },
+    {
+      "value": "36,59%",
+      "context": "taxa de não contribuição da população preta",
+      "source": "https://www.geledes.org.br/como-estao-os-direitos-humanos-da-populacao-negra-uma-analise-dos-dados-do-censo-2022-ibge"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A população parda passou a ser o maior grupo de cor ou raça do Brasil.",
+      "attribution": "https://www.iniciativaempresarial.com.br/a-classificacao-por-cor-ou-raca-no-brasil"
+    },
+    {
+      "text": "Conhecer esse retrato é essencial para pensar políticas, oportunidades e educação.",
+      "attribution": "Faculdade de Piracanjuba (FAP)"
+    }
+  ],
+  "time_series": [
+    {
+      "year": 2010,
+      "value": 50.7,
+      "unit": "%",
+      "label": "percentual da população negra (pretos e pardos)"
+    },
+    {
+      "year": 2022,
+      "value": 55.5,
+      "unit": "%",
+      "label": "percentual da população negra (pretos e pardos)"
+    }
+  ],
+  "summary": "O Censo 2022 do IBGE revela que a população negra no Brasil, composta por pretos e pardos, representa 55,51% do total, com a população parda se destacando como o maior grupo étnico-racial. As disparidades sociais e econômicas entre a população negra e branca continuam a ser um desafio significativo.",
+  "pillar": "black-identity",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-11-29-o-censo-conta-quantos-somos-o-samba-de-balde-de-gede-lima.html",
+  "signal": {
+    "title": "Gêde Lima transforma o quintal em música e nos devolve a memória de quem fomos",
+    "source": "Mundo Negro",
+    "url": "https://mundonegro.inf.br/gede-lima-transforma-o-quintal-em-musica-e-nos-devolve-a-memoria-de-quem-fomos/",
+    "date": "2026-11-29T11:00:08.000Z"
+  }
+}
