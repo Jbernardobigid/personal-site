@@ -5,8 +5,16 @@
     <link>https://www.jorgebernardo.tech/blog/</link>
     <description>Ensaios sobre tecnologia, identidade negra, ciclismo, carreira e empreendedorismo.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Sun, 29 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://www.jorgebernardo.tech/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Três ministros negros na história do STF e um silêncio</title>
+      <link>https://www.jorgebernardo.tech/blog/posts/2026-12-01-tres-nomes-negros-em-toda-a-historia-do-stf-e-um-pedido-por.html</link>
+      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-12-01-tres-nomes-negros-em-toda-a-historia-do-stf-e-um-pedido-por.html</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Militantes pediram a Lula uma ministra negra no STF e ouviram elogios às mulheres; no Judiciário, negros são 28% dos servidores, mas 15% de quem julga.</description>
+      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-12-01-tres-nomes-negros-em-toda-a-historia-do-stf-e-um-pedido-por.jpg" length="111877" type="image/jpeg"/>
+    </item>
     <item>
       <title>O Censo conta quantos somos, o samba lembra quem fomos</title>
       <link>https://www.jorgebernardo.tech/blog/posts/2026-11-29-o-censo-conta-quantos-somos-o-samba-de-balde-de-gede-lima.html</link>
@@ -158,14 +166,6 @@
       <pubDate>Sun, 25 Oct 2026 12:00:00 GMT</pubDate>
       <description>O Brasil domina 45% do mercado de influência na América Latina, mas a renda desse mercado não chega igualmente a quem constrói a cultura que ele vende.</description>
       <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-10-25-a-creator-economy-cresceu-a-fatia-que-chega-aos-criadores.jpg" length="129645" type="image/jpeg"/>
-    </item>
-    <item>
-      <title>Quando a IA da Meta apaga jornalismo negro</title>
-      <link>https://www.jorgebernardo.tech/blog/posts/2026-10-23-um-video-jornalistico-sumiu-do-instagram-por-24-horas-a.html</link>
-      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-10-23-um-video-jornalistico-sumiu-do-instagram-por-24-horas-a.html</guid>
-      <pubDate>Fri, 23 Oct 2026 12:00:00 GMT</pubDate>
-      <description>A Meta removeu um vídeo do projeto Revelando, com MC Cabelinho, alegando uso de IA. A decisão foi revertida, mas a pergunta sobre quem a plataforma protege…</description>
-      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-10-23-um-video-jornalistico-sumiu-do-instagram-por-24-horas-a.jpg" length="144139" type="image/jpeg"/>
     </item>
   </channel>
 </rss>

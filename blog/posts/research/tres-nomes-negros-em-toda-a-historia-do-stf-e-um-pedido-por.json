@@ -1,0 +1,74 @@
+{
+  "topic": "percentual de ministros negros no Supremo Tribunal Federal histórico desigualdade racial no judiciário IBGE",
+  "slug": "tres-nomes-negros-em-toda-a-historia-do-stf-e-um-pedido-por",
+  "generated_at": "2026-12-01T12:00:44.852Z",
+  "sources": [
+    "https://www.agencialupa.org/jornalismo/2019/11/20/consciencia-negra-numeros-brasil",
+    "https://noticias.stf.jus.br/postsnoticias/reconhecer-papel-do-judiciario-na-desigualdade-racial-e-condicao-para-supera-la-afirma-fachin",
+    "https://www.geledes.org.br/governo-lula-tera-ate-10-chances-de-reduzir-desigualdade-racial-no-judiciario",
+    "https://www.congressoemfoco.com.br/artigo/115154/stf-reconhece-racismo-estrutural-mas-judiciario-permanece-branco",
+    "https://www.brasil247.com/poder/mulheres-retomam-defesa-de-indicacao-inedita-de-ministra-negra-ao-stf",
+    "https://portal.stf.jus.br/noticias/verNoticiaDetalhe.asp?idConteudo=497829&ori=1",
+    "https://editorajc.com.br/representatividade-racial-no-judiciario-brasileiro-no-seculo-xx",
+    "https://agorarn.com.br/ultimas/cnj-destaca-desigualdade-racial",
+    "https://www.instagram.com/p/DPw6Zw3j1LW"
+  ],
+  "insights": [
+    "Historicamente, apenas três ministros negros ocuparam uma cadeira no Supremo Tribunal Federal: Pedro Lessa, Hermenegildo de Barros e Joaquim Barbosa.",
+    "Em 2013, apenas 1,4% dos magistrados eram negros, enquanto 14,2% eram pardos, em contraste com 55% da população brasileira que se identifica como preta ou parda.",
+    "O Judiciário brasileiro, ao longo da história, não apenas foi um espectador da desigualdade racial, mas em muitos momentos, atuou como seu avalista.",
+    "Apenas 15% dos magistrados e 28% dos servidores do Judiciário são negros, apesar de representarem cerca de 55% da população brasileira.",
+    "O STF teve apenas três ministros negros em 134 anos de história, representando menos de 1% do total de ministros."
+  ],
+  "stats": [
+    {
+      "value": "1.4%",
+      "context": "percentual de magistrados que se declaram negros em 2013",
+      "source": "https://www.agencialupa.org/jornalismo/2019/11/20/consciencia-negra-numeros-brasil"
+    },
+    {
+      "value": "14.2%",
+      "context": "percentual de magistrados que se declaram pardos em 2013",
+      "source": "https://www.agencialupa.org/jornalismo/2019/11/20/consciencia-negra-numeros-brasil"
+    },
+    {
+      "value": "15%",
+      "context": "percentual de magistrados que são negros atualmente",
+      "source": "https://noticias.stf.jus.br/postsnoticias/reconhecer-papel-do-judiciario-na-desigualdade-racial-e-condicao-para-supera-la-afirma-fachin"
+    },
+    {
+      "value": "28%",
+      "context": "percentual de servidores do Judiciário que são negros",
+      "source": "https://noticias.stf.jus.br/postsnoticias/reconhecer-papel-do-judiciario-na-desigualdade-racial-e-condicao-para-supera-la-afirma-fachin"
+    },
+    {
+      "value": "55%",
+      "context": "percentual da população brasileira que se identifica como preta ou parda",
+      "source": "https://www.agencialupa.org/jornalismo/2019/11/20/consciencia-negra-numeros-brasil"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Precisamos parar, olhar e fazer com que essas instituições sejam inclusivas.",
+      "attribution": "Irapuã Santana, advogado e doutor em direito"
+    },
+    {
+      "text": "Reconhecê-lo é condição para superá-lo.",
+      "attribution": "Ministro Fachin"
+    },
+    {
+      "text": "Temos um Supremo Tribunal que, por 135 anos, manteve estruturas de desigualdade social.",
+      "attribution": "Stephane Ramos da Costa, coordenadora do Movimento Mulheres Negras Decidem"
+    }
+  ],
+  "time_series": [],
+  "summary": "A representação de ministros negros no Supremo Tribunal Federal é historicamente baixa, com apenas três indivíduos ocupando cargos ao longo de 134 anos. Apesar de a população negra e parda representar 55% do total no Brasil, a presença de negros no Judiciário é desproporcionalmente baixa, refletindo uma desigualdade racial persistente que o sistema judicial ainda enfrenta.",
+  "pillar": "black-identity",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-01-tres-nomes-negros-em-toda-a-historia-do-stf-e-um-pedido-por.html",
+  "signal": {
+    "title": "Lula ouve pedidos para escolha de ministra negra no STF durante ato pela igualdade racial",
+    "source": "Mundo Negro",
+    "url": "https://mundonegro.inf.br/lula-evita-comentar-indicacao-mulher-negra-stf/",
+    "date": "2026-11-30T23:07:22.000Z"
+  }
+}

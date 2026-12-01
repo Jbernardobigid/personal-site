@@ -1,13 +1,6 @@
 {
   "used": [
     {
-      "titleKey": "ao longo da minha carreira aprendi a sonhar conta jayane borges gerente senior d",
-      "url": "https://mundonegro.inf.br/jayane-borges-carreira-aprendi-a-sonhar/",
-      "pillar": "career-growth",
-      "title": "“Ao longo da minha carreira, aprendi a sonhar.”, conta Jayane Borges, gerente sênior de Estratégia Corporativa da Natura",
-      "recordedAt": "2026-10-01T12:02:00.666Z"
-    },
-    {
       "titleKey": "inteligencia artificial e o que esta em jogo nas eleicoes",
       "url": "https://www.geledes.org.br/inteligencia-artificial-e-o-que-esta-em-jogo-nas-eleicoes/",
       "pillar": "technology",
@@ -209,6 +202,13 @@
       "pillar": "black-identity",
       "title": "Gêde Lima transforma o quintal em música e nos devolve a memória de quem fomos",
       "recordedAt": "2026-11-29T12:02:13.088Z"
+    },
+    {
+      "titleKey": "lula ouve pedidos para escolha de ministra negra no stf durante ato pela igualda",
+      "url": "https://mundonegro.inf.br/lula-evita-comentar-indicacao-mulher-negra-stf/",
+      "pillar": "black-identity",
+      "title": "Lula ouve pedidos para escolha de ministra negra no STF durante ato pela igualdade racial",
+      "recordedAt": "2026-12-01T12:02:24.884Z"
     }
   ]
 }
