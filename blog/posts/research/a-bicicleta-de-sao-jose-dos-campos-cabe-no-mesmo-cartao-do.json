@@ -1,0 +1,70 @@
+{
+  "topic": "Bike SJC sistema de bicicletas compartilhadas São José dos Campos número de viagens usuários estatísticas",
+  "slug": "a-bicicleta-de-sao-jose-dos-campos-cabe-no-mesmo-cartao-do",
+  "generated_at": "2026-12-03T12:00:50.365Z",
+  "sources": [
+    "https://www.sjc.sp.gov.br/noticias/2026/dezembro/01/bike-sjc-supera-427-mil-viagens-com-mais-de-300-km-de-ciclovias",
+    "https://www.sjc.sp.gov.br/noticias/2026/abril/16/sao-jose-reforca-vocacao-como-cidade-amiga-da-bicicleta",
+    "https://www.meon.com.br/noticias/vale-do-paraiba-regiao/sao-jose-dos-campos/bike-sjc-427-mil-viagens-bilhete-unico-ciclovias-sao-jose-dos-campos",
+    "https://www.instagram.com/p/Dgafre8llvL",
+    "https://www.instagram.com/p/DgaIQ5ZFp67",
+    "https://www.facebook.com/fmsjc/posts/em-s%C3%A3o-jos%C3%A9-dos-campos-no-vale-do-para%C3%ADba-quem-usa-o-%C3%B4nibus-pode-completar-o-tra/1731713594988309",
+    "https://www.bikesjc.com.br",
+    "https://www.youtube.com/watch?v=dM3F7V06P5A",
+    "https://www.bikesjc.com.br/termo/termodeuso.pdf"
+  ],
+  "insights": [
+    "O sistema Bike SJC registrou 427.598 viagens acumuladas até outubro de 2026.",
+    "Em outubro, foram realizadas 17.413 viagens, representando um aumento de 7,2% em relação a setembro.",
+    "Cerca de 90% das viagens até outubro utilizaram passes vinculados ao Bilhete Único.",
+    "Os trajetos de até 30 minutos representaram 82,5% dos usos analisados.",
+    "A malha cicloviária da cidade conta com 311,5 quilômetros."
+  ],
+  "stats": [
+    {
+      "value": "7,2%",
+      "context": "aumento no número de viagens em outubro em relação a setembro",
+      "source": "https://www.meon.com.br/noticias/vale-do-paraiba-regiao/sao-jose-dos-campos/bike-sjc-427-mil-viagens-bilhete-unico-ciclovias-sao-jose-dos-campos"
+    },
+    {
+      "value": "90%",
+      "context": "percentual de viagens que utilizaram passes vinculados ao Bilhete Único",
+      "source": "https://www.sjc.sp.gov.br/noticias/2026/dezembro/01/bike-sjc-supera-427-mil-viagens-com-mais-de-300-km-de-ciclovias"
+    },
+    {
+      "value": "82,5%",
+      "context": "percentual de trajetos de até 30 minutos entre os usos analisados",
+      "source": "https://www.sjc.sp.gov.br/noticias/2026/dezembro/01/bike-sjc-supera-427-mil-viagens-com-mais-de-300-km-de-ciclovias"
+    },
+    {
+      "value": "427.598",
+      "context": "total de viagens acumuladas até outubro de 2026",
+      "source": "https://www.sjc.sp.gov.br/noticias/2026/dezembro/01/bike-sjc-supera-427-mil-viagens-com-mais-de-300-km-de-ciclovias"
+    },
+    {
+      "value": "44.502",
+      "context": "número de usuários cadastrados até outubro de 2026",
+      "source": "https://www.sjc.sp.gov.br/noticias/2026/dezembro/01/bike-sjc-supera-427-mil-viagens-com-mais-de-300-km-de-ciclovias"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "O Bike SJC, sistema de bicicletas compartilhadas da Prefeitura integrado ao transporte público, encerrou outubro com 427.598 viagens acumuladas.",
+      "attribution": "Prefeitura de São José dos Campos"
+    },
+    {
+      "text": "Cerca de 90% das viagens feitas até outubro utilizaram passes vinculados ao Bilhete Único.",
+      "attribution": "Prefeitura de São José dos Campos"
+    }
+  ],
+  "time_series": [],
+  "summary": "O sistema Bike SJC de São José dos Campos tem mostrado um crescimento significativo, com mais de 427 mil viagens acumuladas e um aumento de 7,2% nas viagens em outubro em comparação a setembro. A integração com o Bilhete Único tem sido um fator importante, com 90% das viagens utilizando esse recurso.",
+  "pillar": "cycling",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-03-a-bicicleta-de-sao-jose-dos-campos-cabe-no-mesmo-cartao-do.html",
+  "signal": {
+    "title": "Bike SJC ultrapassa 427 mil viagens e impulsiona mobilidade integrada em São José dos Campos",
+    "source": "T7news",
+    "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPYW84OG90N3R3MEVhc0txYlVuTndxZG1McmN6MWVxUDN2ZGdkeG5URUNnQjlVMGtzLWQtckVsM3hscWVLbHVHbktRUG9UTlgtOS13RVZWMkVYVFpYMHhaUXF6QjhaaGhsVTNtV1daUnlzektkRFQzUlZaanI0M2VPZE1rMXZvQjM4MDhoQk56dkJ2R01ycVpSZUFWeE1BVWZVWmJhYlFmaUFZbVRFYnQzRHloYi1WbnV0QWNOV08tWQ?oc=5",
+    "date": "2026-12-03T10:51:00.000Z"
+  }
+}
