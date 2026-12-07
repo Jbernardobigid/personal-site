@@ -1,0 +1,96 @@
+{
+  "topic": "dados IBGE população negra Brasil saúde mental racismo percentual pretos e pardos",
+  "slug": "fanon-tem-cinco-livros-em-portugues-e-a-gente-costuma-parar",
+  "generated_at": "2026-12-07T12:00:52.169Z",
+  "sources": [
+    "https://www.geledes.org.br/impacto-do-racismo-na-saude-mental",
+    "https://agenciabrasil.ebc.com.br/direitos-humanos/noticia/2024-11/preconceito-e-discriminacao-atingem-70-dos-negros-aponta-pesquisa",
+    "https://agenciabrasil.ebc.com.br/direitos-humanos/noticia/2025-05/quase-85-da-populacao-preta-afirma-ter-sofrido-discriminacao-racial",
+    "https://equidaderacialesaude.org.br",
+    "https://www.atribunamt.com.br/esfera-nacional/brasilmundo/2026/04/populacao-negra-se-torna-maioria-no-brasil-indica-levantamento-do-ibge",
+    "https://scielosp.org/article/sausoc/2017.v26n1/100-114",
+    "https://www.synergiaconsultoria.com.br/fique-por-dentro/populacao-negra-no-brasil",
+    "https://agenciabrasil.ebc.com.br/economia/noticia/2023-12/censo-2022-populacao-parda-supera-branca-pela-1a-vez",
+    "http://brasil500anos.ibge.gov.br/territorio-brasileiro-e-povoamento/negros/populacao-negra-no-brasil.html",
+    "https://www.bbc.com/portuguese/articles/c4nyekzdd16o.amp"
+  ],
+  "insights": [
+    "A população negra, composta por pretos e pardos, representa 55,5% da população brasileira, totalizando 112,7 milhões de pessoas.",
+    "72,9% dos moradores de favelas são pretos ou pardos, evidenciando a concentração dessa população em áreas vulneráveis.",
+    "85% da população preta afirma ter sofrido discriminação racial, refletindo a persistência do racismo na sociedade brasileira.",
+    "O risco de homicídio para pessoas negras é 2,7 vezes maior do que para pessoas não negras, segundo o Atlas da Violência.",
+    "A taxa de desemprego entre pretos (8,4%) e pardos (8%) é superior à de brancos (5,6%), indicando desigualdade no mercado de trabalho."
+  ],
+  "stats": [
+    {
+      "value": "55,5%",
+      "context": "percentual da população brasileira que se declara negra (pretos e pardos)",
+      "source": "https://agenciabrasil.ebc.com.br/direitos-humanos/noticia/2024-11/preconceito-e-discriminacao-atingem-70-dos-negros-aponta-pesquisa"
+    },
+    {
+      "value": "72,9%",
+      "context": "percentual de moradores de favelas que são pretos ou pardos",
+      "source": "https://agenciabrasil.ebc.com.br/direitos-humanos/noticia/2025-05/quase-85-da-populacao-preta-afirma-ter-sofrido-discriminacao-racial"
+    },
+    {
+      "value": "85%",
+      "context": "percentual da população preta que afirma ter sofrido discriminação racial",
+      "source": "https://agenciabrasil.ebc.com.br/direitos-humanos/noticia/2025-05/quase-85-da-populacao-preta-afirma-ter-sofrido-discriminacao-racial"
+    },
+    {
+      "value": "2,7x",
+      "context": "maior risco de homicídio para pessoas negras em comparação a pessoas não negras",
+      "source": "https://www.geledes.org.br/impacto-do-racismo-na-saude-mental"
+    },
+    {
+      "value": "8,4%",
+      "context": "taxa de desemprego entre pretos",
+      "source": "https://agenciabrasil.ebc.com.br/direitos-humanos/noticia/2025-05/quase-85-da-populacao-preta-afirma-ter-sofrido-discriminacao-racial"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A população negra no Brasil, composta por pessoas pretas e pardas, soma cerca de 112,7 milhões de pessoas.",
+      "attribution": "https://www.synergiaconsultoria.com.br/fique-por-dentro/populacao-negra-no-brasil"
+    },
+    {
+      "text": "Os dados mostram onde devem ser concentrados esforços de combate à discriminação.",
+      "attribution": "https://www.geledes.org.br/impacto-do-racismo-na-saude-mental"
+    }
+  ],
+  "time_series": [
+    {
+      "year": 2010,
+      "value": 7.6,
+      "unit": "%",
+      "label": "percentual da população que se declara preta"
+    },
+    {
+      "year": 2022,
+      "value": 10.2,
+      "unit": "%",
+      "label": "percentual da população que se declara preta"
+    },
+    {
+      "year": 2010,
+      "value": 43.1,
+      "unit": "%",
+      "label": "percentual da população que se declara parda"
+    },
+    {
+      "year": 2022,
+      "value": 45.3,
+      "unit": "%",
+      "label": "percentual da população que se declara parda"
+    }
+  ],
+  "summary": "A população negra no Brasil, composta por pretos e pardos, representa uma maioria significativa, com 55,5% da população total. Apesar de seu crescimento e representatividade, essa população enfrenta desafios graves, como discriminação racial e desigualdade no acesso a oportunidades de emprego e segurança.",
+  "pillar": "black-identity",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-07-fanon-tem-cinco-livros-em-portugues-e-a-gente-costuma-parar.html",
+  "signal": {
+    "title": "Conheça os livros de Fanon, autor de Pele negra, máscaras brancas",
+    "source": "Mundo Negro",
+    "url": "https://mundonegro.inf.br/conheca-os-livros-de-fanon-autor-de-pele-negra-mascaras-brancas/",
+    "date": "2026-12-06T16:00:06.000Z"
+  }
+}

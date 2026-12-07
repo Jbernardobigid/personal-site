@@ -5,8 +5,16 @@
     <link>https://www.jorgebernardo.tech/blog/</link>
     <description>Ensaios sobre tecnologia, identidade negra, ciclismo, carreira e empreendedorismo.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Sat, 05 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://www.jorgebernardo.tech/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Fanon tem cinco livros e a gente para no primeiro</title>
+      <link>https://www.jorgebernardo.tech/blog/posts/2026-12-07-fanon-tem-cinco-livros-em-portugues-e-a-gente-costuma-parar.html</link>
+      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-12-07-fanon-tem-cinco-livros-em-portugues-e-a-gente-costuma-parar.html</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <description>O Mundo Negro listou os cinco livros de Frantz Fanon em português. Parar em Pele negra, máscaras brancas é ler o diagnóstico e deixar a receita na estante.</description>
+      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-12-07-fanon-tem-cinco-livros-em-portugues-e-a-gente-costuma-parar.jpg" length="76310" type="image/jpeg"/>
+    </item>
     <item>
       <title>135 anos de espera e ainda pedem calma no STF</title>
       <link>https://www.jorgebernardo.tech/blog/posts/2026-12-05-desde-1891-a-mulher-negra-espera-uma-cadeira-no-stf-e-em.html</link>
@@ -158,14 +166,6 @@
       <pubDate>Sat, 31 Oct 2026 12:00:00 GMT</pubDate>
       <description>Valéria Conceição tem 20 anos no mercado da beleza. A trajetória dela revela algo que os dados sobre liderança negra ainda não sabem nomear direito.</description>
       <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-10-31-valeria-conceicao-disse-carreguem-suas-origens-com-muito.jpg" length="78968" type="image/jpeg"/>
-    </item>
-    <item>
-      <title>Mulheres negras, carreira e a lacuna que persiste</title>
-      <link>https://www.jorgebernardo.tech/blog/posts/2026-10-29-125-vagas-239-milhoes-de-fora-a-contradicao-que-o-mercado-de.html</link>
-      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-10-29-125-vagas-239-milhoes-de-fora-a-contradicao-que-o-mercado-de.html</guid>
-      <pubDate>Thu, 29 Oct 2026 12:00:00 GMT</pubDate>
-      <description>Um programa gratuito para mulheres negras expõe uma contradição brutal: o mercado celebra diversidade, mas os números mostram quem ele ainda empurra para fora.</description>
-      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-10-29-125-vagas-239-milhoes-de-fora-a-contradicao-que-o-mercado-de.jpg" length="125288" type="image/jpeg"/>
     </item>
   </channel>
 </rss>
