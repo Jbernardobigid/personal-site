@@ -1,0 +1,87 @@
+{
+  "topic": "percentual de executivos negros em cargos de liderança no Brasil ocupação gerencial por cor ou raça IBGE",
+  "slug": "alberto-cordeiro-trata-a-carreira-como-plano-estrategico",
+  "generated_at": "2026-12-09T12:00:48.617Z",
+  "sources": [
+    "https://www.instagram.com/p/DgBULbpG7Zc",
+    "https://www.gazetadopovo.com.br/ideias/presenca-de-executivos-negros-nas-empresas-brasileiras-deveria-ser-8-vezes-maior-brpb53zd4cg47tz4zeqg9jy6z",
+    "https://agenciabrasil.ebc.com.br/economia/noticia/2026-11/pretos-e-pardos-ocupam-apenas-307-dos-cargos-gerenciais-mostra-ibge",
+    "https://exame.com/brasil/maioria-no-brasil-negros-ganham-ate-42-menos-que-brancos-no-brasil-diz-ibge",
+    "https://biblioteca.ibge.gov.br/visualizacao/livros/liv101972_informativo.pdf",
+    "https://www.termometrodapolitica.com.br/politica/noticia/2025/03/28/representatividade-em-cargos-de-lideranca-do-executivo-avanca-no-brasil-mas-desigualdade-persiste",
+    "https://www.opovo.com.br/noticias/brasil/2025/03/28/participacao-de-negros-e-indigenas-no-executivo-sobe-para-39.html",
+    "https://cedra.org.br/conjuntos-de-dados/populacao-economicamente-ativa-ocupada-em-cargos-de-gerencia-por-sexo-e-raca-cor",
+    "https://agenciadenoticias.ibge.gov.br/media/com_mediaibge/arquivos/ded2949e6fb4ddf386c7e61f06afcd73.pdf"
+  ],
+  "insights": [
+    "Pessoas pretas ou pardas representam 55,1% da população ocupada no Brasil, mas ocupam apenas 30,7% dos cargos gerenciais.",
+    "A população branca, que corresponde a 43,8% dos trabalhadores, concentra 67,4% das posições de liderança.",
+    "A presença de executivos negros nas 500 maiores empresas do Brasil é de apenas 4,7% nos postos de direção e 6,3% nos cargos de gerência.",
+    "Em 2021, a população ocupada preta ou parda estava presente em apenas 29,5% dos cargos gerenciais.",
+    "A desigualdade racial persiste, com pessoas negras ganhando até 42% menos que brancos."
+  ],
+  "stats": [
+    {
+      "value": "30,7%",
+      "context": "percentual de cargos gerenciais ocupados por pessoas pretas ou pardas",
+      "source": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-11/pretos-e-pardos-ocupam-apenas-307-dos-cargos-gerenciais-mostra-ibge"
+    },
+    {
+      "value": "4,7%",
+      "context": "percentual de postos de direção ocupados por negros nas 500 maiores empresas",
+      "source": "https://www.gazetadopovo.com.br/ideias/presenca-de-executivos-negros-nas-empresas-brasileiras-deveria-ser-8-vezes-maior-brpb53zd4cg47tz4zeqg9jy6z"
+    },
+    {
+      "value": "67,4%",
+      "context": "percentual de cargos gerenciais ocupados por brancos",
+      "source": "https://exame.com/brasil/maioria-no-brasil-negros-ganham-ate-42-menos-que-brancos-no-brasil-diz-ibge"
+    },
+    {
+      "value": "29,5%",
+      "context": "percentual de cargos gerenciais ocupados por pessoas pretas ou pardas em 2021",
+      "source": "https://biblioteca.ibge.gov.br/visualizacao/livros/liv101972_informativo.pdf"
+    },
+    {
+      "value": "42%",
+      "context": "diferença salarial entre negros e brancos",
+      "source": "https://exame.com/brasil/maioria-no-brasil-negros-ganham-ate-42-menos-que-brancos-no-brasil-diz-ibge"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A presença de executivos negros nas 500 maiores empresas do Brasil é de apenas 4,7% nos postos de direção.",
+      "attribution": "Instituto Ethos"
+    },
+    {
+      "text": "O retrato da disparidade está no estudo Desigualdades Sociais por Cor ou Raça no Brasil.",
+      "attribution": "IBGE"
+    },
+    {
+      "text": "A população ocupada preta ou parda estava presente em apenas 29,5% dos cargos gerenciais.",
+      "attribution": "IBGE"
+    }
+  ],
+  "time_series": [
+    {
+      "year": 2021,
+      "value": 29.5,
+      "unit": "%",
+      "label": "percentual de cargos gerenciais ocupados por pessoas pretas ou pardas"
+    },
+    {
+      "year": 2025,
+      "value": 30.7,
+      "unit": "%",
+      "label": "percentual de cargos gerenciais ocupados por pessoas pretas ou pardas"
+    }
+  ],
+  "summary": "Os dados revelam uma significativa desigualdade racial na ocupação de cargos de liderança no Brasil, onde pessoas pretas ou pardas, apesar de serem a maioria da população trabalhadora, ocupam uma minoria dos cargos gerenciais. A presença de executivos negros em posições de direção é alarmantemente baixa, refletindo as disparidades persistentes no mercado de trabalho.",
+  "pillar": "career-growth",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-09-alberto-cordeiro-trata-a-carreira-como-plano-estrategico.html",
+  "signal": {
+    "title": "“A vivência de um profissional negro vira habilidade no mundo corporativo”: diretor da Natura, Alberto Cordeiro fala sobre estratégia, performance e liderança negra",
+    "source": "Mundo Negro",
+    "url": "https://mundonegro.inf.br/a-vivencia-de-um-profissional-negro-vira-habilidade-no-mundo-corporativo-diretor-da-natura-alberto-cordeiro-fala-sobre-estrategia-performance-e-lideranca-negra/",
+    "date": "2026-12-09T04:12:04.000Z"
+  }
+}
