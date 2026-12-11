@@ -1,0 +1,71 @@
+{
+  "topic": "inovação no setor público brasileiro dados de governo digital serviços públicos online percentual IBGE TIC Governo Eletrônico",
+  "slug": "luana-ozemela-entrou-na-sala-que-vai-definir-o-que-e-um",
+  "generated_at": "2026-12-11T12:00:43.754Z",
+  "sources": [
+    "https://www.cetic.br/media/docs/publicacoes/2/TIC_eGOV_2017_livro_eletronico.pdf",
+    "https://mindconsulting.com.br/2026/07/governo-digital-govtech-brasil-servicos-ia-2026-2",
+    "https://books.scielo.org/id/hk62f/pdf/pinho-9788523218775-10.pdf",
+    "https://www.latinatrade.com/blog/tecnologia-digital-no-setor-publico-transformando-governos.html",
+    "https://diariodoacionista.com.br/acesso-digital-a-bancos-e-servicos-publicos-bate-recorde-no-brasil-apontam-dados-do-ibge",
+    "https://www.gov.br/governodigital/pt-br/estrategias-e-governanca-digital/rede-nacional-de-governo-digital/mapa/boletim-mapa-de-governo-digital-2022_1a-edicao.pdf",
+    "https://www.mandatoai.app/blog/transformacao-digital-setor-publico-brasileiro-2024-2026",
+    "https://www.youtube.com/watch?v=AljveeZyuiE",
+    "https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/Primeiros_Meses_3a_parte.pdf",
+    "https://www.researchgate.net/publication/390912980_Inclusao_digital_um_desafio_para_a_implantacao_do_governo_digital_no_Brasil"
+  ],
+  "insights": [
+    "98% dos governos locais com mais de 500 mil habitantes possuem perfil ou conta em redes sociais.",
+    "Mais de 80% dos serviços públicos no Brasil estão digitalizados, com 160 milhões de usuários na plataforma Gov.br.",
+    "36 milhões de brasileiros ainda não têm acesso à internet, o que representa um desafio para a inclusão digital.",
+    "O Brasil ocupa a 1ª posição em e-governança na América Latina, segundo a pesquisa da ONU.",
+    "91% das prefeituras oferecem pelo menos um serviço online, conforme a pesquisa TIC Governo Eletrônico de 2023."
+  ],
+  "stats": [
+    {
+      "value": "80%",
+      "context": "percentual de serviços públicos digitalizados no Brasil",
+      "source": "https://mindconsulting.com.br/2026/07/governo-digital-govtech-brasil-servicos-ia-2026-2"
+    },
+    {
+      "value": "36 milhões",
+      "context": "número de brasileiros sem acesso à internet",
+      "source": "https://diariodoacionista.com.br/acesso-digital-a-bancos-e-servicos-publicos-bate-recorde-no-brasil-apontam-dados-do-ibge"
+    },
+    {
+      "value": "160 milhões+",
+      "context": "número de usuários da plataforma Gov.br",
+      "source": "https://mindconsulting.com.br/2026/07/governo-digital-govtech-brasil-servicos-ia-2026-2"
+    },
+    {
+      "value": "91%",
+      "context": "percentual de prefeituras que oferecem pelo menos um serviço online",
+      "source": "https://www.gov.br/governodigital/pt-br/estrategias-e-governanca-digital/rede-nacional-de-governo-digital/mapa/boletim-mapa-de-governo-digital-2022_1a-edicao.pdf"
+    },
+    {
+      "value": "1º lugar",
+      "context": "posição do Brasil em e-governança na América Latina",
+      "source": "https://mindconsulting.com.br/2026/07/governo-digital-govtech-brasil-servicos-ia-2026-2"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A transformação digital do setor público brasileiro já saiu da fase de portais informativos.",
+      "attribution": "https://www.latinatrade.com/blog/tecnologia-digital-no-setor-publico-transformando-governos.html"
+    },
+    {
+      "text": "A pandemia de Covid-19 colocou em voga a necessidade de digitalização dos serviços públicos.",
+      "attribution": "https://www.gov.br/governodigital/pt-br/estrategias-e-governanca-digital/rede-nacional-de-governo-digital/mapa/boletim-mapa-de-governo-digital-2022_1a-edicao.pdf"
+    }
+  ],
+  "time_series": [],
+  "summary": "O setor público brasileiro tem avançado significativamente na digitalização de serviços, com a maioria das prefeituras oferecendo serviços online e um grande número de usuários na plataforma Gov.br. No entanto, a inclusão digital ainda é um desafio, com milhões de brasileiros sem acesso à internet.",
+  "pillar": "technology",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-11-luana-ozemela-entrou-na-sala-que-vai-definir-o-que-e-um.html",
+  "signal": {
+    "title": "Luana Ozemela integra comitê consultivo de novo fundo do BID ao lado de Nobel de Economia",
+    "source": "Mundo Negro",
+    "url": "https://mundonegro.inf.br/luana-ozemela-comite-consultivo-fundo-bid/",
+    "date": "2026-12-09T19:21:11.000Z"
+  }
+}

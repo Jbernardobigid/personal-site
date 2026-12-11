@@ -5,8 +5,16 @@
     <link>https://www.jorgebernardo.tech/blog/</link>
     <description>Ensaios sobre tecnologia, identidade negra, ciclismo, carreira e empreendedorismo.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://www.jorgebernardo.tech/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Luana Ozemela na sala que define o Estado digital</title>
+      <link>https://www.jorgebernardo.tech/blog/posts/2026-12-11-luana-ozemela-entrou-na-sala-que-vai-definir-o-que-e-um.html</link>
+      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-12-11-luana-ozemela-entrou-na-sala-que-vai-definir-o-que-e-um.html</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Luana Ozemela entrou no comitê de um fundo do BID para modernizar serviços públicos, e a métrica precisa contar os 36 milhões de brasileiros sem internet.</description>
+      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-12-11-luana-ozemela-entrou-na-sala-que-vai-definir-o-que-e-um.jpg" length="136000" type="image/jpeg"/>
+    </item>
     <item>
       <title>A carreira como plano e as cadeiras da diretoria</title>
       <link>https://www.jorgebernardo.tech/blog/posts/2026-12-09-alberto-cordeiro-trata-a-carreira-como-plano-estrategico.html</link>
@@ -158,14 +166,6 @@
       <pubDate>Tue, 03 Nov 2026 12:00:00 GMT</pubDate>
       <description>A Ciclocidade abre 30 vagas para discutir mobilidade e política em dezembro. Por trás do número pequeno, há uma pergunta enorme: quem tem direito à cidade…</description>
       <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-11-03-territorios-completos-quando-a-dificuldade-de-pedalar-vira.jpg" length="196690" type="image/jpeg"/>
-    </item>
-    <item>
-      <title>Carreira depois dos 40: escolher o terreno certo</title>
-      <link>https://www.jorgebernardo.tech/blog/posts/2026-11-01-aline-chermoula-nao-reinventou-a-carreira-ela-escolheu-o.html</link>
-      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-11-01-aline-chermoula-nao-reinventou-a-carreira-ela-escolheu-o.html</guid>
-      <pubDate>Sun, 01 Nov 2026 12:00:00 GMT</pubDate>
-      <description>A trajetória de Aline Chermoula, chef e pesquisadora da cozinha afrodiaspórica, revela que a grande virada de carreira raramente é sobre mudar de área.</description>
-      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-11-01-aline-chermoula-nao-reinventou-a-carreira-ela-escolheu-o.jpg" length="192672" type="image/jpeg"/>
     </item>
   </channel>
 </rss>
