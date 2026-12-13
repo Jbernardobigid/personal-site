@@ -1,0 +1,110 @@
+{
+  "topic": "Saeb 2023 desempenho por raça cor alunos ensino fundamental proficiência Português Matemática IBGE INEP",
+  "slug": "toda-media-e-uma-decisao-de-projeto-e-a-do-saeb-deixou-a",
+  "generated_at": "2026-12-13T12:00:53.537Z",
+  "sources": [
+    "https://static.poder360.com.br/2025/04/estudo-aprendizagemna-educacaobasica-todospelaeducacao-28abr2025.pdf",
+    "https://files.alapop.org/alap/SerieInvestigaciones/Serie12/Serie12_Art9.pdf",
+    "https://revistatopicos.com.br/artigos/desempenho-no-saeb-em-lingua-portuguesa-de-estudantes-do-9-ano-do-ensino-fundamental-da-rede-estadual-da-bahia-indicadores-educacionais-2021-2026-com-enfase-nos-colegios-estaduais-de-salvador",
+    "https://portaliede.org.br/avaliacao/qedu-traz-dados-de-aprendizado-adequado-no-saeb-por-cor-raca-e-nivel-socioeconomico",
+    "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/saeb/avaliacao-traz-panorama-em-lingua-portuguesa-e-matematica",
+    "https://download.inep.gov.br/ideb/apresentacao_ideb_2023.pdf",
+    "https://www.fundacaotelefonicavivo.org.br/notas-tecnicas/saeb-2023-dados-interpretacao-cautela",
+    "https://todospelaeducacao.org.br/wordpress/wp-content/uploads/2025/04/estudo-aprendizagem-na-educacao-basica-no-brasil-pos-pandemia-todos-pela-educacaodocx.pdf"
+  ],
+  "insights": [
+    "A diferença nos níveis de aprendizado adequado entre grupos raciais aumentou de 9,6 pontos percentuais em 2013 para 14,1 pontos percentuais em 2023 em Língua Portuguesa.",
+    "Em Matemática, a diferença aumentou de 6,2 pontos percentuais em 2013 para 8,6 pontos percentuais em 2023.",
+    "A média de proficiência em Língua Portuguesa para o 9º ano em 2023 foi de 258,8 pontos, enquanto na rede pública foi de 252,9 pontos.",
+    "A proficiência em Matemática no 9º ano caiu de 263,0 pontos em 2019 para 257,1 pontos em 2023, com a rede pública apresentando 249,9 pontos.",
+    "Apenas 8% dos estudantes pretos e indígenas alcançaram o patamar de aprendizado considerado adequado em Matemática."
+  ],
+  "stats": [
+    {
+      "value": "14,1%",
+      "context": "aumento da diferença nos níveis de aprendizado adequado em Língua Portuguesa entre grupos raciais de 2013 a 2023",
+      "source": "https://static.poder360.com.br/2025/04/estudo-aprendizagemna-educacaobasica-todospelaeducacao-28abr2025.pdf"
+    },
+    {
+      "value": "8,6%",
+      "context": "aumento da diferença nos níveis de aprendizado adequado em Matemática entre grupos raciais de 2013 a 2023",
+      "source": "https://static.poder360.com.br/2025/04/estudo-aprendizagemna-educacaobasica-todospelaeducacao-28abr2025.pdf"
+    },
+    {
+      "value": "258,8",
+      "context": "média de proficiência em Língua Portuguesa para o 9º ano em 2023",
+      "source": "https://revistatopicos.com.br/artigos/desempenho-no-saeb-em-lingua-portuguesa-de-estudantes-do-9-ano-do-ensino-fundamental-da-rede-estadual-da-bahia-indicadores-educacionais-2021-2026-com-enfase-nos-colegios-estaduais-de-salvador"
+    },
+    {
+      "value": "257,1",
+      "context": "média de proficiência em Matemática para o 9º ano em 2023",
+      "source": "https://revistatopicos.com.br/artigos/desempenho-no-saeb-em-lingua-portuguesa-de-estudantes-do-9-ano-do-ensino-fundamental-da-rede-estadual-da-bahia-indicadores-educacionais-2021-2026-com-enfase-nos-colegios-estaduais-de-salvador"
+    },
+    {
+      "value": "8%",
+      "context": "percentual de estudantes pretos e indígenas com aprendizado adequado em Matemática",
+      "source": "https://portaliede.org.br/avaliacao/qedu-traz-dados-de-aprendizado-adequado-no-saeb-por-cor-raca-e-nivel-socioeconomico"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A diferença entre grupos quando analisa-se a aprendizagem considerada adequada aumentou durante a última década.",
+      "attribution": "Todos Pela Educação"
+    },
+    {
+      "text": "Os números revelam o tamanho das desigualdades no País e os desafios do ensino de Matemática.",
+      "attribution": "QEdu"
+    },
+    {
+      "text": "Os resultados de aprendizagem apurados pelo Saeb refletem os níveis de aprendizagem demonstrados pelo conjunto de estudantes.",
+      "attribution": "Inep"
+    }
+  ],
+  "time_series": [
+    {
+      "year": 2013,
+      "value": 9.6,
+      "unit": "p.p.",
+      "label": "diferença nos níveis de aprendizado adequado em Língua Portuguesa"
+    },
+    {
+      "year": 2023,
+      "value": 14.1,
+      "unit": "p.p.",
+      "label": "diferença nos níveis de aprendizado adequado em Língua Portuguesa"
+    },
+    {
+      "year": 2013,
+      "value": 6.2,
+      "unit": "p.p.",
+      "label": "diferença nos níveis de aprendizado adequado em Matemática"
+    },
+    {
+      "year": 2023,
+      "value": 8.6,
+      "unit": "p.p.",
+      "label": "diferença nos níveis de aprendizado adequado em Matemática"
+    },
+    {
+      "year": 2023,
+      "value": 258.8,
+      "unit": "pontos",
+      "label": "média de proficiência em Língua Portuguesa para o 9º ano"
+    },
+    {
+      "year": 2023,
+      "value": 257.1,
+      "unit": "pontos",
+      "label": "média de proficiência em Matemática para o 9º ano"
+    }
+  ],
+  "summary": "Os dados do Saeb 2023 revelam um aumento nas disparidades de aprendizado entre grupos raciais no Brasil, especialmente em Língua Portuguesa e Matemática. A média de proficiência em Língua Portuguesa para o 9º ano foi de 258,8 pontos, enquanto em Matemática houve uma queda significativa para 257,1 pontos.",
+  "pillar": "technology",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-13-toda-media-e-uma-decisao-de-projeto-e-a-do-saeb-deixou-a.html",
+  "signal": {
+    "title": "Boletim de análise: Ler o Saeb pelas lentes da equidade",
+    "source": "Geledés",
+    "url": "https://www.geledes.org.br/boletim-de-analise-ler-o-saeb-pelas-lentes-da-equidade/",
+    "date": "2026-12-11T18:43:19.000Z"
+  }
+}
