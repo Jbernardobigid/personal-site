@@ -1,0 +1,64 @@
+{
+  "topic": "segregação racial residencial Região Metropolitana de Salvador Censo 2022 Afro-Cebrap índice de segregação dados",
+  "slug": "o-mapa-da-segregacao-de-salvador-tambem-e-o-mapa-onde-os",
+  "generated_at": "2026-12-15T12:00:46.507Z",
+  "sources": [
+    "https://pautabr.com/noticia/manual_20261208_84",
+    "https://agenciabrasil.ebc.com.br/direitos-humanos/noticia/2026-12/mapa-interativo-mostra-cidades-com-maior-segregacao-racial-no-pais",
+    "https://www.instagram.com/p/Dg5QgxPFgHj",
+    "https://onorteonline.com/mapa-da-segregacao-entenda-como-a-populacao-se-distribui-por-cor-raca-em-todo-o-pais",
+    "https://tvsimbrasil.com.br/brasil/noticias/noticia/2026/12/13/nova-lima-niteroi-vitoria-lideram-ranking-segregacao-racial",
+    "https://www.facebook.com/agenciabrasil.ebc/posts/segrega%C3%A7%C3%A3o-racial-a-regi%C3%A3o-metropolitana-de-salvador-capital-da-bahia-tem-a-maio/1621958139968352",
+    "https://brsa.org.br/wp-content/uploads/Anais/2026/549359.pdf",
+    "https://www.instagram.com/p/Dg02-Nkj1B2",
+    "https://www.diariodocentrodomundo.com.br/essencial/salvador-lidera-segregacao-racial-mapa-nacional",
+    "https://www.instagram.com/p/Dg7e4YSEX_D"
+  ],
+  "insights": [
+    "A Região Metropolitana de Salvador tem a maior segregação racial do Brasil, conforme o índice do Afro-Cebrap.",
+    "O Mapa da Segregação revela que Salvador apresenta a maior separação entre vizinhanças de pessoas negras e brancas.",
+    "Entre as cidades com mais de 100 mil habitantes, Nova Lima, Niterói e Vitória têm os maiores enclaves brancos.",
+    "Na região metropolitana de Salvador, 86,2% dos vizinhos de uma pessoa negra também são negros.",
+    "A segregação racial em Salvador se mantém estável, com maior intensidade entre pretos e brancos."
+  ],
+  "stats": [
+    {
+      "value": "86,2%",
+      "context": "dos vizinhos de uma pessoa negra também são negros.",
+      "source": "https://www.instagram.com/p/Dg02-Nkj1B2"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A Região Metropolitana de Salvador tem a maior segregação racial do Brasil.",
+      "attribution": "Agência Brasil"
+    },
+    {
+      "text": "O Mapa da Segregação mostra a proporção de negros e brancos em cada setor censitário.",
+      "attribution": "Afro-Cebrap"
+    }
+  ],
+  "time_series": [
+    {
+      "year": 2010,
+      "value": 0,
+      "unit": "%",
+      "label": "índice de segregação racial"
+    },
+    {
+      "year": 2022,
+      "value": 0,
+      "unit": "%",
+      "label": "índice de segregação racial"
+    }
+  ],
+  "summary": "A Região Metropolitana de Salvador é reconhecida como a mais segregada racialmente do Brasil, com dados do Mapa da Segregação do Afro-Cebrap. A análise dos Censos de 2010 e 2022 revela uma separação significativa entre as populações negras e brancas, com a persistência de enclaves brancos em cidades como Nova Lima, Niterói e Vitória.",
+  "pillar": "technology",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-15-o-mapa-da-segregacao-de-salvador-tambem-e-o-mapa-onde-os.html",
+  "signal": {
+    "title": "Salvador tem a região mais segregada do país, aponta Afro-Cebrap",
+    "source": "Mundo Negro",
+    "url": "https://mundonegro.inf.br/salvador-tem-a-regiao-mais-segregada-do-pais-aponta-afro-cebrap/",
+    "date": "2026-12-14T13:12:10.000Z"
+  }
+}
