@@ -5,8 +5,16 @@
     <link>https://www.jorgebernardo.tech/blog/</link>
     <description>Ensaios sobre tecnologia, identidade negra, ciclismo, carreira e empreendedorismo.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Tue, 15 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://www.jorgebernardo.tech/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Dionne Warwick e a saída escrita com a própria mão</title>
+      <link>https://www.jorgebernardo.tech/blog/posts/2026-12-17-dionne-warwick-escreveu-a-carta-de-saida-com-a-propria-mao-e.html</link>
+      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-12-17-dionne-warwick-escreveu-a-carta-de-saida-com-a-propria-mao-e.html</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Dionne Warwick encerrou quase 66 anos de palco com uma carta aos fãs. A lição para quem passou dos 40 é tratar a saída da carreira como parte do projeto.</description>
+      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-12-17-dionne-warwick-escreveu-a-carta-de-saida-com-a-propria-mao-e.jpg" length="200212" type="image/jpeg"/>
+    </item>
     <item>
       <title>Segregação em Salvador vira variável de algoritmo</title>
       <link>https://www.jorgebernardo.tech/blog/posts/2026-12-15-o-mapa-da-segregacao-de-salvador-tambem-e-o-mapa-onde-os.html</link>
@@ -158,14 +166,6 @@
       <pubDate>Mon, 09 Nov 2026 12:00:00 GMT</pubDate>
       <description>Helen Borgens tomou posse no Itamaraty aos 25 anos. A data da posse não é o começo da carreira: é a prova de tudo que veio antes e do que ainda está por vir.</description>
       <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-11-09-helen-borgens-chegou-ao-itamaraty-aos-25-o-que-isso-diz.jpg" length="146848" type="image/jpeg"/>
-    </item>
-    <item>
-      <title>Levar seu filho ao festival é um ato de paternidade</title>
-      <link>https://www.jorgebernardo.tech/blog/posts/2026-11-07-levo-meu-filho-ao-omode-e-entendo-que-presenca-tambem-e.html</link>
-      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-11-07-levo-meu-filho-ao-omode-e-entendo-que-presenca-tambem-e.html</guid>
-      <pubDate>Sat, 07 Nov 2026 12:00:00 GMT</pubDate>
-      <description>Levar um filho a um festival de arte e cultura negra não é passeio. É uma escolha sobre o que ele vai carregar quando você não estiver por perto.</description>
-      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-11-07-levo-meu-filho-ao-omode-e-entendo-que-presenca-tambem-e.jpg" length="151058" type="image/jpeg"/>
     </item>
   </channel>
 </rss>

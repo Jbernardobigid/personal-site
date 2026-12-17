@@ -1,0 +1,100 @@
+{
+  "topic": "taxa de participação de pessoas com 40 anos ou mais no mercado de trabalho brasileiro IBGE PNAD Contínua",
+  "slug": "dionne-warwick-escreveu-a-carta-de-saida-com-a-propria-mao-e",
+  "generated_at": "2026-12-17T12:00:52.058Z",
+  "sources": [
+    "https://corecondf.org.br/os-impactos-do-envelhecimento-populacional-sobre-a-estrutura-etaria-da-forca-de-trabalho-no-brasil",
+    "https://www.youtube.com/watch?v=YR6gSYizmKc",
+    "https://observatoriotrabalho.mg.gov.br/html%20boletins/PNADC2%20%2B%20Caged6%202024.pdf?_t=1724871316",
+    "https://downloads.fipe.org.br/publicacoes/bif/bif514-19-27.pdf",
+    "https://ibre.fgv.br/blog-da-conjuntura-economica/artigos/reflexos-do-envelhecimento-da-populacao-brasileira-na-taxa-de",
+    "https://portais.santoandre.sp.gov.br/casadotrabalhador/wp-content/uploads/sites/33/2026/04/Boletim-do-Mercado-de-Trabalho-SA_Edicao-marco-2026.pdf",
+    "https://www.instagram.com/p/DfXfpbPF4y0",
+    "https://www.bcb.gov.br/content/ri/relatorioinflacao/202406/ri202406b2p.pdf"
+  ],
+  "insights": [
+    "A participação de pessoas com 40 anos ou mais na força de trabalho brasileira cresceu de 39,5% para 45,1% entre 2012 e 2022.",
+    "Em 2025, os trabalhadores com 40 anos ou mais representavam 47,8% dos trabalhadores formais no Brasil.",
+    "As contratações de profissionais com 40 anos ou mais cresceram 32% entre janeiro e agosto de 2026 em comparação ao mesmo período de 2022.",
+    "Projeções indicam que a participação de trabalhadores com 40 anos ou mais deve subir para 54,4% até 2060.",
+    "No segundo trimestre de 2024, a participação dos trabalhadores com 40 anos ou mais era de 45,1%."
+  ],
+  "stats": [
+    {
+      "value": "45,1%",
+      "context": "participação de pessoas com 40 anos ou mais na força de trabalho em 2022",
+      "source": "https://corecondf.org.br/os-impactos-do-envelhecimento-populacional-sobre-a-estrutura-etaria-da-forca-de-trabalho-no-brasil"
+    },
+    {
+      "value": "47,8%",
+      "context": "representação de trabalhadores com 40 anos ou mais entre os trabalhadores formais em 2025",
+      "source": "https://www.youtube.com/watch?v=YR6gSYizmKc"
+    },
+    {
+      "value": "32%",
+      "context": "crescimento nas contratações de profissionais com 40 anos ou mais entre janeiro e agosto de 2026 em relação ao mesmo período de 2022",
+      "source": "https://portais.santoandre.sp.gov.br/casadotrabalhador/wp-content/uploads/sites/33/2026/04/Boletim-do-Mercado-de-Trabalho-SA_Edicao-marco-2026.pdf"
+    },
+    {
+      "value": "54,4%",
+      "context": "projeção da participação de trabalhadores com 40 anos ou mais até 2060",
+      "source": "https://corecondf.org.br/os-impactos-do-envelhecimento-populacional-sobre-a-estrutura-etaria-da-forca-de-trabalho-no-brasil"
+    },
+    {
+      "value": "45,1%",
+      "context": "participação de trabalhadores com 40 anos ou mais no segundo trimestre de 2024",
+      "source": "https://observatoriotrabalho.mg.gov.br/html%20boletins/PNADC2%20%2B%20Caged6%202024.pdf?_t=1724871316"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A presença de profissionais com mais de 40 anos está ganhando cada vez mais espaço no mercado de trabalho.",
+      "attribution": "Fonte: https://www.youtube.com/watch?v=YR6gSYizmKc"
+    },
+    {
+      "text": "Os trabalhadores com 40 anos ou mais já representam quase metade dos trabalhadores com carteira assinada no Brasil.",
+      "attribution": "Fonte: https://www.youtube.com/watch?v=YR6gSYizmKc"
+    }
+  ],
+  "time_series": [
+    {
+      "year": 2012,
+      "value": 39.5,
+      "unit": "%",
+      "label": "participação de pessoas com 40 anos ou mais na força de trabalho"
+    },
+    {
+      "year": 2022,
+      "value": 45.1,
+      "unit": "%",
+      "label": "participação de pessoas com 40 anos ou mais na força de trabalho"
+    },
+    {
+      "year": 2025,
+      "value": 47.8,
+      "unit": "%",
+      "label": "representação de trabalhadores com 40 anos ou mais entre os trabalhadores formais"
+    },
+    {
+      "year": 2024,
+      "value": 45.1,
+      "unit": "%",
+      "label": "participação de trabalhadores com 40 anos ou mais no segundo trimestre"
+    },
+    {
+      "year": 2060,
+      "value": 54.4,
+      "unit": "%",
+      "label": "projeção da participação de trabalhadores com 40 anos ou mais"
+    }
+  ],
+  "summary": "A participação de pessoas com 40 anos ou mais no mercado de trabalho brasileiro tem crescido significativamente nos últimos anos, passando de 39,5% em 2012 para 45,1% em 2022. Projeções indicam que essa tendência deve continuar, com uma expectativa de alcançar 54,4% até 2060.",
+  "pillar": "career-growth",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-17-dionne-warwick-escreveu-a-carta-de-saida-com-a-propria-mao-e.html",
+  "signal": {
+    "title": "Dionne Warwick anuncia aposentadoria dos palcos aos 86 anos",
+    "source": "Mundo Negro",
+    "url": "https://mundonegro.inf.br/dionne-warwick-anuncia-aposentadoria-dos-palcos-aos-86-anos/",
+    "date": "2026-12-16T12:35:04.000Z"
+  }
+}
