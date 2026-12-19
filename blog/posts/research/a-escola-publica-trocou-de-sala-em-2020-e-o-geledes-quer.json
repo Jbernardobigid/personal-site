@@ -1,0 +1,62 @@
+{
+  "topic": "plataformização da educação escolas públicas uso de plataformas digitais dados TIC Educação estudantes negros",
+  "slug": "a-escola-publica-trocou-de-sala-em-2020-e-o-geledes-quer",
+  "generated_at": "2026-12-19T12:00:40.000Z",
+  "sources": [
+    "https://www.fundacaotelefonicavivo.org.br/noticias/plataformizacao-da-educacao-conheca-os-desafios-de-um-processo-que-chegou-para-ficar-2",
+    "https://www.nic.br/noticia/na-midia/plataformizacao-da-educacao-e-o-ataque-a-soberania-digital",
+    "http://educa.fcc.org.br/scielo.php?pid=S2448-35832025000100226&script=sci_arttext&tlng=en",
+    "http://educa.fcc.org.br/scielo.php?script=sci_arttext&pid=S2448-35832025000100226",
+    "https://blogdaboitempo.com.br/2026/07/05/plataformas-digitais-na-educacao-da-dependencia-tecnologica-a-autonomia-democratica-da-educacao-publica",
+    "https://www.scielo.br/j/edufor/a/WNDVmxnhScgB4jhkKxhVcXD?format=html&lang=pt",
+    "https://www.scielo.br/j/edufor/a/WNDVmxnhScgB4jhkKxhVcXD?lang=pt",
+    "https://www.fundacaotelefonicavivo.org.br/notas-tecnicas/pesquisa-tic-educacao-2023",
+    "https://cetic.br/media/docs/publicacoes/2/20211124200326/tic_educacao_2020_livro_eletronico.pdf",
+    "https://porvir.org/estudo-alerta-para-mudancas-necessarias-nas-parcerias-entre-plataformas-digitais-e-escolas",
+    "https://bdta.abcd.usp.br/bitstreams/b8e74f95-8de1-44a9-b8e1-852650cabf21"
+  ],
+  "insights": [
+    "A pandemia de COVID-19 forçou 80% das escolas estaduais a adotarem plataformas digitais como Google Meet, Zoom ou Microsoft Teams em 2020.",
+    "A pesquisa TIC Educação de 2019 revelou que apenas 14% das escolas públicas utilizavam plataformas de ensino a distância antes da pandemia.",
+    "A desigualdade de conectividade é um desafio significativo, especialmente em escolas públicas, onde apenas 55% tinham acesso à internet em 2023.",
+    "O uso de tecnologias das 'Big Techs' é predominante, com um uso majoritariamente instrumental das Tecnologias Digitais da Informação e Comunicação.",
+    "A precarização do trabalho docente tem se intensificado com a adoção de plataformas digitais na educação."
+  ],
+  "stats": [
+    {
+      "value": "80%",
+      "context": "percentual de escolas estaduais que adotaram plataformas digitais durante a pandemia em 2020",
+      "source": "https://www.fundacaotelefonicavivo.org.br/noticias/plataformizacao-da-educacao-conheca-os-desafios-de-um-processo-que-chegou-para-ficar-2"
+    },
+    {
+      "value": "14%",
+      "context": "percentual de escolas públicas que utilizavam plataformas de ensino a distância em 2019",
+      "source": "https://www.fundacaotelefonicavivo.org.br/noticias/plataformizacao-da-educacao-conheca-os-desafios-de-um-processo-que-chegou-para-ficar-2"
+    },
+    {
+      "value": "55%",
+      "context": "percentual de escolas públicas com acesso à internet em 2023",
+      "source": "https://www.fundacaotelefonicavivo.org.br/notas-tecnicas/pesquisa-tic-educacao-2023"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A digitalização da educação vai aprofundar processos de centralização decisória e dependência tecnológica.",
+      "attribution": "Cássio José de Oliveira Silva, Blog da Boitempo"
+    },
+    {
+      "text": "Os algoritmos das plataformas que usam IA são opacos: não se sabe como as plataformas efetivamente utilizam os dados.",
+      "attribution": "Estudo sobre parcerias entre plataformas digitais e escolas, PORVIR"
+    }
+  ],
+  "time_series": [],
+  "summary": "A plataformização da educação no Brasil, acelerada pela pandemia de COVID-19, trouxe à tona desafios como a desigualdade de conectividade e a precarização do trabalho docente. A predominância de tecnologias das 'Big Techs' e a necessidade de uma governança democrática dos sistemas educacionais digitais são questões centrais que precisam ser abordadas.",
+  "pillar": "learning",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-19-a-escola-publica-trocou-de-sala-em-2020-e-o-geledes-quer.html",
+  "signal": {
+    "title": "Geledés inicia projeto sobre a plataformização da educação como violação do direito à educação de qualidade",
+    "source": "Geledés",
+    "url": "https://www.geledes.org.br/geledes-inicia-projeto-sobre-a-plataformizacao-da-educacao-como-violacao-do-direito-a-educacao-de-qualidade/",
+    "date": "2026-12-17T20:41:40.000Z"
+  }
+}
