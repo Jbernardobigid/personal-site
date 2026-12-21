@@ -1,0 +1,83 @@
+{
+  "topic": "uso de bicicleta no Brasil estatísticas deslocamentos casa-trabalho IBGE PNAD ciclovias quilometragem",
+  "slug": "thong-nhat-ganhou-a-manchete-do-transporte-ecologico-os-44",
+  "generated_at": "2026-12-21T12:00:43.473Z",
+  "sources": [
+    "https://www.gazetasp.com.br/mobilidade/nos-cinco-primeiros-anos-de-contrato-rodovia-do-litoral-de-sp-tera-mais-de-r-500-milhoes-em-obras-de-melhoria-para-abrigar-a-maior-ciclovia-do-brasil",
+    "https://www.scielo.br/j/rsp/a/3hzKJwbS5T4gLPVWXHrjFqx?lang=pt&format=pdf",
+    "https://observatoriodabicicleta.org.br/percentual-antp",
+    "https://valor.globo.com/patrocinado/pressworks/noticia/2025/10/24/brasileiros-passam-ate-2h-no-transito-e-ebikes-ganham-forca-como-alternativa-real.ghtml",
+    "https://repositorio.ipea.gov.br/bitstreams/9978caf8-6987-4dad-a781-35b9011f857b/download",
+    "https://agenciadenoticias.ibge.gov.br/media/com_mediaibge/arquivos/eb6833eb8d1aa7d4f77b9b38cd20fbdb.pdf",
+    "https://educa.ibge.gov.br/professores/educa-atividades/23137-as-medidas-da-nossa-viagem.html",
+    "https://www.instagram.com/p/DQakt72jZcc",
+    "https://www.gov.br/cidades/pt-br/central-de-conteudos/publicacoes/mobilidade-urbana/copy_of_CTR_Bicicleta.pdf"
+  ],
+  "insights": [
+    "Cerca de 4,4 milhões de brasileiros utilizam a bicicleta como principal meio de transporte para o trabalho.",
+    "Um terço dos homens e mulheres empregados se desloca a pé ou de bicicleta, sendo mais comum entre os mais pobres e em áreas menos desenvolvidas.",
+    "Em 2019, 23,6% da população ocupada nas cidades brasileiras se deslocava a pé ou de bicicleta.",
+    "A mobilidade ativa tem apresentado uma trajetória de queda generalizada nas cidades de todas as Grandes Regiões do Brasil.",
+    "Ciclovias e ciclofaixas estão sendo implementadas em São Paulo, com mais de 139 quilômetros de infraestrutura cicloviária planejada."
+  ],
+  "stats": [
+    {
+      "value": "6,2%",
+      "context": "percentual de trabalhadores que utilizam a bicicleta como meio principal de transporte",
+      "source": "https://www.gov.br/cidades/pt-br/central-de-conteudos/publicacoes/mobilidade-urbana/copy_of_CTR_Bicicleta.pdf"
+    },
+    {
+      "value": "31,8%",
+      "context": "percentual de trabalhadores que utilizam automóvel para ir ao trabalho",
+      "source": "https://valor.globo.com/patrocinado/pressworks/noticia/2025/10/24/brasileiros-passam-ate-2h-no-transito-e-e-bikes-ganham-forca-como-alternativa-real.ghtml"
+    },
+    {
+      "value": "23,6%",
+      "context": "percentual da população ocupada que se deslocava a pé ou de bicicleta em 2019",
+      "source": "https://repositorio.ipea.gov.br/bitstreams/9978caf8-6987-4dad-a781-35b9011f857b/download"
+    },
+    {
+      "value": "16,2%",
+      "context": "percentual da população ocupada nas regiões metropolitanas que se deslocava a pé ou de bicicleta em 2019",
+      "source": "https://repositorio.ipea.gov.br/bitstreams/9978caf8-6987-4dad-a781-35b9011f857b/download"
+    },
+    {
+      "value": "4,4 milhões",
+      "context": "número de brasileiros que utilizam a bicicleta como principal meio de transporte para o trabalho",
+      "source": "https://www.gazetasp.com.br/mobilidade/nos-cinco-primeiros-anos-de-contrato-rodovia-do-litoral-de-sp-tera-mais-de-r-500-milhoes-em-obras-de-melhoria-para-abrigar-a-maior-ciclovia-do-brasil"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A redução da mobilidade ativa no país se reflete, em alguma medida, na redução do uso da bicicleta.",
+      "attribution": "https://repositorio.ipea.gov.br/bitstreams/9978caf8-6987-4dad-a781-35b9011f857b/download"
+    },
+    {
+      "text": "Ciclovias protegidas são infraestruturas cicloviárias fisicamente separadas do tráfego motorizado.",
+      "attribution": "https://observatoriodabicicleta.org.br/percentual-antp"
+    }
+  ],
+  "time_series": [
+    {
+      "year": 2019,
+      "value": 23.6,
+      "unit": "%",
+      "label": "percentual da população ocupada que se deslocava a pé ou de bicicleta"
+    },
+    {
+      "year": 2019,
+      "value": 16.2,
+      "unit": "%",
+      "label": "percentual da população ocupada nas regiões metropolitanas que se deslocava a pé ou de bicicleta"
+    }
+  ],
+  "summary": "A utilização da bicicleta como meio de transporte no Brasil está em crescimento, com cerca de 4,4 milhões de pessoas utilizando-a para deslocamentos ao trabalho. No entanto, a mobilidade ativa, que inclui deslocamentos a pé e de bicicleta, tem mostrado uma tendência de queda, especialmente nas áreas urbanas e regiões metropolitanas.",
+  "pillar": "cycling",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-21-thong-nhat-ganhou-a-manchete-do-transporte-ecologico-os-44.html",
+  "signal": {
+    "title": "O transporte ecológico está mudando o jogo, Thong Nhat está se transformando.",
+    "source": "Vietnam.vn",
+    "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPWTBLUmx0aGpFZVVKTVhqUkFvYnhMQ2RJQi1obmhxT21oSGsxWmhrUExSaUZ0TWYyNFN3Zmwwdm5vLThsQ1R0MEhORUpOcDh5VVVTV1V2N2QwdkQyRU1NbTlwRW5aVUhwaHAwTFZFNS1xZUpqWGFXdndUT0Fxb0pOaV80Tk84QTZ0RzFv?oc=5",
+    "date": "2026-12-21T11:52:56.000Z"
+  }
+}
