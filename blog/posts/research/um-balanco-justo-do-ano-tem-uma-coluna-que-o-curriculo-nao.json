@@ -1,0 +1,121 @@
+{
+  "topic": "desemprego pessoas negras 40 anos ou mais Brasil IBGE PNAD Contínua taxa de desocupação por cor ou raça",
+  "slug": "um-balanco-justo-do-ano-tem-uma-coluna-que-o-curriculo-nao",
+  "generated_at": "2026-12-23T12:00:56.129Z",
+  "sources": [
+    "https://agenciadenoticias.ibge.gov.br/media/com_mediaibge/arquivos/f1f70503096a2d751a1d5801f9edf231.pdf",
+    "https://www.dieese.org.br/boletimespecial/2024/conscienciaNegra.pdf",
+    "https://agenciabrasil.ebc.com.br/economia/noticia/2023-05/desemprego-e-maior-entre-mulheres-e-negros-diz-ibge",
+    "https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/46676-pnad-continua-trimestral-desocupacao-sobe-em-15-das-27-ufs-no-1-trimestre-de-2026",
+    "https://revistacenarium.com.br/pesquisa-afirma-que-taxa-de-desocupacao-e-maior-entre-mulheres-pretos-e-pardos",
+    "https://prefeitura-rio.github.io/riodeempregos",
+    "https://www.gazetadigital.com.br/editorias/economia/taxa-de-desemprego-de-pretos-e-55-maior-que-a-de-brancos-revela-ibge/846767",
+    "https://borainvestir.b3.com.br/noticias/mercado/taxa-de-desemprego-fica-em-79-indice-e-o-menor-em-10-anos",
+    "https://www.fcc.org.br/fcc-noticia/raca-genero-educacao-somente-50-das-pessoas-pretas-concluiram-o-ensino-basico-no-brasil-segundo-ibge",
+    "https://www.osul.com.br/brasil-tem-11-milhao-em-busca-de-emprego-ha-dois-anos-ou-mais-diz-o-ibge/amp"
+  ],
+  "insights": [
+    "A taxa de desocupação para indivíduos negros entre 40 e 59 anos foi de 7,6% no primeiro trimestre de 2026, superando a média nacional de 6,1%.",
+    "Historicamente, a taxa de desemprego para pessoas negras é superior à dos não negros, com uma taxa de 8,0% para negros em comparação a 5,5% para não negros no segundo trimestre de 2024.",
+    "A taxa de desocupação entre mulheres negras e pardas é significativamente maior, com 11,3% para pretos e 10,1% para pardos no primeiro trimestre de 2023.",
+    "A diferença na taxa de desemprego entre pretos e brancos é de 55%, evidenciando a desigualdade racial no mercado de trabalho.",
+    "A taxa de desocupação para pessoas com ensino médio incompleto é de 10,8%, indicando que a educação impacta diretamente na empregabilidade."
+  ],
+  "stats": [
+    {
+      "value": "5.6%",
+      "context": "taxa de desocupação para a faixa etária de 40 a 59 anos no primeiro trimestre de 2026",
+      "source": "https://agenciabrasil.ebc.com.br/economia/noticia/2023-05/desemprego-e-maior-entre-mulheres-e-negros-diz-ibge"
+    },
+    {
+      "value": "7.6%",
+      "context": "taxa de desocupação para indivíduos negros no primeiro trimestre de 2026",
+      "source": "https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/46676-pnad-continua-trimestral-desocupacao-sobe-em-15-das-27-ufs-no-1-trimestre-de-2026"
+    },
+    {
+      "value": "8.0%",
+      "context": "taxa de desocupação para negros no segundo trimestre de 2024",
+      "source": "https://www.dieese.org.br/boletimespecial/2024/conscienciaNegra.pdf"
+    },
+    {
+      "value": "5.5%",
+      "context": "taxa de desocupação para não negros no segundo trimestre de 2024",
+      "source": "https://www.dieese.org.br/boletimespecial/2024/conscienciaNegra.pdf"
+    },
+    {
+      "value": "11.3%",
+      "context": "taxa de desocupação para mulheres que se autodeclaram pretas no primeiro trimestre de 2023",
+      "source": "https://revistacenarium.com.br/pesquisa-afirma-que-taxa-de-desocupacao-e-maior-entre-mulheres-pretos-e-pardos"
+    },
+    {
+      "value": "10.1%",
+      "context": "taxa de desocupação para mulheres que se autodeclaram pardas no primeiro trimestre de 2023",
+      "source": "https://revistacenarium.com.br/pesquisa-afirma-que-taxa-de-desocupacao-e-maior-entre-mulheres-pretos-e-pardos"
+    },
+    {
+      "value": "55%",
+      "context": "diferença na taxa de desemprego entre pretos e brancos",
+      "source": "https://www.gazetadigital.com.br/editorias/economia/taxa-de-desemprego-de-pretos-e-55-maior-que-a-de-brancos-revela-ibge/846767"
+    },
+    {
+      "value": "10.8%",
+      "context": "taxa de desocupação para pessoas com ensino médio incompleto",
+      "source": "https://agenciabrasil.ebc.com.br/economia/noticia/2023-05/desemprego-e-maior-entre-mulheres-e-negros-diz-ibge"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A taxa de desocupação da população negra é sempre superior à do restante dos trabalhadores.",
+      "attribution": "DIEESE"
+    },
+    {
+      "text": "O mercado de trabalho talvez seja um dos meios onde a discriminação racial e a desigualdade sejam mais evidentes.",
+      "attribution": "DIEESE"
+    },
+    {
+      "text": "A taxa das mulheres é 50% maior do que a dos homens.",
+      "attribution": "Alessandra Brito, IBGE"
+    }
+  ],
+  "time_series": [
+    {
+      "year": 2024,
+      "value": 8,
+      "unit": "%",
+      "label": "taxa de desocupação para negros"
+    },
+    {
+      "year": 2024,
+      "value": 5.5,
+      "unit": "%",
+      "label": "taxa de desocupação para não negros"
+    },
+    {
+      "year": 2023,
+      "value": 11.3,
+      "unit": "%",
+      "label": "taxa de desocupação para mulheres pretas"
+    },
+    {
+      "year": 2023,
+      "value": 10.1,
+      "unit": "%",
+      "label": "taxa de desocupação para mulheres pardas"
+    },
+    {
+      "year": 2026,
+      "value": 5.6,
+      "unit": "%",
+      "label": "taxa de desocupação para a faixa etária de 40 a 59 anos"
+    }
+  ],
+  "summary": "A taxa de desemprego entre pessoas negras no Brasil é significativamente mais alta do que a média nacional, refletindo desigualdades históricas e estruturais. Em particular, mulheres negras e pardas enfrentam taxas de desocupação alarmantes, evidenciando a interseccionalidade entre raça e gênero no mercado de trabalho.",
+  "pillar": "career-growth",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-23-um-balanco-justo-do-ano-tem-uma-coluna-que-o-curriculo-nao.html",
+  "signal": {
+    "title": "Como planejar a carreira, buscar vagas e pedir aumento em 2027",
+    "source": "Mundo Negro",
+    "url": "https://mundonegro.inf.br/como-planejar-a-carreira-buscar-vagas-e-pedir-aumento-em-2027/",
+    "date": "2026-12-22T17:40:48.000Z"
+  }
+}
