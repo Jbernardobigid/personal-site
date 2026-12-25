@@ -1,0 +1,69 @@
+{
+  "topic": "percentual de escolas que trabalham história e cultura afro-brasileira e africana conforme Lei 10.639 censo escolar INEP",
+  "slug": "a-nova-lei-quer-as-mulheres-negras-no-curriculo-e-menos-de-1",
+  "generated_at": "2026-12-25T12:00:48.957Z",
+  "sources": [
+    "https://contee.org.br/consciencia-negra-a-valorizacao-da-heranca-africana-como-ato-de-justica-social",
+    "https://www.ufem.com.br/blog/historia-cultura-afro-brasileira",
+    "https://convivaeducacao.org.br/fique_atento/4102",
+    "https://www2.camara.leg.br/atividade-legislativa/comissoes/comissoes-temporarias/especiais/57a-legislatura/comissao-especial-sobre-o-plano-nacional-de-educacao-decenio-2024-2034-pl-2614-24/apresentacoes-em-eventos/ZARAMEC.pdf",
+    "https://alana.org.br/lei-10639-ensino",
+    "https://editalequidaderacial.ceert.org.br/pdf/plano.pdf",
+    "http://www.anuario.todospelaeducacao.org.br/2024/capitulo-10-erer.html",
+    "https://revistageo.com.br/revgeo/pt_BR/article/view/2095"
+  ],
+  "insights": [
+    "A implementação da Lei 10.639/2003, que obriga o ensino da história e cultura afro-brasileira, é inconsistente, com apenas 17% das escolas aplicando a lei.",
+    "71% das secretarias municipais de educação realizam pouca ou nenhuma ação para efetivar a lei, enquanto apenas 29% realizam ações consistentes.",
+    "A população negra e parda representa entre 55% e 56% dos brasileiros, tornando a história e cultura afro-brasileira parte central da identidade nacional.",
+    "Apenas 1,5% dos gestores escolares e 0,92% dos docentes têm formação continuada sobre educação das relações étnico-raciais e história e cultura afro-brasileira.",
+    "A maioria das escolas não possui material didático adequado para o ensino das relações étnico-raciais."
+  ],
+  "stats": [
+    {
+      "value": "17%",
+      "context": "percentual de escolas que aplicam a Lei 10.639/2003",
+      "source": "https://contee.org.br/consciencia-negra-a-valorizacao-da-heranca-africana-como-ato-de-justica-social"
+    },
+    {
+      "value": "71%",
+      "context": "percentual de secretarias municipais que realizam pouca ou nenhuma ação para efetivar a lei",
+      "source": "https://convivaeducacao.org.br/fique_atento/4102"
+    },
+    {
+      "value": "29%",
+      "context": "percentual de secretarias que realizam ações consistentes para garantir a implementação da lei",
+      "source": "https://alana.org.br/lei-10639-ensino"
+    },
+    {
+      "value": "1.5%",
+      "context": "percentual de gestores escolares com formação continuada sobre educação étnico-racial",
+      "source": "https://www2.camara.leg.br/atividade-legislativa/comissoes/comissoes-temporarias/especiais/57a-legislatura/comissao-especial-sobre-o-plano-nacional-de-educacao-decenio-2024-2034-pl-2614-24/apresentacoes-em-eventos/ZARAMEC.pdf"
+    },
+    {
+      "value": "0.92%",
+      "context": "percentual de docentes com formação continuada sobre história e cultura afro-brasileira",
+      "source": "https://www2.camara.leg.br/atividade-legislativa/comissoes/comissoes-temporarias/especiais/57a-legislatura/comissao-especial-sobre-o-plano-nacional-de-educacao-decenio-2024-2034-pl-2614-24/apresentacoes-em-eventos/ZARAMEC.pdf"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A lei 10.639/2003, que obriga o ensino da história e cultura afro-brasileira nas escolas, precisa sair do papel e se tornar política de Estado.",
+      "attribution": "Ministra da Igualdade Racial, Anielle Franco"
+    },
+    {
+      "text": "A lacuna entre obrigação legal e prática pedagógica real é exatamente o que mantém a demanda por especialistas em patamares elevados.",
+      "attribution": "Estudo do MEC"
+    }
+  ],
+  "time_series": [],
+  "summary": "A implementação da Lei 10.639/2003, que exige o ensino da história e cultura afro-brasileira nas escolas, é alarmantemente baixa, com apenas 17% das instituições cumprindo a norma. A maioria das secretarias municipais de educação não realiza ações efetivas para garantir a aplicação da lei, refletindo desafios significativos na promoção da equidade étnico-racial na educação brasileira.",
+  "pillar": "learning",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-25-a-nova-lei-quer-as-mulheres-negras-no-curriculo-e-menos-de-1.html",
+  "signal": {
+    "title": "PROJETO QUER TORNAR OBRIGATÓRIO O ENSINO DA HISTÓRIA E DAS CONTRIBUIÇÕES DAS MULHERES NEGRAS NAS ESCOLAS",
+    "source": "Revista Raça",
+    "url": "https://revistaraca.com.br/projeto-quer-tornar-obrigatorio-o-ensino-da-historia-e-das-contribuicoes-das-mulheres-negras-nas-escolas/",
+    "date": "2026-12-24T12:00:00.000Z"
+  }
+}
