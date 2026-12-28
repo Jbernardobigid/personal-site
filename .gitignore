@@ -1,6 +1,9 @@
 temporary screenshots/
 node_modules/
 .env
+# Copies made by hand or by a script (.env.bak-…) hold the same secrets.
+.env.*
+!.env.example
 carousels/
 carousel-meta.json
 carousel-usage.json

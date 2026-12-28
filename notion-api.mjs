@@ -92,6 +92,8 @@ export const prop = {
     rich_text: chunkText(String(text), 2000).map((content) => ({ type: 'text', text: { content } })),
   }),
   select: (name) => ({ select: { name } }),
+  // Notion rejects a comma inside an option name.
+  multiSelect: (names) => ({ multi_select: names.map((n) => ({ name: String(n).replace(/\s*,\s*/g, ' ').slice(0, 100) })) }),
   url: (u) => ({ url: u }),
   date: (isoDate) => ({ date: { start: isoDate } }),
   number: (n) => ({ number: n }),
@@ -115,6 +117,21 @@ export function getSelect(page, name) {
 export function getRichText(page, name) {
   const p = page.properties[name];
   return p && Array.isArray(p.rich_text) ? p.rich_text.map((x) => x.plain_text).join('') : '';
+}
+
+export function getMultiSelect(page, name) {
+  const p = page.properties[name];
+  return p && Array.isArray(p.multi_select) ? p.multi_select.map((o) => o.name) : [];
+}
+
+export function getNumber(page, name) {
+  const p = page.properties[name];
+  return p && typeof p.number === 'number' ? p.number : null;
+}
+
+export function getDate(page, name) {
+  const p = page.properties[name];
+  return p && p.date ? p.date.start : null;
 }
 
 export function getUrl(page, name) {
