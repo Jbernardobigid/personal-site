@@ -23,6 +23,7 @@ import {
   requireEnv, instagramClient, waitForContainer, isDefiniteRejection, isTemporary, readCaption, MAX_CAROUSEL_SLIDES,
 } from './post-to-instagram.mjs';
 import { createAttemptStore, withPublishLock } from './publish-attempts.mjs';
+import { checksMode, createChecks } from './publish-checks.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -72,8 +73,8 @@ export function isSafeCardId(id) {
 }
 
 /**
- * Hook for the quality checks, run before a card is locked. Return
- * { ok: false, reasons: [...] } to send it back to "Needs Edit".
+ * Default for the quality checks, which run before a card is locked. main() passes the
+ * real ones (publish-checks.mjs). { ok: false, reasons: [...] } means "Needs Edit".
  * @param {{ pageId: string, name: string, type: string, caption: string, page: object }} card
  * @returns {Promise<{ ok: boolean, reasons?: string[] }>}
  */
@@ -533,6 +534,7 @@ async function main() {
     attempts: createAttemptStore(),
     files: stagedFiles(siteUrl),
     gapHours: minGapHours(),
+    checks: createChecks({ queryCards: (filter) => queryDatabase(dbId, filter), mode: checksMode() }),
     dryRun,
   });
   const { ran, result } = dryRun ? { ran: true, result: await run() } : await withPublishLock(run);
