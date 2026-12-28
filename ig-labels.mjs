@@ -5,9 +5,9 @@
  * to action. generate-carousel.mjs writes the result to carousels/<id>/labels.json and
  * queue-to-notion.mjs copies it to the card.
  *
- * Why it exists: photo day used to stamp every post "Cycling", 73 of 174 captions carried
- * the same six hashtags, and most ended on the same "Salva esse post". Results could not
- * be compared by subject or goal because no post said what its subject or goal was.
+ * Why it exists: photo day used to stamp every post "Cycling", captions carried the same
+ * block of hashtags, and most ended on the same "Salva esse post". Results could not be
+ * compared by subject or goal because no post said what its subject or goal was.
  *
  * One rule throughout: a label that is missing or not on the list is null. A blank field
  * is visible and gets filled in; a guessed one is not noticed.
