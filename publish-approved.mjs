@@ -22,7 +22,7 @@ import { queryDatabase, updatePage, notionRequest, prop, getTitle, getSelect, ge
 import {
   requireEnv, instagramClient, waitForContainer, isDefiniteRejection, isTemporary, readCaption, MAX_CAROUSEL_SLIDES,
 } from './post-to-instagram.mjs';
-import { createAttemptStore } from './publish-attempts.mjs';
+import { createAttemptStore, withPublishLock } from './publish-attempts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -147,14 +147,15 @@ async function release(ctx, page) {
   }
 }
 
+const triesOf = (ctx, page) => ctx.attempts.list().find((r) => r.cardId === page.id)?.tries ?? 0;
+
 /**
  * Nothing was published and the cause looks passing: leave the card approved so the next
  * run tries again. After MAX_TEMPORARY_FAILURES it goes to "Needs Edit", so one card
  * can neither block the queue for good nor fail unnoticed.
  */
 async function retryLater(ctx, page, error, { locked }) {
-  const known = ctx.attempts.list().find((r) => r.cardId === page.id && r.phase === 'retry');
-  const tries = (known?.tries ?? 0) + 1;
+  const tries = triesOf(ctx, page) + 1;
   if (tries >= MAX_TEMPORARY_FAILURES) {
     if (await needsEdit(ctx, page, `${error.message} (${tries} tentativas)`)) ctx.attempts.remove(page.id);
     return;
@@ -324,13 +325,25 @@ async function publishNew(ctx, page) {
   }
 
   ctx.log.info(`Publishing approved card: ${name} (${spec.kind})`);
+  // Written first, so a run that dies from here on leaves a trace the next one finds.
+  const creating = { cardId: page.id, phase: 'creating', tries: triesOf(ctx, page), createdAt: nowIso(ctx), heldUntil: heldUntil(ctx) };
+  ctx.attempts.save(creating);
   // The lock. From here the card never reads Approved again unless nothing was sent.
-  await setStatus(ctx, page, 'Produced');
+  try {
+    await setStatus(ctx, page, 'Produced');
+  } catch (e) {
+    // The write may have landed all the same: keep the trace, let the next run sort it out.
+    ctx.attempts.save({ ...creating, heldUntil: null });
+    throw e;
+  }
   let containerId;
   try {
     containerId = await ctx.graph.createContainer(spec);
   } catch (e) {
-    return isTemporary(e) ? retryLater(ctx, page, e, { locked: true }) : needsEdit(ctx, page, e.message);
+    if (isTemporary(e)) return retryLater(ctx, page, e, { locked: true });
+    if (await needsEdit(ctx, page, e.message)) ctx.attempts.remove(page.id);
+    else ctx.attempts.save({ ...creating, heldUntil: null });   // still "Produced": the next run picks it up
+    return undefined;
   }
   const record = {
     cardId: page.id, containerId, kind: spec.kind, caption: spec.caption,
@@ -377,7 +390,8 @@ async function settle(ctx, records) {
       ctx.log.info(`[dry-run] Would first settle "${getTitle(page)}" (${expired ? 'expired' : record.phase}).`);
       continue;
     }
-    if (record.phase === 'published') await closeCard(ctx, page, record);
+    if (record.phase === 'creating') await retryLater(ctx, page, new Error('the run stopped before anything was published'), { locked: true });
+    else if (record.phase === 'published') await closeCard(ctx, page, record);
     else if (record.phase === 'publishing') await recover(ctx, page, record, 'the run stopped while publishing');
     else if (await needsEdit(ctx, page, EXPIRED_REASON)) ctx.attempts.remove(record.cardId);
     return { waiting, done: true };
@@ -511,16 +525,20 @@ async function main() {
   const siteUrl = (process.env.SITE_URL || '').replace(/\/$/, '');
   if (!siteUrl) throw new Error('SITE_URL missing from .env: needed to build public media URLs.');
 
-  const { code } = await runPublisher({
+  const dryRun = process.argv.includes('--dry-run');
+  const run = () => runPublisher({
     notion: notionAdapter(dbId),
     graph: instagramClient(requireEnv()),
     clock: { now: () => new Date(), sleep: (ms) => new Promise((r) => setTimeout(r, ms)) },
     attempts: createAttemptStore(),
     files: stagedFiles(siteUrl),
     gapHours: minGapHours(),
-    dryRun: process.argv.includes('--dry-run'),
+    dryRun,
   });
-  process.exitCode = code;
+  const { ran, result } = dryRun ? { ran: true, result: await run() } : await withPublishLock(run);
+  if (!ran) return console.log('Another publisher run is active; nothing to do.');
+  process.exitCode = result.code;
+  return undefined;
 }
 
 // Entrypoint guard: importing this module (tests) must not poll Notion or publish.

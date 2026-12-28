@@ -8,7 +8,7 @@ import {
   chooseCaption, isSafeCardId, runPublisher, runPrePublishChecks, saoPauloDate,
   minGapHours, MIN_GAP_HOURS,
 } from './publish-approved.mjs';
-import { createAttemptStore } from './publish-attempts.mjs';
+import { createAttemptStore, withPublishLock } from './publish-attempts.mjs';
 import { cmdStage, cmdPublishReel, cmdPublishCarousel, readCaption, requireEnv, graphCall, isDefiniteRejection, instagramClient, waitForContainer } from './post-to-instagram.mjs';
 
 let pass = 0, fail = 0;
@@ -336,6 +336,51 @@ for (const [name, setup] of [
   t('cannot re-approve: exit 1, never silent', [(await w.run()).code, w.status_('a')], [1, 'Produced']);
 }
 
+/* ── a run that dies between the lock and the container ────── */
+{
+  const w = world([card('a')]);
+  w.deps.graph.createContainer = () => new Promise(() => {});   // never answers: the process is killed here
+  w.run();
+  await new Promise((r) => setTimeout(r, 20));
+  t('killed after the lock: the card is locked and there is a trace', [w.status_('a'), w.records().map((r) => r.phase)], ['Produced', ['creating']]);
+  w.deps.graph.createContainer = async (spec) => { w.containers.push({ id: 'c1', ...spec }); return 'c1'; };
+  await w.run();
+  t('other runs leave it alone while the hold lasts', w.status_('a'), 'Produced');
+  w.later(11 * 60_000);
+  await w.run();
+  t('then it goes back to the queue', [w.status_('a'), w.records()[0].tries], ['Approved For Publishing', 1]);
+  await w.run();
+  t('and is published once', [w.status_('a'), w.published.length, w.records()], ['Published', 1, []]);
+}
+{
+  // Notion applies the status but the reply gets lost.
+  const w = world([card('a')]);
+  const realUpdate = w.deps.notion.update;
+  w.deps.notion.update = async (id, props) => { await realUpdate(id, props); throw new Error('socket hang up'); };
+  t('lost reply to the lock: exit 1, nothing sent', [(await w.run()).code, w.containers.length], [1, 0]);
+  w.deps.notion.update = realUpdate;
+  await w.run();
+  await w.run();
+  t('the card still goes out, once', [w.status_('a'), w.published.length], ['Published', 1]);
+}
+
+/* ── one publisher at a time ───────────────────────────────── */
+{
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pub-lock-')), 'publish.lock');
+  let inner;
+  const outer = await withPublishLock(async () => { inner = await withPublishLock(async () => 'second', { file }); return 'first'; }, { file });
+  t('a second run stands down while the first works', [outer, inner], [{ ran: true, result: 'first' }, { ran: false }]);
+  t('the lock is gone afterwards', fs.existsSync(file), false);
+  await withPublishLock(async () => { throw new Error('x'); }, { file }).catch(() => {});
+  t('also after a failure', fs.existsSync(file), false);
+  fs.writeFileSync(file, JSON.stringify({ pid: 2 ** 30, at: Date.now() }));
+  t('a lock from a dead process is taken over', (await withPublishLock(async () => 1, { file })).ran, true);
+  fs.writeFileSync(file, '');
+  t('a lock being written right now is respected', (await withPublishLock(async () => 1, { file })).ran, false);
+  fs.writeFileSync(file, JSON.stringify({ pid: process.pid, at: Date.now() - 21 * 60_000 }));
+  t('a lock older than any run is taken over', (await withPublishLock(async () => 1, { file })).ran, true);
+}
+
 /* ── lock ──────────────────────────────────────────────────── */
 {
   const w = world([card('a')]);
@@ -573,9 +618,11 @@ const orphan = (w, over) => w.deps.attempts.save({
   w.failUpdate = (p) => (p.Status?.select.name === 'Needs Edit' ? 'notion down' : null);
   const r = await w.run();
   t('Needs Edit cannot be written: exit 1, card stays locked', [r.code, w.status_('a'), w.errors.some((e) => e.includes('bad image'))], [1, 'Produced', true]);
-  w.failCreate = null;
+  Object.assign(w, { failCreate: null, failUpdate: () => null });
   await w.run();
-  t('and the next run moves on', w.status_('b'), 'Published');
+  t('the next run finds it and puts it back in the queue', w.status_('a'), 'Approved For Publishing');
+  await w.run();
+  t('and it goes out once', [w.status_('a'), w.published.length], ['Published', 1]);
 }
 
 /* ── dry run ───────────────────────────────────────────────── */

@@ -281,7 +281,8 @@ function table(rows) {
 /** Meta may revise a day for up to 48 hours, so its activity is read once more, later. */
 async function settleAccountDay(ctx, fetchAccountDay, day) {
   if (!ctx.store.accountDays({ since: day }).some((row) => row.day === day)) return;
-  const { reach, profileVisits, follows, unfollows, bioTaps } = await fetchAccountDay(day);
+  const { reach, profileVisits, follows, unfollows, bioTaps, errors = [] } = await fetchAccountDay(day);
+  ctx.failures.push(...errors.map((e) => `account numbers, second reading of ${day}: ${e}`));
   ctx.write(() => ctx.store.saveAccountDay({ day, reach, profileVisits, follows, unfollows, bioTaps }));
 }
 

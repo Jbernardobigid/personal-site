@@ -9,6 +9,45 @@ import fs from 'fs';
 import path from 'path';
 import { resolveDataDir } from './ig-data-dir.mjs';
 
+const LOCK_STALE_MS = 20 * 60_000;   // longer than any run: one waits at most 5 minutes for a video
+
+function isAlive(pid) {
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+
+/** A lock left by a killed run, or by one that has been going for far too long. */
+function isStale(file, now) {
+  try {
+    const { pid, at } = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return !isAlive(pid) || now - at > LOCK_STALE_MS;
+  } catch {
+    // Unreadable: either being written this very moment or damaged. Age decides.
+    try { return now - fs.statSync(file).mtimeMs > LOCK_STALE_MS; } catch { return true; }
+  }
+}
+
+/**
+ * Runs `task` unless another publisher run is active, in which case it returns
+ * { ran: false }. Two runs at once could both pick the same approved card.
+ */
+export async function withPublishLock(task, { file = path.join(resolveDataDir(), 'publish.lock'), now = Date.now } = {}) {
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+  const take = () => fs.writeFileSync(file, JSON.stringify({ pid: process.pid, at: now() }), { flag: 'wx', mode: 0o600 });
+  try {
+    take();
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    if (!isStale(file, now())) return { ran: false };
+    fs.rmSync(file, { force: true });
+    try { take(); } catch (again) { if (again.code === 'EEXIST') return { ran: false }; throw again; }
+  }
+  try {
+    return { ran: true, result: await task() };
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
+}
+
 /**
  * @param {string} [file]
  * @returns {{ list(): object[], save(record: { cardId: string }): void, remove(cardId: string): void }}

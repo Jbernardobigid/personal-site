@@ -59,7 +59,7 @@ const LINT_RULES = [
   ]],
   ['todo', 'Há uma pendência anotada no texto.', [
     /\bTODO\s*:|\[TODO\]|\bFIXME\b|\bTBD\b|^\s*TODO\s*$/m,
-    /[[(]\s*(?:a definir|a confirmar|confirmar|verificar|pendente)\b[^\])\n]*[\])]/i,
+    /[[(]\s*(?:a definir|a confirmar|confirmar|verificar|pendente)\s*(?::[^\])\n]*)?[\])]/i,
     /^\s*PENDENTE\s*:/m,
   ]],
   ['internal-note', 'Há uma nota interna no texto.', [
@@ -69,12 +69,13 @@ const LINT_RULES = [
   ]],
   ['meta-instruction', 'Há uma instrução de produção no texto.', [
     /^\s*(?:legenda|caption|hashtags|gancho|hook|cta|título|slide \d+|opção \d+|versão \d+)\s*:/im,
-    /^\s*(?:aqui (?:está|vai) (?:a |uma )?(?:sua )?(?:legenda|opção|versão)|segue a (?:legenda|versão)|here(?:'s| is) (?:the|a|your) caption)/im,
-    /[[(]\s*(?:inserir|insira|adicionar|adicione|colocar|coloque|incluir|trocar|substituir|insert|add)\b[^\])\n]*[\])]/i,
+    /^\s*(?:aqui (?:está|vai) (?:a |uma )?(?:sua )?|segue (?:a |uma )?)(?:legenda(?![\p{L}])|(?:opção|versão)[^.!?\n]{0,40}:\s*$)|^\s*here(?:'s| is) (?:the|a|your) caption/imu,
+    /[[(]\s*(?:inserir|insira|adicionar|adicione|colocar|coloque|incluir|trocar|substituir|insert|add)\s+(?:(?:aqui|o|a|os|as|um|uma|the|your)\s+)?(?:foto|imagem|link|nome|data|número|fonte|legenda|hashtags?|texto|vídeo|photo|image|name|date|caption|text)(?![\p{L}])[^\])\n]*[\])]/iu,
     /^\s*\(?\s*\d{2,4} caracteres\s*\)?\s*$/im,
   ]],
   ['model-self-reference', 'O texto fala como se fosse o modelo de IA.', [
-    /\bcomo (?:um )?(?:modelo de linguagem|assistente de ia|ia|inteligência artificial),? (?:eu )?(?:não|posso|consigo|tenho|sou)\b/i,
+    /\bcomo (?:um modelo(?: de linguagem)?|modelo de linguagem|(?:um )?assistente de ia|uma ia|uma inteligência artificial),? (?:eu )?(?:não|posso|consigo|tenho|sou)(?![\p{L}])/iu,
+    /\b[Cc]omo IA,? (?:eu )?(?:não|posso|consigo|tenho|sou)(?![\p{L}])/u,
     /\bsou (?:um )?(?:modelo de linguagem|assistente de ia|uma ia|uma inteligência artificial)\b/i,
     /\bas an ai\b|\bmeu conhecimento vai até\b|\bminha data de corte\b/i,
   ]],
@@ -127,7 +128,8 @@ const FEAT = /\b(?:venceu|conquistou|ganhou|se tornou|tornou-se|se tornaram|nasc
 const RECORD = /\brecorde\b/;
 const NATIONALITY = /\b(?:eritre\w+|etiope|queni\w+|ruandes\w*|sul-african[oa]|brasileir[oa]|american[oa]|frances\w*|belga|italian[oa]|colombian[oa]|britanic[oa]|eslovenos?|dinamarques\w*)\b/;
 const RATIO = /\d+(?:[.,]\d+)?\s*%|\b\d+ (?:em|de) cada \d+\b/;
-const ABOUT_PEOPLE = /\b(?:segundo|pesquisa|estudo|dados|levantamento|d[oa]s (?:brasileir\w+|ciclistas|motoristas|atletas|profissionais|mulheres|homens|empresas|mortes|acidentes))\b/;
+// "segundo o IBGE" cites someone; "no segundo bloco" just counts.
+const ABOUT_PEOPLE = /\b(?:segundo (?:os?|as?|uma?|dados|pesquisas?)|pesquisa|estudo|dados|levantamento|d[oa]s (?:brasileir\w+|ciclistas|motoristas|atletas|profissionais|mulheres|homens|empresas|mortes|acidentes))\b/;
 const BIG_COUNT = /\b(?:milhao|milhoes|bilhoes)\b|\b\d+ mil (?:\w+ )?(?:pessoas|ciclistas|brasileiros|empresas|mortes|acidentes)\b/;
 const FIRST_PERSON = /\b(?:eu|meu|minha|meus|minhas|comigo|nosso|nossa|a gente|pedalei|comecei|fiz|fui|tenho|estou|treinei|subi|corri|completei|aprendi|lembro|acompanhei)\b/;
 

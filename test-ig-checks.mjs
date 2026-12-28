@@ -63,6 +63,26 @@ const tags = (n) => Array.from({ length: n }, (_, i) => `#tag${i}`).join(' ');
 t('30 hashtags fine', lintCaption(tags(30)), []);
 t('31 hashtags not', rules(lintCaption(tags(31))), ['too-many-hashtags']);
 t('null caption is empty, not a crash', rules(lintCaption(null)), ['empty']);
+/* Found in review: ordinary sentences that used to be blocked. */
+for (const ok of [
+  'Como ia não pedalar num domingo desses?',
+  'Aqui vai uma opção de rota pra quem está começando.',
+  'Segue a versão completa no blog.',
+  'Câmara furada (trocar leva cinco minutos) não acaba com o pedal.',
+  'Pressão do pneu (verificar antes de sair evita furo).',
+]) t(`allowed: ${ok}`, lintCaption(ok), []);
+for (const [bad, rule] of [
+  ['Como IA, não posso pedalar.', 'model-self-reference'],
+  ['Como um modelo de linguagem, eu não tenho bike.', 'model-self-reference'],
+  ['Aqui está a legenda', 'meta-instruction'],
+  ['Segue a versão final:\nBora pedalar', 'meta-instruction'],
+  ['(inserir foto da serra)', 'meta-instruction'],
+  ['Largada às 7h (confirmar)', 'todo'],
+  ['[verificar: data da prova]', 'todo'],
+]) t(`caught: ${bad}`, rules(lintCaption(bad)).includes(rule), true);
+t('an ordinal is not a citation', checkSources({}, 'Segundo tiro a 110% do FTP e a perna já reclama. No segundo bloco, 90%.'), []);
+t('a cited percentage still needs its source', checkSources({}, 'Segundo o IBGE, 56% da população se declara negra.')[0]?.severity ?? checkSources({}, 'Segundo o IBGE, 56% da população se declara negra.')[0]?.level, 'block');
+
 const f = lintCaption('Antes [nome] depois')[0];
 t('finding has excerpt and message', [f.excerpt.includes('[nome]'), typeof f.message, f.severity], [true, 'string', 'block']);
 t('messages never use an em dash', lintCaption('x \u2014 y')[0].message.includes('\u2014'), false);

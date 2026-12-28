@@ -100,7 +100,7 @@ function markReplied(commentId) {
   const l = loadLedger();
   if (!l.repliedCommentIds.includes(commentId)) {
     l.repliedCommentIds.push(commentId);
-    fs.writeFileSync(LEDGER_PATH, JSON.stringify(l, null, 2), 'utf8');
+    writeJson(LEDGER_PATH, l);
   }
 }
 
@@ -138,10 +138,24 @@ export function countSignature(counts, outcome, now = new Date()) {
   };
 }
 
+/** Whole file or nothing: two events can arrive in the same second. */
+function writeJson(file, data) {
+  const partial = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(partial, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(partial, file);
+}
+
+// Counting is only diagnostic: whatever goes wrong here, the comment still gets its reply.
 function recordSignature(outcome) {
-  const file = path.join(igDataDir(), 'webhook-signatures.json');
-  const counts = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { since: new Date().toISOString() };
-  fs.writeFileSync(file, JSON.stringify(countSignature(counts, outcome), null, 2), 'utf8');
+  try {
+    const file = path.join(igDataDir(), 'webhook-signatures.json');
+    let counts = { since: new Date().toISOString() };
+    try { counts = JSON.parse(fs.readFileSync(file, 'utf8')); }
+    catch (err) { if (err.code !== 'ENOENT') console.warn(`Signature totals restarted: ${err.message}`); }
+    writeJson(file, countSignature(counts, outcome));
+  } catch (err) {
+    console.warn(`Signature not counted: ${err.message}`);
+  }
 }
 
 function stripAccents(s) {

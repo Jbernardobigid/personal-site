@@ -65,7 +65,11 @@ function loadUsed() {
   try {
     const u = JSON.parse(fs.readFileSync(USED_PATH, 'utf8'));
     return { ...u, usedIds: u.usedIds ?? [], recentTitles: u.recentTitles ?? [], recentCategories: u.recentCategories ?? [] };
-  } catch { return { usedIds: [], recentTitles: [], recentCategories: [] }; }
+  } catch (err) {
+    // Only a missing file means "nothing used yet". Overwriting a damaged one loses the history.
+    if (err.code !== 'ENOENT') throw new Error(`cannot read ${path.basename(USED_PATH)}: ${err.message}`);
+    return { usedIds: [], recentTitles: [], recentCategories: [] };
+  }
 }
 
 function saveUsed(used, idea, title, category) {
