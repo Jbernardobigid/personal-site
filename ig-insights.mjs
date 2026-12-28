@@ -232,6 +232,9 @@ async function resendJson(url, init = {}) {
   return res.json();
 }
 
+/** Counts active subscribers with the settings from .env. */
+export const subscriberCounter = () => () => countSubscribers({ fetchJson: resendJson, audienceId: process.env.RESEND_AUDIENCE_ID });
+
 function requireVars(names) {
   const missing = names.filter((n) => !process.env[n]);
   if (missing.length) throw new Error(`missing in .env: ${missing.join(', ')}`);
@@ -243,7 +246,7 @@ async function main() {
     now: new Date(),
     graph: graphCall,
     creds: { token: process.env.INSTAGRAM_ACCESS_TOKEN, igUserId: process.env.INSTAGRAM_USER_ID },
-    subscribers: () => countSubscribers({ fetchJson: resendJson, audienceId: process.env.RESEND_AUDIENCE_ID }),
+    subscribers: subscriberCounter(),
     notion: { createPage, updatePage, queryDatabase },
     dbId: process.env.NOTION_METRICS_DB_ID,
     history: loadHistory(),

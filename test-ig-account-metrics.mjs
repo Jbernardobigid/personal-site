@@ -1,6 +1,6 @@
 /* Tests for the account numbers behind the weekly email. The window arithmetic is the
    part that was wrong for months, so it is checked against Instagram's own day rule. */
-import { saoPauloDay, shiftDay, mondayOf, windowBefore, fetchWindowMetrics, fetchAccountDay, fetchProfile } from './ig-account-metrics.mjs';
+import { saoPauloDay, shiftDay, mondayOf, windowBefore, fetchWindowMetrics, fetchAccountDay, fetchProfile, dayCompleteAt } from './ig-account-metrics.mjs';
 
 let pass = 0, fail = 0;
 const t = (name, got, want) => {
@@ -53,8 +53,14 @@ t('failures are reported without the token', partly.errors, ['reach: boom ***', 
 const bare = await fetchWindowMetrics({ creds, window, graph: async (m, p, q) => q.metric === 'follows_and_unfollows' ? total(q.metric, 6) : graph(m, p, q) });
 t('follows without a breakdown is an error, not a guess', [bare.values.follows, bare.errors.length], [null, 1]);
 
+const quiet = await fetchWindowMetrics({ creds, window, graph: async (m, p, q) => q.metric === 'follows_and_unfollows' ? { data: [{ name: q.metric, total_value: { breakdowns: [{ dimension_keys: ['follow_type'] }] } }] } : graph(m, p, q) });
+t('nobody came or left: two zeros', [quiet.values.follows, quiet.values.unfollows, quiet.errors], [0, 0, []]);
+
 calls.length = 0;
-await fetchAccountDay({ graph, creds, day: '2026-12-27' });
+const dayGraph = async (m, p, q) => (p === '/me' ? { username: 'x', followers_count: 10, media_count: 5 } : graph(m, p, q));
+const oneDay = await fetchAccountDay({ graph: dayGraph, creds, day: '2026-12-27', subscribers: async () => { throw new Error('down SECRET'); } });
+t('a day: profile, activity, and the part that failed', oneDay, { followers: 10, mediaCount: 5, reach: 100, profileVisits: 0, bioTaps: 3, follows: 4, unfollows: 2, newsletterActive: null, errors: ['newsletter: down ***'] });
+t('complete the next morning at 08:00 in São Paulo', dayCompleteAt('2026-12-27').toISOString(), '2026-12-28T11:00:00.000Z');
 t('one day ends the morning after it', [calls[0].since, calls[0].until].map((s) => new Date(s * 1000).toISOString()), ['2026-12-27T11:00:00.000Z', '2026-12-28T11:00:00.000Z']);
 t('profile', await fetchProfile({ creds, graph: async () => ({ username: 'x', followers_count: 10, media_count: 5 }) }), { username: 'x', followers: 10, posts: 5 });
 

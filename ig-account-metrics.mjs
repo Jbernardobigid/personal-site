@@ -63,8 +63,9 @@ async function readTotal(graph, creds, window, metric, extra = {}) {
 
 /** follow_type FOLLOWER = people who followed, NON_FOLLOWER = people who left. */
 function parseFollows(total) {
-  const results = total.breakdowns?.[0]?.results;
-  if (!results) throw new Error('follows_and_unfollows came back without a breakdown');
+  const breakdown = total.breakdowns?.[0];
+  if (!breakdown) throw new Error('follows_and_unfollows came back without a breakdown');
+  const results = breakdown.results ?? [];   // Instagram leaves the list out when both are zero
   const of = (type) => results.find((r) => r.dimension_values?.[0] === type)?.value ?? 0;
   return { follows: of('FOLLOWER'), unfollows: of('NON_FOLLOWER') };
 }
@@ -102,7 +103,25 @@ export async function fetchProfile({ graph, creds }) {
   return { username: me.username, followers: me.followers_count, posts: me.media_count };
 }
 
-/** One finished day, for the collector. `day` is YYYY-MM-DD. */
-export async function fetchAccountDay({ graph, creds, day }) {
-  return fetchWindowMetrics({ graph, creds, window: windowBefore(shiftDay(day, 1), 1) });
+/** Instagram's numbers for a day are complete from this moment on. */
+export const dayCompleteAt = (day) => new Date(windowBefore(shiftDay(day, 1), 1).until * 1000);
+
+/**
+ * One finished day, for the collector: that day's activity plus the profile as it is now.
+ * Unreadable numbers are null and listed in `errors`.
+ */
+export async function fetchAccountDay({ graph, creds, day, subscribers }) {
+  const errors = [];
+  const attempt = async (label, run) => {
+    try { return await run(); } catch (err) { errors.push(`${label}: ${hideToken(err.message, creds.token)}`); return null; }
+  };
+  const [profile, activity, newsletterActive] = await Promise.all([
+    attempt('profile', () => fetchProfile({ graph, creds })),
+    fetchWindowMetrics({ graph, creds, window: windowBefore(shiftDay(day, 1), 1) }),
+    subscribers ? attempt('newsletter', subscribers) : null,
+  ]);
+  return {
+    followers: profile?.followers ?? null, mediaCount: profile?.posts ?? null, ...activity.values, newsletterActive,
+    errors: [...errors, ...activity.errors],
+  };
 }

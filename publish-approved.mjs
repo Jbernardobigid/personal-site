@@ -20,7 +20,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { queryDatabase, updatePage, notionRequest, prop, getTitle, getSelect, getRichText, getUrl } from './notion-api.mjs';
 import {
-  requireEnv, instagramClient, waitForContainer, isDefiniteRejection, readCaption, MAX_CAROUSEL_SLIDES,
+  requireEnv, instagramClient, waitForContainer, isDefiniteRejection, isTemporary, readCaption, MAX_CAROUSEL_SLIDES,
 } from './post-to-instagram.mjs';
 import { createAttemptStore } from './publish-attempts.mjs';
 
@@ -41,6 +41,8 @@ const WRITE_RETRY_MS = [2_000, 5_000, 10_000];
 const LOOKUP_TRIES = 3;
 const LOOKUP_WAIT_MS = 10_000;
 const LOOKUP_POSTS = 5;
+// Runs a card may fail for a passing reason (network, rate limit) before Jorge hears of it.
+const MAX_TEMPORARY_FAILURES = 4;
 
 /**
  * The caption to publish for a carousel or single image.
@@ -141,8 +143,25 @@ async function release(ctx, page) {
   try {
     await setStatus(ctx, page, 'Approved For Publishing');
   } catch (e) {
-    ctx.log.error(`Could not re-approve "${getTitle(page)}", it stays in "Produced": ${e.message}`);
+    fail(ctx, `could not re-approve "${getTitle(page)}", it stays in "Produced": ${e.message}`);
   }
+}
+
+/**
+ * Nothing was published and the cause looks passing: leave the card approved so the next
+ * run tries again. After MAX_TEMPORARY_FAILURES it goes to "Needs Edit", so one card
+ * can neither block the queue for good nor fail unnoticed.
+ */
+async function retryLater(ctx, page, error, { locked }) {
+  const known = ctx.attempts.list().find((r) => r.cardId === page.id && r.phase === 'retry');
+  const tries = (known?.tries ?? 0) + 1;
+  if (tries >= MAX_TEMPORARY_FAILURES) {
+    if (await needsEdit(ctx, page, `${error.message} (${tries} tentativas)`)) ctx.attempts.remove(page.id);
+    return;
+  }
+  if (locked) await release(ctx, page);
+  ctx.attempts.save({ cardId: page.id, phase: 'retry', tries, createdAt: nowIso(ctx), heldUntil: null });
+  ctx.log.info(`"${getTitle(page)}" not published yet, try ${tries} of ${MAX_TEMPORARY_FAILURES}: ${error.message}`);
 }
 
 /* ── after publishing ──────────────────────────────────────── */
@@ -297,8 +316,8 @@ async function publishNew(ctx, page) {
   try {
     spec = await vet(ctx, page);
   } catch (e) {
-    if (ctx.dryRun) return ctx.log.info(`[dry-run] "${name}" is next but would go to "Needs Edit": ${e.message}`);
-    return needsEdit(ctx, page, e.message);
+    if (ctx.dryRun) return ctx.log.info(`[dry-run] "${name}" is next but cannot go out now: ${e.message}`);
+    return isTemporary(e) ? retryLater(ctx, page, e, { locked: false }) : needsEdit(ctx, page, e.message);
   }
   if (ctx.dryRun) {
     return ctx.log.info(`[dry-run] Would publish "${name}" (${spec.kind}, ${spec.urls?.length || 1} file(s), caption ${spec.caption.length} chars): oldest approved card.`);
@@ -311,7 +330,7 @@ async function publishNew(ctx, page) {
   try {
     containerId = await ctx.graph.createContainer(spec);
   } catch (e) {
-    return needsEdit(ctx, page, e.message);
+    return isTemporary(e) ? retryLater(ctx, page, e, { locked: true }) : needsEdit(ctx, page, e.message);
   }
   const record = {
     cardId: page.id, containerId, kind: spec.kind, caption: spec.caption,
@@ -343,10 +362,12 @@ async function settle(ctx, records) {
   for (const record of records) {
     const page = await ctx.notion.get(record.cardId);
     // Someone moved or deleted the card: that decision wins over the record.
-    if (!page || getSelect(page, 'Status') !== 'Produced') {
+    const expected = record.phase === 'retry' ? 'Approved For Publishing' : 'Produced';
+    if (!page || getSelect(page, 'Status') !== expected) {
       if (!ctx.dryRun) ctx.attempts.remove(record.cardId);
       continue;
     }
+    if (record.phase === 'retry') continue;   // still in the queue; publishNew reads the count
     const expired = ctx.clock.now().getTime() - Date.parse(record.createdAt) >= CONTAINER_LIFETIME_MS;
     if (record.phase === 'processing' && !expired) {
       waiting.push({ page, record });

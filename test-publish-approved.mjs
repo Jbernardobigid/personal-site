@@ -178,9 +178,9 @@ function world(cards, opts = {}) {
         if (w.failList) throw new Error(w.failList);
         return w.profile.slice(0, limit);
       },
-      assertReachable: async (url) => { if (w.unreachable) throw new Error(`Media URL not reachable: ${url}`); },
+      assertReachable: async (url) => { if (w.siteDown) throw w.siteDown; if (w.unreachable) throw new Error(`Media URL not reachable: ${url}`); },
       createContainer: async (spec) => {
-        if (w.failCreate) throw new Error(w.failCreate);
+        if (w.failCreate) throw w.failCreate instanceof Error ? w.failCreate : new Error(w.failCreate);
         w.containers.push({ id: `cont-${w.containers.length + 1}`, ...spec });
         return w.containers.at(-1).id;
       },
@@ -300,6 +300,40 @@ for (const [name, cardOpts, worldOpts, reason] of broken) {
   const w = world([card('r', { type: 'Reel', extra: { 'Media URL': { url: null } } })]);
   await w.run();
   t('Reel without a Media URL', [w.status_('r'), /Media URL/.test(w.notes('r'))], ['Needs Edit', true]);
+}
+
+/* ── passing problems: try again without bothering Jorge ───── */
+for (const [name, setup] of [
+  ['network error while creating the container', { failCreate: Object.assign(new Error('fetch failed'), { name: 'TypeError' }) }],
+  ['rate limit while creating the container', { failCreate: Object.assign(new Error('limit'), { status: 400, graphError: { code: 4 } }) }],
+  ['site briefly down', { siteDown: Object.assign(new Error('HTTP 503'), { status: 503 }) }],
+]) {
+  const w = world([card('a')], setup);
+  const r = await w.run();
+  t(`${name}: still approved, no alert`, [r.code, w.status_('a'), w.published.length, w.notes('a')], [0, 'Approved For Publishing', 0, '']);
+  Object.assign(w, { failCreate: null, siteDown: null });
+  t(`${name}: published by the next run, once`, [(await w.run()).code, w.status_('a'), w.published.length, w.records()], [0, 'Published', 1, []]);
+}
+{
+  const w = world([card('a'), card('b', { created: 2 })], { failCreate: timeout() });
+  const codes = [];
+  for (let i = 0; i < 4; i++) codes.push((await w.run()).code);
+  t('fourth failure in a row: Needs Edit and an alert', [codes, w.status_('a'), w.records()], [[0, 0, 0, 1], 'Needs Edit', []]);
+  w.failCreate = null;
+  await w.run();
+  t('and the next card is free to go', w.status_('b'), 'Published');
+}
+{
+  const w = world([card('a')], { failCreate: timeout() });
+  await w.run();
+  w.pages.get('a').properties.Status = { select: { name: 'Archived' } };
+  await w.run();
+  t('a card taken out of the queue is forgotten', w.records(), []);
+}
+{
+  const w = world([card('a')], { failCreate: timeout() });
+  w.failUpdate = (p) => (p.Status?.select.name === 'Approved For Publishing' ? 'notion down' : null);
+  t('cannot re-approve: exit 1, never silent', [(await w.run()).code, w.status_('a')], [1, 'Produced']);
 }
 
 /* ── lock ──────────────────────────────────────────────────── */

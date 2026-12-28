@@ -16,6 +16,7 @@ import { openStore, spDay } from './ig-store.mjs';
 import { classifyError, fetchInsights, formatOf } from './ig-metric-sets.mjs';
 import { resolveDataDir, igDataDir } from './ig-data-dir.mjs';
 import { getRichText, getSelect } from './notion-api.mjs';
+import { dayCompleteAt } from './ig-account-metrics.mjs';
 
 const HOUR_MS = 3_600_000;
 const HORIZONS = [['D1', 24], ['D3', 72], ['D7', 168], ['D28', 672]];
@@ -215,18 +216,24 @@ async function collectStories(ctx) {
   })));
 }
 
-/** Numbers for the last complete São Paulo day, once. */
+/**
+ * Numbers for yesterday, once Instagram has closed that day (see ig-account-metrics.mjs).
+ * A number that could not be read is tried again on every later run of the day.
+ */
 async function collectAccount(ctx, fetchAccountDay) {
   const day = spDay(Date.parse(`${ctx.day}T12:00:00-03:00`) - 24 * HOUR_MS);
-  if (ctx.store.accountDays({ since: day }).some((row) => row.day === day)) return;
+  if (ctx.clock() < dayCompleteAt(day)) return;
+  const saved = ctx.store.accountDays({ since: day }).find((row) => row.day === day);
+  if (saved && Object.values(saved).every((v) => v !== null)) return;
   if (!fetchAccountDay) {
     ctx.log('Account numbers skipped: no fetchAccountDay supplied.');
     return;
   }
-  const numbers = await fetchAccountDay(day);
-  if (!numbers) throw new Error(`no numbers returned for ${day}`);
+  const { errors = [], ...numbers } = (await fetchAccountDay(day)) ?? { errors: [`nothing returned for ${day}`] };
   ctx.write(() => ctx.store.saveAccountDay({ ...numbers, day }));
   ctx.summary.account = { ...numbers, day };
+  ctx.failures.push(...errors.map((e) => `account numbers: ${e}`));
+  if (!saved) await settleAccountDay(ctx, fetchAccountDay, spDay(Date.parse(`${day}T12:00:00-03:00`) - 48 * HOUR_MS));
 }
 
 /**
@@ -271,6 +278,20 @@ function table(rows) {
   return cells.map((row) => row.map((v, i) => v.padEnd(widths[i])).join('  ')).join('\n');
 }
 
+/** Meta may revise a day for up to 48 hours, so its activity is read once more, later. */
+async function settleAccountDay(ctx, fetchAccountDay, day) {
+  if (!ctx.store.accountDays({ since: day }).some((row) => row.day === day)) return;
+  const { reach, profileVisits, follows, unfollows, bioTaps } = await fetchAccountDay(day);
+  ctx.write(() => ctx.store.saveAccountDay({ day, reach, profileVisits, follows, unfollows, bioTaps }));
+}
+
+async function accountReader({ graphCall, token }) {
+  const { fetchAccountDay } = await import('./ig-account-metrics.mjs');
+  const { subscriberCounter } = await import('./ig-insights.mjs');
+  const creds = { token, igUserId: process.env.INSTAGRAM_USER_ID };
+  return (day) => fetchAccountDay({ graph: graphCall, creds, day, subscribers: subscriberCounter() });
+}
+
 /** Real dependencies for whatever the caller did not pass in. */
 async function withDefaults(deps, dryRun) {
   const out = { clock: () => new Date(), ...deps };
@@ -280,6 +301,7 @@ async function withDefaults(deps, dryRun) {
     if (!out.token) throw new Error('INSTAGRAM_ACCESS_TOKEN not set');
     out.graphCall ??= (await import('./post-to-instagram.mjs')).graphCall;
     out.notion ??= { databaseId: process.env.NOTION_IG_DB_ID, queryDatabase: (await import('./notion-api.mjs')).queryDatabase };
+    out.fetchAccountDay ??= await accountReader(out);
   }
   if (!out.store) {
     const file = path.join(dryRun ? resolveDataDir() : igDataDir(), 'ig-metrics.db');

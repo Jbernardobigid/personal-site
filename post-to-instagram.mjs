@@ -89,10 +89,20 @@ export function isDefiniteRejection(err) {
     && !detail.is_transient && !UNKNOWN_OUTCOME_CODES.includes(detail.code);
 }
 
+const TEMPORARY_CODES = [...UNKNOWN_OUTCOME_CODES, 4, 17, 32, 613];   // Meta's side, or a rate limit
+
+/** True when the same request may well work in a few minutes: network, 5xx, rate limits. */
+export function isTemporary(err) {
+  if (['TimeoutError', 'AbortError'].includes(err?.name) || err?.message === 'fetch failed') return true;
+  if (err?.status >= 500 || err?.status === 429) return true;
+  return !!err?.graphError && (!!err.graphError.is_transient || TEMPORARY_CODES.includes(err.graphError.code));
+}
+
 async function assertUrlReachable(url) {
   const res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   if (!res.ok) {
-    throw new Error(`Media URL not reachable (HTTP ${res.status}): ${url}\nDid you commit+push social/ and wait for the Vercel deploy?`);
+    const msg = `Media URL not reachable (HTTP ${res.status}): ${url}\nDid you commit+push social/ and wait for the Vercel deploy?`;
+    throw Object.assign(new Error(msg), { status: res.status });
   }
 }
 

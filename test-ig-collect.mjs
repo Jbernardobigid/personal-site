@@ -197,10 +197,30 @@ t('nothing twice', due(100, ['D1', 'D3']), []);
 }
 
 /* account numbers and São Paulo day change */
+const FULL_DAY = { followers: 1000, mediaCount: 50, reach: 90, profileVisits: 8, follows: 2, unfollows: 1, bioTaps: 0, newsletterActive: 20 };
+{
+  const graph = fakeGraph({ posts: [media('a', 30 * 24)] });
+  let asked = 0;
+  const answers = [{ ...FULL_DAY, reach: null, errors: ['reach: down'] }, { ...FULL_DAY, errors: [] }];
+  const { store, deps } = setup(graph, { fetchAccountDay: async () => answers[asked++] });
+  const first = await collect(deps);
+  t('a missing number is reported, the rest is saved', [first.ok, store.accountDays()[0].followers, store.accountDays()[0].reach], [false, 1000, null]);
+  const second = await collect(deps);
+  t('and read again by the next run', [second.ok, store.accountDays()[0].reach], [true, 90]);
+  await collect(deps);
+  t('complete numbers are not read again', asked, 2);
+}
+{
+  const graph = fakeGraph({ posts: [media('a', 30 * 24)] });
+  const { store, deps } = setup(graph, { fetchAccountDay: async (day) => (day === '2026-03-07' ? { ...FULL_DAY, reach: 95, followers: 7777 } : FULL_DAY) });
+  store.saveAccountDay({ ...FULL_DAY, day: '2026-03-07' });
+  await collect(deps);
+  t('two days later the activity is settled, the follower count of that day stays', store.accountDays().map((a) => [a.day, a.reach, a.followers]), [['2026-03-07', 95, 1000], ['2026-03-09', 90, 1000]]);
+}
 {
   const asked = [];
   const graph = fakeGraph({ posts: [media('a', 30 * 24), media('b', 31 * 24, { media_type: 'VIDEO', media_product_type: 'REELS', is_shared_to_feed: true })] });
-  const { store, deps, clock } = setup(graph, { now: new Date('2026-03-10T02:00:00Z'), fetchAccountDay: async (day) => { asked.push(day); return { followers: 1000 }; } });
+  const { store, deps, clock } = setup(graph, { now: new Date('2026-03-10T02:00:00Z'), fetchAccountDay: async (day) => { asked.push(day); return FULL_DAY; } });
   await collect(deps);
   t('account day is the last full São Paulo day', asked, ['2026-03-08']);
   clock.now = new Date('2026-03-10T02:59:00Z');
@@ -209,9 +229,12 @@ t('nothing twice', due(100, ['D1', 'D3']), []);
   clock.now = new Date('2026-03-10T03:00:00Z');
   const before = graph.calls.length;
   await collect(deps);
-  t('new São Paulo day: asked again', asked, ['2026-03-08', '2026-03-09']);
+  t('new São Paulo day, but Instagram has not closed it yet', asked.length, 1);
   t('new inventory', store.hasInventory('2026-03-10'), true);
   t('two backups', fs.readdirSync(deps.backupDir).sort(), ['ig-metrics-2026-03-09.db', 'ig-metrics-2026-03-10.db']);
+  clock.now = new Date('2026-03-10T11:00:00Z');
+  await collect(deps);
+  t('asked once Instagram has closed the day', asked, ['2026-03-08', '2026-03-09']);
   t('account stored', store.accountDays().map((a) => a.day), ['2026-03-08', '2026-03-09']);
   t('full listing on a new day', graph.calls.slice(before).some((c) => c.apiPath === '/me/media'), true);
 }
