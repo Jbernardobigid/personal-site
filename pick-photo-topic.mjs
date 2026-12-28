@@ -7,11 +7,16 @@
  * Restricted to categories suited to a single still image (humor, identity,
  * history, gear) rather than the narrated multi-beat categories Reels use.
  *
+ * Rotation: never-used ideas first, and nothing whose id, topic or person was
+ * picked in the last 90 days (topic-rotation.mjs). If nothing qualifies, the
+ * least recently used idea goes out with a warning, so the day still has a post.
+ *
  * No LLM call here — the creative extraction happens in generate-carousel.mjs's
  * own Claude call. This script is a deterministic, $0 selector.
  *
- * Output: photo-topic.json (root, gitignored) — { idea, category, photo, bankId } —
- * consumed by photo-day.mjs.
+ * Output: photo-topic.json (root, gitignored) — { idea, category, photo, bankId,
+ * format, formatWhy, pillar, objective, topic, people, sources } — consumed by
+ * photo-day.mjs.
  *
  * Usage:
  *   node pick-photo-topic.mjs            (pick, mark used, write photo-topic.json)
@@ -21,7 +26,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { predictedShape, routeFormat, shapeOfFormat } from './photo-day-format.mjs';
-import { stalestIdeas } from './topic-rotation.mjs';
+import { rotationPool, recordPick, ideaPillar, ROTATION_DAYS } from './topic-rotation.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BANK_PATH = path.join(__dirname, 'cycling-topics-bank.json');
@@ -35,6 +40,7 @@ const RECENT_TITLES_KEPT = 12;
 const RECENT_SHAPES_KEPT = 4;
 
 function fail(msg) {
+  console.error(`Failed: ${msg}`);
   console.log(JSON.stringify({ success: false, error: msg }));
   process.exit(1);
 }
@@ -45,24 +51,33 @@ function loadBank() {
   return bank.ideas;
 }
 
+// Only a missing file means "no history". An unreadable one must stop the run,
+// otherwise the next save would overwrite the whole history with one pick.
 function loadUsed() {
+  let stored = {};
   try {
-    const u = JSON.parse(fs.readFileSync(USED_PATH, 'utf8'));
-    return {
-      usedIds: u.usedIds ?? [],
-      recentTitles: u.recentTitles ?? [],
-      recentCategories: u.recentCategories ?? [],
-      recentShapes: u.recentShapes ?? [],
-    };
-  } catch { return { usedIds: [], recentTitles: [], recentCategories: [], recentShapes: [] }; }
+    stored = JSON.parse(fs.readFileSync(USED_PATH, 'utf8'));
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw new Error(`cannot read ${path.basename(USED_PATH)}: ${err.message}`);
+  }
+  return {
+    ...stored,
+    usedIds: stored.usedIds ?? [],
+    recentTitles: stored.recentTitles ?? [],
+    recentCategories: stored.recentCategories ?? [],
+    recentShapes: stored.recentShapes ?? [],
+  };
 }
 
-function saveUsed(used, pickedId, title, category, shape) {
-  const usedIds = [...used.usedIds, pickedId];
-  const recentTitles = [...used.recentTitles, title].slice(-RECENT_TITLES_KEPT);
-  const recentCategories = [...used.recentCategories, category].slice(-4);
-  const recentShapes = [...used.recentShapes, shape].slice(-RECENT_SHAPES_KEPT);
-  fs.writeFileSync(USED_PATH, JSON.stringify({ usedIds, recentTitles, recentCategories, recentShapes }, null, 2), 'utf8');
+function saveUsed(used, idea, shape, now) {
+  const next = recordPick({
+    ...used,
+    usedIds: [...used.usedIds, idea.id],
+    recentTitles: [...used.recentTitles, idea.idea].slice(-RECENT_TITLES_KEPT),
+    recentCategories: [...used.recentCategories, idea.category].slice(-4),
+    recentShapes: [...used.recentShapes, shape].slice(-RECENT_SHAPES_KEPT),
+  }, idea, now);
+  fs.writeFileSync(USED_PATH, JSON.stringify(next, null, 2), 'utf8');
 }
 
 // Same diversity-floor philosophy as cycling-topics.mjs's pickCandidates: the
@@ -70,10 +85,12 @@ function saveUsed(used, pickedId, title, category, shape) {
 // + Reel streams together can't collapse onto one winning category. Spreads
 // evenly across categories (not a uniform pick over the pool) so identity's
 // larger idea count doesn't dominate every draw.
-function pickIdea(ideas, usedIds, lastCategory, lastShape) {
-  const rotation = stalestIdeas(ideas.filter(i => PHOTO_DAY_CATEGORIES.includes(i.category)), usedIds);
+export function pickIdea(ideas, used, now = new Date()) {
+  const lastCategory = used.recentCategories?.at(-1) ?? null;
+  const lastShape = used.recentShapes?.at(-1) ?? null;
+  const rotation = rotationPool(ideas.filter(i => PHOTO_DAY_CATEGORIES.includes(i.category)), used, now);
   let pool = rotation.eligible;
-  const { cycled } = rotation;
+  const { status } = rotation;
   if (lastCategory) {
     const withoutLast = pool.filter(i => i.category !== lastCategory);
     if (withoutLast.length > 0) pool = withoutLast;
@@ -97,31 +114,48 @@ function pickIdea(ideas, usedIds, lastCategory, lastShape) {
   const category = categories[Math.floor(Math.random() * categories.length)];
   const options = byCategory.get(category);
   const idea = options[Math.floor(Math.random() * options.length)];
-  return { idea, cycled };
+  return { idea, status };
 }
 
 function main() {
   const dryRun = process.argv.includes('--dry-run');
   const ideas = loadBank();
   const used = loadUsed();
-  const lastCategory = used.recentCategories[used.recentCategories.length - 1] ?? null;
-  const lastShape = used.recentShapes[used.recentShapes.length - 1] ?? null;
+  const lastShape = used.recentShapes.at(-1) ?? null;
+  const now = new Date();
 
-  const { idea, cycled } = pickIdea(ideas, used.usedIds, lastCategory, lastShape);
+  const { idea, status } = pickIdea(ideas, used, now);
+  if (!idea) fail('no idea in the photo-day categories');
+  if (status === 'forced') {
+    console.warn(`[warn] every photo-day idea was used in the last ${ROTATION_DAYS} days. Repeating the least recently used one: ${idea.id}. Add ideas to the bank.`);
+  }
   // Routing happens here, not in photo-day.mjs, because it depends on lastShape
   // and the ledger has already been advanced by the time the builder reads it.
   // photo-day.mjs consumes the decision instead of recomputing it.
   const { format, why } = routeFormat(idea, lastShape);
   const shape = shapeOfFormat(format);
-  console.log(`Picked: [${idea.id}] (${idea.category}) ${idea.idea}${cycled ? ' (photo-day pool cycled — stalest half only)' : ''}`);
+  console.log(`Picked: [${idea.id}] (${idea.category}) ${idea.idea}${status === 'rested' ? ' (no unused idea left: rested 90+ days or undated, stalest half)' : ''}`);
   console.log(`  Shape: ${format ?? 'undecided (editorial filter)'} — ${why}${lastShape ? ` | last post was ${lastShape}` : ''}`);
   if (idea.photo) console.log(`  Photo pin: ${idea.photo}`);
 
-  fs.writeFileSync(OUT_PATH, JSON.stringify({ idea: idea.idea, category: idea.category, photo: idea.photo ?? null, bankId: idea.id, format, formatWhy: why }, null, 2), 'utf8');
-  if (!dryRun) saveUsed(used, idea.id, idea.idea, idea.category, shape);
+  const topic = {
+    idea: idea.idea, category: idea.category, photo: idea.photo ?? null, bankId: idea.id, format, formatWhy: why,
+    pillar: ideaPillar(idea), objective: idea.objective ?? null, topic: idea.topic ?? null,
+    people: idea.people ?? [], sources: idea.sources ?? [],
+  };
+  fs.writeFileSync(OUT_PATH, JSON.stringify(topic, null, 2), 'utf8');
+  if (!dryRun) saveUsed(used, idea, shape, now);
 
   console.log(`\nWritten: photo-topic.json${dryRun ? ' (dry run — bank id NOT marked used)' : ` (bank id ${idea.id} marked used)`}`);
   console.log(JSON.stringify({ success: true, dryRun, bankId: idea.id, category: idea.category }));
 }
 
-main();
+// Entrypoint guard: importing this module (tests) must not pick or burn an idea.
+const isEntrypoint = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isEntrypoint) {
+  try {
+    main();
+  } catch (err) {
+    fail(err.message);
+  }
+}
