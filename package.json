@@ -35,7 +35,7 @@
     "images:blog": "node optimize-images.mjs --blog",
     "images:relatorios": "node optimize-images.mjs --relatorios",
     "content:regen": "node regen-feed-sitemap.mjs",
-    "test": "node test-seo-helpers.mjs && node test-photo-rotation.mjs && node test-topic-rotation.mjs && node test-prompt-date.mjs && node test-linkedin.mjs && node test-serve.mjs && node test-post-security.mjs && node test-newsletter-send.mjs && node test-publish-approved.mjs && node test-ig-data-dir.mjs",
+    "test": "node test-seo-helpers.mjs && node test-photo-rotation.mjs && node test-topic-rotation.mjs && node test-prompt-date.mjs && node test-linkedin.mjs && node test-serve.mjs && node test-post-security.mjs && node test-newsletter-send.mjs && node test-publish-approved.mjs && node test-ig-data-dir.mjs && node test-ig-account-metrics.mjs && node test-ig-insights.mjs && node test-reply-to-comments.mjs && node test-pipeline-alert.mjs",
     "test:seo": "node test-seo-helpers.mjs",
     "test:serve": "node test-serve.mjs",
     "test:post-security": "node test-post-security.mjs",
