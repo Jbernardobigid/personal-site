@@ -11,6 +11,10 @@
  * picked in the last 90 days (topic-rotation.mjs). If nothing qualifies, the
  * least recently used idea goes out with a warning, so the day still has a post.
  *
+ * Plan: when ig-plan.mjs planned an idea for today and it still passes that rule, it
+ * is used. Any other case (no plan, damaged plan, idea gone or used) is logged and the
+ * script picks by itself, as described above.
+ *
  * No LLM call here — the creative extraction happens in generate-carousel.mjs's
  * own Claude call. This script is a deterministic, $0 selector.
  *
@@ -27,6 +31,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { predictedShape, routeFormat, shapeOfFormat } from './photo-day-format.mjs';
 import { rotationPool, recordPick, ideaPillar, ROTATION_DAYS } from './topic-rotation.mjs';
+import { plannedSlot, readPlan } from './ig-plan-file.mjs';
+import { saoPauloDay } from './ig-account-metrics.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BANK_PATH = path.join(__dirname, 'cycling-topics-bank.json');
@@ -36,6 +42,8 @@ const OUT_PATH = path.join(__dirname, 'photo-topic.json');
 // Categories suited to a single still image: personal, visual, punchy — not the
 // narrated multi-beat categories (tips/advocacy/mind/community/strava) Reels use.
 const PHOTO_DAY_CATEGORIES = ['humor', 'identity', 'history', 'gear'];
+export const suitsPhoto = (idea) => PHOTO_DAY_CATEGORIES.includes(idea.category);
+
 const RECENT_TITLES_KEPT = 12;
 const RECENT_SHAPES_KEPT = 4;
 
@@ -45,7 +53,7 @@ function fail(msg) {
   process.exit(1);
 }
 
-function loadBank() {
+export function loadBank() {
   const bank = JSON.parse(fs.readFileSync(BANK_PATH, 'utf8'));
   if (!Array.isArray(bank.ideas) || bank.ideas.length === 0) fail('idea bank empty');
   return bank.ideas;
@@ -53,7 +61,7 @@ function loadBank() {
 
 // Only a missing file means "no history". An unreadable one must stop the run,
 // otherwise the next save would overwrite the whole history with one pick.
-function loadUsed() {
+export function loadUsed() {
   let stored = {};
   try {
     stored = JSON.parse(fs.readFileSync(USED_PATH, 'utf8'));
@@ -88,7 +96,7 @@ function saveUsed(used, idea, shape, now) {
 export function pickIdea(ideas, used, now = new Date()) {
   const lastCategory = used.recentCategories?.at(-1) ?? null;
   const lastShape = used.recentShapes?.at(-1) ?? null;
-  const rotation = rotationPool(ideas.filter(i => PHOTO_DAY_CATEGORIES.includes(i.category)), used, now);
+  const rotation = rotationPool(ideas.filter(suitsPhoto), used, now);
   let pool = rotation.eligible;
   const { status } = rotation;
   if (lastCategory) {
@@ -117,6 +125,22 @@ export function pickIdea(ideas, used, now = new Date()) {
   return { idea, status };
 }
 
+/** Today's idea from the plan as { idea, why }. A null idea means: pick as usual, and why. */
+export function plannedIdea(ideas, used, { plan, problem }, now = new Date()) {
+  const no = (why) => ({ idea: null, why });
+  if (!plan) return no(problem);
+  const day = saoPauloDay(now);
+  const slot = plannedSlot(plan, day, 'static');
+  if (!slot) return no(`no photo post planned for ${day}`);
+  const idea = ideas.find(i => i.id === slot.ideaId);
+  if (!idea) return no(`planned idea ${slot.ideaId} is not in the bank`);
+  if (!suitsPhoto(idea)) return no(`planned idea ${idea.id} (${idea.category}) does not suit a still photo`);
+  if (rotationPool([idea], used, now).status === 'forced') {
+    return no(`planned idea ${idea.id}, its topic or its person was used in the last ${ROTATION_DAYS} days`);
+  }
+  return { idea, why: `planned for ${day}` };
+}
+
 function main() {
   const dryRun = process.argv.includes('--dry-run');
   const ideas = loadBank();
@@ -124,7 +148,9 @@ function main() {
   const lastShape = used.recentShapes.at(-1) ?? null;
   const now = new Date();
 
-  const { idea, status } = pickIdea(ideas, used, now);
+  const planned = plannedIdea(ideas, used, readPlan(), now);
+  console.log(planned.idea ? `Plan: using ${planned.idea.id}, ${planned.why}` : `Plan: not used (${planned.why}), picking as usual`);
+  const { idea, status } = planned.idea ? { idea: planned.idea, status: 'planned' } : pickIdea(ideas, used, now);
   if (!idea) fail('no idea in the photo-day categories');
   if (status === 'forced') {
     console.warn(`[warn] every photo-day idea was used in the last ${ROTATION_DAYS} days. Repeating the least recently used one: ${idea.id}. Add ideas to the bank.`);

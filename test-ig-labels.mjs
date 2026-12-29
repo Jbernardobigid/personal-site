@@ -76,7 +76,7 @@ t('subject tags plus the brand', choose(['#MajorTaylor', '#HistóriaNegra', '#Ci
 t('missing # is added', choose(['MajorTaylor', 'HistoriaNegra']).slice(0, 2), ['#MajorTaylor', '#HistoriaNegra']);
 t('bad formats dropped', choose(['#Major Taylor', '#2026', '#a', '##', '#oi!', '', null, 7, '#Pista', '#Mundial']).slice(0, -1), ['#Pista', '#Mundial']);
 t('duplicates by case or accent dropped', choose(['#História', '#historia', '#Pista']).length, 3);
-t('never more than 6', choose(['#Aa1', '#Bb2', '#Cc3', '#Dd4', '#Ee5', '#Ff6', '#Gg7']).length, 6);
+t('never more than 5', choose(['#Aa1', '#Bb2', '#Cc3', '#Dd4', '#Ee5', '#Ff6', '#Gg7']).length, 5);
 t('brand proposed by the model is not repeated', choose(['#depretoprapreto', '#Pista', '#Mundial']).filter(x => /depreto/i.test(x)).length, 1);
 t('too few proposals: filled from the pillar', choose([]).length, 3);
 t('fill prefers the tags used longest ago', choose([], past(['#CiclismoNegro', '#CiclismoSP', '#DePretoPraPreto'])).slice(0, 2), ['#BlackCycling', '#PedalaNegro']);
@@ -84,14 +84,14 @@ t('fill prefers the tags used longest ago', choose([], past(['#CiclismoNegro', '
 const same = ['#Pista', '#Mundial', '#DePretoPraPreto'];
 const changed = choose(['#Pista', '#Mundial'], past(same));
 t('same set as a recent post is changed', key(changed) === key(same), false);
-t('and stays between 3 and 6', changed.length >= 3 && changed.length <= 6, true);
+t('and stays between 3 and 5', changed.length >= 3 && changed.length <= 5, true);
 t('order, case and accents do not make a set different', key(choose(['#mundial', '#PISTA'], past(same))) === key(same), false);
 t('a rebuild of the same post may keep its tags', choose(['#Pista', '#Mundial'], [{ id: 'novo', tags: same }]), same);
 let history = [];
 for (let i = 0; i < 20; i++) history = [...history, { id: `r${i}`, tags: choose(['#Pista', '#Mundial'], history, { id: `r${i}` }) }];
 const repeats = history.filter((h, i) => history.slice(Math.max(0, i - 5), i).some(p => key(p.tags) === key(h.tags)));
 t('twenty identical proposals in a row never repeat within five posts', repeats.length, 0);
-t('all of them valid sizes', history.every(h => h.tags.length >= 3 && h.tags.length <= 6), true);
+t('all of them valid sizes', history.every(h => h.tags.length >= 3 && h.tags.length <= 5), true);
 const frozen = Object.freeze(['#Pista', '#Mundial']);
 choose(frozen, Object.freeze(past(same)));
 t('inputs untouched', frozen, ['#Pista', '#Mundial']);

@@ -123,7 +123,7 @@ export function buildLabels({
 /* ── hashtags ──────────────────────────────────────────────── */
 
 const MIN_TAGS = 3;
-const MAX_TAGS = 6;
+const MAX_TAGS = 5;        // what the Instagram app accepts since December 2025; the API still takes more
 const RECENT_SETS = 5;      // a new set must differ from each of these
 const HISTORY_LIMIT = 30;
 // Letters, digits and underscore, at least one letter: Instagram does not link the rest.
@@ -149,7 +149,7 @@ function leastRecent(pool, history, tags) {
 }
 
 /**
- * 3 to 6 hashtags: the writer's tags for this subject plus the brand tags. Tags from the
+ * 3 to 5 hashtags: the writer's tags for this subject plus the brand tags. Tags from the
  * pillar only fill a gap or break a tie with a recent post.
  * @param {{ id: string, proposed: unknown, pool: string[], brand: string[], history: {id: string, tags: string[]}[] }} input
  */

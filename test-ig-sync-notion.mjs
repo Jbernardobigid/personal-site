@@ -36,6 +36,46 @@ async function run(notionFake, store, extra = {}) {
 t('long first line is shortened', cardName({ caption: 'a '.repeat(100), publishedAt: '2030-01-02T15:00:00Z' }).length <= 75, true);
 t('links compare without query, www or slash', normalizeLink('https://instagram.com/p/AbC?igsh=1'), normalizeLink('https://www.instagram.com/p/AbC/'));
 
+/* ── a Reel made from a kit ────────────────────────────────── */
+const KIT_TEXT = 'Pneu furado tem personalidade. Tem o que murcha de madrugada e tem o que espera a chuva.';
+const kitCard = () => ({
+  ...card({
+    Origin: prop.select('Kit'), Status: prop.select('Draft'), Type: prop.select('Reel'),
+    'Publish Date': prop.date('2030-03-18'), Caption: prop.longText(`${KIT_TEXT}\n\n#Pneu #Pedal`),
+  }),
+  created_time: '2030-03-17T21:00:00Z',
+});
+const kitPost = (id, more = {}) => makePost(id, { format: 'reel', caption: `${KIT_TEXT} Concorda?`, publishedAt: '2030-03-19T15:00:00Z', ...more });
+{
+  const n = fakeNotion([kitCard()]);
+  const s = fakeStore({ posts: [kitPost('70')] });
+  const r = await run(n, s);
+  const [p] = n.pages;
+  t('the kit card becomes the card of the post', [r.ok, r.summary.created, r.summary.updated, n.pages.length], [true, 0, 1, 1]);
+  t('with id, status, link and the real date', [getRichText(p, 'IG Media ID'), getSelect(p, 'Status'), getUrl(p, 'Link'), getDate(p, 'Publish Date')],
+    ['70', 'Published', 'https://www.instagram.com/p/x70/', '2030-03-19']);
+  t('it stays a kit and keeps its caption', [getSelect(p, 'Origin'), getRichText(p, 'Caption').startsWith(KIT_TEXT)], ['Kit', true]);
+  const writes = n.writes.length;
+  await run(n, s);
+  t('the next run changes nothing', n.writes.length, writes);
+}
+{
+  const n = fakeNotion([kitCard()]);
+  const r = await run(n, fakeStore({ posts: [kitPost('70'), kitPost('71')] }));
+  t('one kit is never given to two posts', [r.summary.updated, r.summary.created, getRichText(n.pages[0], 'IG Media ID')], [1, 1, '70']);
+}
+{
+  const n = fakeNotion([kitCard()]);
+  const r = await run(n, fakeStore({ posts: [kitPost('70', { publishedAt: '2030-03-20T11:30:00Z' })] }));
+  t('a fresh post waits, the publisher may be writing the id', [r.summary.tooNew, n.writes.length], [1, 0]);
+}
+{
+  const n = fakeNotion([kitCard()]);
+  n.onGet = () => { n.pages[0].properties['IG Media ID'] = card({ 'IG Media ID': prop.richText('99') }).properties['IG Media ID']; };
+  await run(n, fakeStore({ posts: [kitPost('70')] }));
+  t('a card that got an id meanwhile is left alone', n.writes.length, 0);
+}
+
 /* ── never a second card ───────────────────────────────────── */
 {
   const n = fakeNotion([

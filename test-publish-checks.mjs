@@ -40,7 +40,7 @@ const sent = setup([], 'block');
 t('the caption that goes out is the one checked', (await sent.check(card(page('a'), 'Texto com [inserir link] sobrando'))).ok, false);
 
 t('90 days back', recentFilter(now()).and[1].date.on_or_after, '2030-01-01');
-t('mode from the environment', [checksMode({}), checksMode({ IG_CHECKS: 'block' })], ['warn', 'block']);
+t('mode from the environment', [checksMode({}), checksMode({ IG_CHECKS: 'warn' })], ['block', 'warn']);
 let error; try { checksMode({ IG_CHECKS: 'blok' }); } catch (e) { error = e.message; }
 t('a typo in the setting is an error, not silence', /IG_CHECKS/.test(error), true);
 t('the real idea bank loads', Array.isArray(bankVocabulary().knownPeople), true);

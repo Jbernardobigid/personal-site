@@ -33,7 +33,7 @@ const PAGE_TIMEOUT_MS = 15_000;
 
 // The same facts the writing prompts already state. Anything else about him must come
 // from the idea.
-const ABOUT_JORGE = 'Jorge Bernardo is a Black Brazilian cyclist, father, entrepreneur and data security professional, and the founder of the DePretoPraPreto brand.';
+export const ABOUT_JORGE = 'Jorge Bernardo is a Black Brazilian cyclist, father, entrepreneur and data security professional, and the founder of the DePretoPraPreto brand.';
 
 /* ── 1. Evidence ───────────────────────────────────────────── */
 
@@ -115,12 +115,20 @@ export function sourcesFromIdea(ideaSources, { fetchPage = readPage, warn = cons
   return buildSources(groupByUrl(ideaSources.map((s) => [s.url, s.claim])), { fetchPage, warn });
 }
 
+// Anyone can post anything there, and most of it cannot be read without an account.
+const SOCIAL_HOSTS = /(?:^|\.)(?:instagram|facebook|fb|tiktok|x|twitter|threads|pinterest|reddit|quora|kwai)\.(?:com|net|br)$/i;
+
+function isCitable(url) {
+  if (!/^https?:\/\/\S+$/i.test(url) || !URL.canParse(url)) return false;
+  return !SOCIAL_HOSTS.test(new URL(url).hostname);
+}
+
 /**
  * Sources out of a research.mjs payload: only pages the search returned, because its
  * numbers are written by a model. Pages with a number or a quote go first.
  */
 export function sourcesFromResearch(data, { fetchPage = readPage, warn = console.warn } = {}) {
-  const found = new Set((data.sources ?? []).filter((url) => /^https?:\/\/\S+$/i.test(url)));
+  const found = new Set((data.sources ?? []).filter(isCitable));
   const pairs = [
     ...(data.stats ?? []).map((s) => [s.source, `${s.value}: ${s.context}`]),
     ...(data.quotes ?? []).map((q) => [q.attribution, `"${q.text}"`]),
@@ -260,15 +268,18 @@ async function checkDraft(client, { idea, draft, sources }) {
 
 /**
  * Writes, checks and rewrites until every claim is sourced. Throws when it cannot.
+ * The draft can have any shape: `view` shows its public text to the checker as slides and
+ * a caption, and those are the targets a problem names.
  * @param {object} input
  * @param {string} input.idea  the topic, or the blog post the slides come from
  * @param {{claim: string, url: string}[]} input.ideaSources
- * @param {(notes: string) => Promise<object>} input.writeSlides   notes go into the prompt
- * @param {(slides: object, notes: string) => Promise<{caption: string}>} input.writeCaption
- * @returns {Promise<{ slides: object, caption: object, sources: {claim: string, url: string}[], personalClaims: string[], warnings: string[] }>}
+ * @param {(draft: object|null, problems: object[], sources: object[]) => Promise<object>} input.write
+ *   the first draft (null, no problems), then a corrected one; writerNotes() words both
+ * @param {(draft: object) => { slides: { slides: object[] }, caption: { caption: string } }} [input.view]
+ * @returns {Promise<{ draft: object, sources: {claim: string, url: string}[], personalClaims: string[], warnings: string[] }>}
  */
-export async function writeCheckedPost({
-  client, idea, ideaSources = [], writeSlides, writeCaption,
+export async function writeChecked({
+  client, idea, ideaSources = [], write, view = (draft) => draft,
   research = defaultResearch, fetchPage = readPage, log = console.log, warn = console.warn,
 }) {
   const reading = { fetchPage, warn };
@@ -293,32 +304,49 @@ export async function writeCheckedPost({
     else mayResearch = true;
   }
 
-  let slides = await writeSlides(writerNotes({ sources }));
-  let caption = await writeCaption(slides, writerNotes({ sources }));
+  let draft = await write(null, [], sources);
 
   for (let rewrites = 0; ; rewrites++) {
     log(`  Checking facts (draft ${rewrites + 1})...`);
-    let verdict = await checkDraft(client, { idea, draft: { slides, caption }, sources });
+    let verdict = await checkDraft(client, { idea, draft: view(draft), sources });
 
     const unsourced = verdict.unsupported.filter((c) => c.kind === 'public');
     if (mayResearch && unsourced.length) {
       mayResearch = false;
       sources = await lookUp(unsourced.slice(0, 3).map((c) => c.text).join('; '));
-      if (sources.length) verdict = await checkDraft(client, { idea, draft: { slides, caption }, sources });
+      if (sources.length) verdict = await checkDraft(client, { idea, draft: view(draft), sources });
     }
 
     const { unsupported } = verdict;
     if (!unsupported.length) {
-      return { slides, caption, sources: verdict.sources, personalClaims: verdict.personal, warnings: researchWarnings };
+      return { draft, sources: verdict.sources, personalClaims: verdict.personal, warnings: researchWarnings };
     }
     const listed = unsupported.map((c) => `"${c.text}" (${c.problem})`).join('; ');
     if (rewrites === MAX_REWRITES) {
       throw new Error(`Checagem de fatos: ainda há afirmação sem fonte depois de ${MAX_REWRITES} reescritas. ${[listed, ...researchWarnings].join(' ')}`);
     }
     log(`  Unsupported: ${listed}`);
-
-    const about = (target) => unsupported.filter((c) => c.target === target);
-    if (about('slides').length) slides = await writeSlides(writerNotes({ sources, problems: about('slides'), previous: slides }));
-    if (about('caption').length) caption = await writeCaption(slides, writerNotes({ sources, problems: about('caption'), previous: caption }));
+    draft = await write(draft, unsupported, sources);
   }
+}
+
+/**
+ * writeChecked for a post whose slides and caption are written by separate calls. Only the
+ * half with a problem is written again.
+ * @param {object} input  as in writeChecked, with these two in place of `write` and `view`:
+ * @param {(notes: string) => Promise<object>} input.writeSlides   notes go into the prompt
+ * @param {(slides: object, notes: string) => Promise<{caption: string}>} input.writeCaption
+ * @returns {Promise<{ slides: object, caption: object, sources: {claim: string, url: string}[], personalClaims: string[], warnings: string[] }>}
+ */
+export async function writeCheckedPost({ writeSlides, writeCaption, ...input }) {
+  const write = async (draft, problems, sources) => {
+    const about = (target) => problems.filter((c) => c.target === target);
+    const isFine = (target) => draft && !about(target).length;
+    const notes = (target) => writerNotes({ sources, problems: about(target), previous: draft?.[target] });
+    const slides = isFine('slides') ? draft.slides : await writeSlides(notes('slides'));
+    const caption = isFine('caption') ? draft.caption : await writeCaption(slides, notes('caption'));
+    return { slides, caption };
+  };
+  const { draft, ...verdict } = await writeChecked({ ...input, write });
+  return { ...draft, ...verdict };
 }

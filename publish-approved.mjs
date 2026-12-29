@@ -285,7 +285,7 @@ async function prepare(ctx, page) {
   const name = getTitle(page);
   if (getSelect(page, 'Type') === 'Reel') {
     const videoUrl = getUrl(page, 'Media URL');
-    if (!videoUrl) throw new Error('Reel card has no Media URL');
+    if (!videoUrl) throw new Error('Este Reel ainda não tem vídeo. Poste pelo celular, ou coloque o link do vídeo em Media URL e aprove de novo.');
     await ctx.graph.assertReachable(videoUrl);
     return { kind: 'REELS', videoUrl, caption: getRichText(page, 'Caption') };
   }

@@ -5,8 +5,8 @@
  * findings into a verdict. Notion cannot stop someone from approving an incomplete
  * card, so the publisher refuses it and sends it back with the reasons.
  *
+ * IG_CHECKS=block refuses the card (default)
  * IG_CHECKS=warn  only logs what it would refuse
- * IG_CHECKS=block refuses the card
  */
 
 import fs from 'fs';
@@ -17,9 +17,7 @@ import { ROTATION_DAYS } from './topic-rotation.mjs';
 
 const BANK_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'cycling-topics-bank.json');
 const MODES = ['warn', 'block'];
-// Cards made before labels existed must not bounce. Becomes 'block' once every card
-// still in the queue has its labels.
-const DEFAULT_MODE = 'warn';
+const DEFAULT_MODE = 'block';
 
 export function checksMode(env = process.env) {
   const mode = env.IG_CHECKS || DEFAULT_MODE;
