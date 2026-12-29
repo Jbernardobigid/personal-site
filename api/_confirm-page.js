@@ -36,7 +36,7 @@ const SIGN_UP_AGAIN = { href: '/#newsletter', label: 'Pedir outro link' };
 const PAGES = {
   ask: {
     status: 200, title: 'Falta um clique.', button: 'Confirmar inscrição',
-    text: 'Aperte o botão para receber a minha newsletter neste email. Se não foi você quem pediu, feche a página. Nada muda.',
+    text: 'Aperte o botão para receber A Interseção neste email. Se não foi você quem pediu, feche a página. Nada muda.',
   },
   done: {
     status: 200, title: 'Você está na lista.', link: { href: '/blog/', label: 'Ler o blog' },

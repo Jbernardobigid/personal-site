@@ -39,8 +39,8 @@ ${after.map(paragraph).join('\n')}
  *  already on the list and for one somebody else typed, so the answer gives nothing away. */
 export function buildConfirmationEmail({ confirmUrl }) {
   return buildEmail({
-    subject: 'Confirme sua inscrição na minha newsletter',
-    before: ['Oi,', 'Alguém colocou este email na newsletter do meu site. Se foi você, falta um clique.'],
+    subject: 'A Interseção: confirme sua inscrição',
+    before: ['Oi,', 'Alguém colocou este email na lista da A Interseção, a newsletter do meu site. Se foi você, falta um clique.'],
     button: 'Confirmar inscrição',
     after: [`O link vale por ${SIGNUP_LINK_DAYS} dias. Se não foi você, pode ignorar este email. Sem o clique, nada muda.`],
     confirmUrl,
