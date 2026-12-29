@@ -11,16 +11,20 @@
  *   node ig-review.mjs --dry-run [--html FILE]  (print the text, send and remember nothing)
  *
  * Requires: INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID, NOTION_API_KEY, NOTION_IG_DB_ID,
- * ANTHROPIC_API_KEY, and to send RESEND_API_KEY.
+ * ANTHROPIC_API_KEY, RESEND_AUDIENCE_ID and RESEND_API_KEY (to count signups and to send).
  * Optional: IG_REVIEW_TO, IG_WEEKLY_COST_CAP_USD (default 5).
  */
 
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { fetchWindowMetrics, windowBefore } from './ig-account-metrics.mjs';
+import { fetchWindowMetrics, shiftDay, windowBefore } from './ig-account-metrics.mjs';
 import { igDataDir, resolveDataDir } from './ig-data-dir.mjs';
-import { getRichText, getSelect, getUrl } from './notion-api.mjs';
+import { getMultiSelect, getRichText, getSelect, getTitle, getUrl } from './notion-api.mjs';
+import { extrasLive } from './ig-extras.mjs';
+import { kitPrefix } from './ig-kit-card.mjs';
+import { REAL_ELEMENTS_FIELD } from './ig-real-elements.mjs';
+import { buildExtras } from './ig-review-extras.mjs';
 import { MIN_SAMPLE, buildReview, weekRanges } from './ig-review-stats.mjs';
 import { modelTable, renderEmail } from './ig-review-render.mjs';
 import { ALERT_TO } from './pipeline-alert.mjs';
@@ -61,9 +65,20 @@ async function readLabels(notion) {
     { property: 'Link', url: { is_not_empty: true } },
   ] });
   return new Map(pages.flatMap((page) => {
-    const card = { pillar: getSelect(page, 'Pillar'), objective: getSelect(page, 'Objective'), origin: getSelect(page, 'Origin') };
+    const card = {
+      pillar: getSelect(page, 'Pillar'), objective: getSelect(page, 'Objective'), origin: getSelect(page, 'Origin'),
+      realElements: getMultiSelect(page, REAL_ELEMENTS_FIELD), alertActions: getMultiSelect(page, 'Alert Actions'), url: page.url ?? null,
+    };
     return [getRichText(page, 'IG Media ID')?.trim(), getUrl(page, 'Link')].filter(Boolean).map((key) => [key, card]);
   }));
+}
+
+/** The kit cards of these weeks. A posted kit's card holds the id of its post. */
+async function readKits(notion, weeks) {
+  const pages = await Promise.all(weeks.map((week) => notion.queryDatabase(notion.databaseId, { property: 'Name', title: { starts_with: kitPrefix(week) } })
+    .then((found) => found.filter((page) => getTitle(page).startsWith(kitPrefix(week)))
+      .map((page) => ({ week, posted: Boolean(getRichText(page, 'IG Media ID').trim()) })))));
+  return pages.flat();
 }
 
 function costCap(raw, problems) {
@@ -82,6 +97,8 @@ const cleanError = (err, token) => {
 async function readStore(deps, ranges, attempt) {
   const since = new Date(Date.parse(`${ranges.week}T00:00:00-03:00`) - HISTORY_DAYS * 86_400_000).toISOString();
   const weekStart = new Date(`${ranges.first}T00:00:00-03:00`).toISOString();
+  // An alert is reported again when its post completes 7 days: its Stories are older than the week.
+  const storiesSince = new Date(`${ranges.cohortFirst}T00:00:00-03:00`).toISOString();
   const store = await attempt('banco de números', deps.openStore);
   if (!store) return {};
   const read = (label, run) => attempt(label, async () => run());
@@ -90,7 +107,7 @@ async function readStore(deps, ranges, attempt) {
       read('posts', () => store.posts({ since })),
       read('números de 7 dias', () => store.snapshots({ horizon: 'D7', since })),
       read('números antigos', () => store.snapshots({ horizon: 'LIFE' })),
-      read('stories', () => store.stories({ since: weekStart })),
+      read('stories', () => store.stories({ since: storiesSince })),
       read('mensagens', () => store.dmSenders()),
       read('custos', () => store.costs({ since: weekStart })),
       read('coletor', () => store.runs({ since: new Date(deps.now.getTime() - STALE_HOURS * 3_600_000).toISOString() })),
@@ -114,7 +131,18 @@ async function readAccount(deps, ranges, problems) {
   return { current, previous };
 }
 
-/** @returns {Promise<{ input: object, account: object, problems: string[] }>} */
+/** What only the sections of ig-review-extras.mjs need. A part that fails is undefined. */
+async function readExtras(deps, ranges, attempt) {
+  if (!extrasLive(deps.now, deps.env)) return null;
+  const [contacts, kits, alerts] = await Promise.all([
+    attempt('inscrições na newsletter', () => deps.readContacts()),
+    attempt('kits de Reel', () => readKits(deps.notion, [ranges.first, shiftDay(ranges.first, -7)])),
+    attempt('alertas', async () => deps.readAlerts()),
+  ]);
+  return { contacts, kits, alerts };
+}
+
+/** @returns {Promise<{ input: object, extras: object|null, account: object, problems: string[] }>} */
 export async function gatherData(deps) {
   const ranges = weekRanges(deps.now);
   const problems = [];
@@ -125,12 +153,13 @@ export async function gatherData(deps) {
     }
   };
   const capUsd = costCap(deps.capRaw, problems);
-  const [stored, inventory, fallback, labels, account] = await Promise.all([
+  const [stored, inventory, fallback, labels, account, extras] = await Promise.all([
     readStore(deps, ranges, attempt),
     attempt('lista de posts', () => deps.readInventory(ranges)),
     attempt('arquivo de custos', async () => deps.readFallbackCosts()),
     attempt('rótulos do Notion', () => readLabels(deps.notion)),
     readAccount(deps, ranges, problems),
+    readExtras(deps, ranges, attempt),
   ]);
   if (stored.runs && !stored.runs.some((r) => r.job === 'ig-collect')) {
     problems.push(`o coletor de números não roda há mais de ${STALE_HOURS} horas`);
@@ -141,7 +170,7 @@ export async function gatherData(deps) {
     posts: stored.posts, d7: stored.d7, life: stored.life, stories: stored.stories, dmSenders: stored.dmSenders,
     costs: [...(stored.costs ?? []), ...(fallback ?? [])],
   };
-  return { input, account, problems };
+  return { input, extras, account, problems };
 }
 
 /* ── recommendations ───────────────────────────────────────── */
@@ -276,8 +305,9 @@ export async function runReview(deps) {
     deps.log(`Week ${week} was already sent; nothing to do.`);
     return { sent: false, problems: [] };
   }
-  const { input, account, problems } = await gatherData(deps);
-  const review = buildReview(input);
+  const { input, extras, account, problems } = await gatherData(deps);
+  const base = buildReview(input);
+  const review = { ...base, extras: extras && buildExtras({ ...input, ...extras, ranges: base.ranges }) };
   const advice = await getAdvice(deps, review, account, problems);
   const mail = renderEmail(review, { account, advice, problems });
 
@@ -317,6 +347,15 @@ async function askWithClaude({ system, table, schema }) {
   return writeJson(client, { label: 'weekly review', schema, system, effort: 'medium', messages: [{ role: 'user', content: table }] });
 }
 
+/** Every contact on the newsletter list, read one by one: about half a minute for a hundred. */
+async function readNewsletterContacts() {
+  const { RESEND_API_KEY: apiKey, RESEND_AUDIENCE_ID: segmentId } = process.env;
+  if (!apiKey || !segmentId) throw new Error('RESEND_API_KEY ou RESEND_AUDIENCE_ID não definido');
+  const { createResendClient } = await import('./api/_resend.js');
+  const { readContacts } = await import('./newsletter-reconfirm.mjs');
+  return readContacts({ resend: createResendClient({ apiKey }), segmentId, sleep: (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }) });
+}
+
 /** Real dependencies for whatever the caller did not pass in. */
 async function withDefaults(deps, { dryRun, htmlPath }) {
   const out = { now: new Date(), log: console.log, ...deps, dryRun, htmlPath: htmlPath ?? deps.htmlPath };
@@ -333,6 +372,8 @@ async function withDefaults(deps, { dryRun, htmlPath }) {
   out.readInventory ??= (ranges) => readInventory(dbFile, new Date(Date.parse(`${ranges.first}T12:00:00Z`) - 14 * 86_400_000).toISOString().slice(0, 10));
   out.readFallbackCosts ??= () => readCostLines(path.join(resolveDataDir(), 'costs.jsonl'));
   out.stateFile ??= dryRun ? null : path.join(igDataDir(), 'ig-review-state.json');
+  out.readContacts ??= readNewsletterContacts;
+  out.readAlerts ??= async () => (await import('./ig-outlier.mjs')).readAlerts();
   out.askClaude ??= askWithClaude;
   out.sendEmail ??= sendWithResend;
   return out;

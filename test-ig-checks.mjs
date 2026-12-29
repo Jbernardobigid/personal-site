@@ -3,7 +3,7 @@
    looks like what a naive rule would catch. */
 import {
   lintCaption, checkLabels, checkSources, checkRepeats, checkHashtags,
-  checkOpening, runChecks, cardFromNotion,
+  checkOpening, runChecks, cardFromNotion, checkRealElement,
 } from './ig-checks.mjs';
 
 let pass = 0, fail = 0;
@@ -14,6 +14,13 @@ const t = (name, got, want) => {
 };
 const rules = (fs) => [...new Set(fs.map(f => f.rule))];
 const severities = (fs) => [...new Set(fs.map(f => f.severity))];
+
+/* ── something real in it ── */
+const textOnly = { origin: 'Pipeline', type: 'Single', assetSource: 'Text only', realElements: [], people: [] };
+t('pipeline post, text only', rules(checkRealElement(textOnly)), ['no-real-element']);
+t('pipeline post somebody marked None', rules(checkRealElement({ ...textOnly, assetSource: 'Real photo', realElements: ['None'] })), ['no-real-element']);
+for (const [name, over] of [['with a real photo', { assetSource: 'Real photo' }], ['about a named person', { people: ['Major Taylor'] }], ['ticked by hand', { realElements: ['Named event or place'] }],
+  ['made by Jorge', { origin: 'Jorge' }], ['made with others', { origin: 'Collaboration' }], ['a kit', { origin: 'Kit' }], ['a Reel', { type: 'Reel' }]]) t(`not refused: ${name}`, checkRealElement({ ...textOnly, ...over }), []);
 
 /* ── lintCaption ── */
 for (const s of [

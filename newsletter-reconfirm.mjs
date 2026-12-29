@@ -44,24 +44,25 @@ export function parseArgs(argv) {
 const phraseFor = (count) => `enviar para ${count} contatos`;
 const maskEmail = (email) => email.replace(/^(.{0,2})[^@]*/, '$1***');
 
-async function listActive(deps) {
-  const active = [];
+async function listContacts(deps) {
+  const all = [];
   for (let after = ''; ;) {
     const page = await deps.resend('GET', `/segments/${deps.segmentId}/contacts?limit=${PAGE_SIZE}${after && `&after=${after}`}`);
     if (!page.ok) throw new ResendError('could not list the contacts', page);
     const contacts = page.data?.data || [];
-    active.push(...contacts.filter((c) => !c.unsubscribed));
-    if (!page.data?.has_more || !contacts.length) return active;
+    all.push(...contacts);
+    if (!page.data?.has_more || !contacts.length) return all;
     after = contacts[contacts.length - 1].id;
     await deps.sleep(PAUSE_MS);
   }
 }
 
 /** The list endpoint leaves out custom properties, so each contact is read on its own.
- *  One unreadable contact stops the run: guessing could ask somebody twice. */
-async function readContacts(deps) {
+ *  One unreadable contact stops the run: guessing could ask somebody twice.
+ *  @param {{ resend: Function, segmentId: string, sleep: Function }} deps */
+export async function readContacts(deps, { activeOnly = false } = {}) {
   const contacts = [];
-  for (const { id } of await listActive(deps)) {
+  for (const { id } of (await listContacts(deps)).filter((c) => !activeOnly || !c.unsubscribed)) {
     await deps.sleep(PAUSE_MS);
     const contact = await deps.resend('GET', `/contacts/${id}`);
     if (!contact.ok) throw new ResendError(`could not read contact ${id}`, contact);
@@ -115,7 +116,7 @@ async function askOne(deps, contact) {
  *   send?: boolean, phrase?: string }} deps
  */
 export async function reconfirm(deps) {
-  const active = await readContacts(deps);
+  const active = await readContacts(deps, { activeOnly: true });
   const confirmed = active.filter((c) => propertyOf(c, 'confirmed_at'));
   const waiting = active.filter((c) => !propertyOf(c, 'confirmed_at'));
   const toAsk = waiting.filter((c) => !propertyOf(c, 'reconfirm_sent_at'));

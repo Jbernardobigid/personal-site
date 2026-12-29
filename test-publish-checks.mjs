@@ -10,11 +10,11 @@ const t = (name, got, want) => {
 const now = () => new Date('2030-04-01T12:00:00Z');
 const text = (s) => ({ type: 'rich_text', rich_text: s ? [{ plain_text: s }] : [] });
 const select = (name) => ({ type: 'select', select: name ? { name } : null });
-const page = (id, { caption = 'Pedal de domingo.', topic = '', labels = true, date = null } = {}) => ({
+const page = (id, { caption = 'Pedal de domingo.', topic = '', labels = true, date = null, asset = 'Real photo' } = {}) => ({
   id, created_time: '2030-03-30T12:00:00Z',
   properties: {
     Name: { type: 'title', title: [{ plain_text: id }] }, Caption: text(caption), Topic: text(topic),
-    Pillar: select(labels && 'Cycling'), Series: select(labels && 'Cycling'), Objective: select(labels && 'Discovery'), Origin: select(labels && 'Pipeline'),
+    Pillar: select(labels && 'Cycling'), Series: select(labels && 'Cycling'), Objective: select(labels && 'Discovery'), Origin: select(labels && 'Pipeline'), 'Asset Source': select(asset),
     People: { type: 'multi_select', multi_select: [] }, 'Whats New': text(''), Sources: text(''), 'Publish Date': { type: 'date', date: date && { start: date } },
   },
 });
@@ -33,6 +33,12 @@ const refused = await bare.check(card(page('a', { labels: false })));
 t('missing labels are refused, each with a reason', [refused.ok, refused.reasons.length], [false, 4]);
 const soft = setup([], 'warn');
 t('warn mode lets it through but says so', [(await soft.check(card(page('a', { labels: false })))).ok, soft.lines.length], [true, 4]);
+
+const textOnly = card(page('a', { asset: 'Text only' }));
+const unreal = await setup([], 'block').check(textOnly);
+t('a pipeline post with nothing real in it is refused, with the reason', [unreal.ok, unreal.reasons.length, /Real Elements/.test(unreal.reasons[0])], [false, 1, true]);
+const early = createChecks({ queryCards: async () => [], now: () => new Date('2027-01-04T15:00:00Z'), vocabulary, log: () => {} });
+t('but not before the switch', await early(textOnly), { ok: true });
 
 const repeat = setup([page('old', { topic: 'bike-fit', date: '2030-03-01', caption: 'Outra.' })], 'block');
 t('same topic within 90 days', (await repeat.check(card(page('a', { topic: 'bike-fit' })))).reasons[0].includes('bike-fit'), true);

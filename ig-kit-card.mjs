@@ -13,6 +13,7 @@ import { labelProperties, knownProperties } from './queue-to-notion.mjs';
 import { stripHashtags } from './ig-labels.mjs';
 import { slugKey } from './topic-rotation.mjs';
 import { HOOK_SECONDS } from './ig-kit-writer.mjs';
+import { REAL_ELEMENTS_FIELD } from './ig-real-elements.mjs';
 
 /* ── fields ────────────────────────────────────────────────── */
 
@@ -82,6 +83,8 @@ const HOW_TO_POST = [
   'Mude pouco a legenda: é por ela que o card reconhece o post e recebe o link e os resultados.',
 ];
 
+const CHECK_ELEMENTS = `Se o vídeo saiu diferente do planejado, corrija o campo ${REAL_ELEMENTS_FIELD}: ele diz o que aparece no post.`;
+
 /** What Jorge sees when he opens the card, in the order he works. */
 export function kitBlocks({ day, kit, labels }) {
   const confirm = [...labels.warnings, ...labels.personalClaims.map((c) => `Afirmação sobre você, confirme: ${c}`)];
@@ -98,7 +101,7 @@ export function kitBlocks({ day, kit, labels }) {
     heading('Som'),
     paragraph(bold(SOUND[kit.sound.kind]), plain(kit.sound.why)),
     heading('Como postar'),
-    ...HOW_TO_POST.map((line) => bullet(plain(line))),
+    ...[...HOW_TO_POST, ...(labels.realElements ? [CHECK_ELEMENTS] : [])].map((line) => bullet(plain(line))),
   ];
 }
 

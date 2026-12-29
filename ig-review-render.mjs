@@ -6,6 +6,8 @@
  */
 
 import { MIN_SAMPLE, WINDOW_WEEKS, compareWords } from './ig-review-stats.mjs';
+import { dayMonth, h, li, num, p, plural, sub } from './ig-review-blocks.mjs';
+import { extraBlocks, kitLines } from './ig-review-extras-render.mjs';
 
 const OBJECTIVES = { Discovery: 'descoberta', Authority: 'autoridade', Conversion: 'conversão' };
 const ORIGINS = { Jorge: 'Seus', Pipeline: 'Automação' };
@@ -15,10 +17,7 @@ const JOBS = {
   'ig-review': 'esta revisão',
 };
 
-export const num = (value) => (typeof value === 'number' ? value.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : 'n/d');
 const money = (value) => (typeof value === 'number' ? `US$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'n/d');
-const dayMonth = (day) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
-const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
 const noDashes = (text) => String(text).replace(/\s*[\u2014\u2015]\s*/g, ', ');
 
 const METRICS = {
@@ -35,11 +34,6 @@ const judgedLine = (post) => post.judged
 const postHead = (post) => `${post.format}, ${post.objective ? OBJECTIVES[post.objective] : 'sem rótulo (julgado pelo alcance)'}`;
 
 /* ── blocks ────────────────────────────────────────────────── */
-
-const h = (text) => ({ type: 'h', text });
-const sub = (text) => ({ type: 'sub', text });
-const p = (text) => ({ type: 'p', text });
-const li = (text, link = null) => ({ type: 'li', text, link });
 
 function adviceBlocks(advice) {
   return [
@@ -133,17 +127,20 @@ function costLines(cost) {
   ];
 }
 
-function weekBlocks(review, account) {
+/** The week apart from the account totals. */
+function activityLines(review) {
   const { stories, dms, ranges } = review;
   return [
-    h('A semana'),
-    ...accountLines(account),
     li(`Stories: ${num(stories.count)}. Alcance típico: ${num(stories.medianReach)}${stories.n && stories.n < MIN_SAMPLE ? ' (poucos para concluir)' : ''}`),
     li(dms ? `Pessoas que escreveram: ${num(dms.people)} (${plural(dms.fresh, 'nova', 'novas')})` : 'Pessoas que escreveram: n/d'),
     li(inventoryLine(review.inventory, ranges)),
     ...costLines(review.cost),
   ];
 }
+
+const weekBlocks = (review, account) => [
+  h('A semana'), ...kitLines(review.extras), ...accountLines(account), ...activityLines(review),
+];
 
 /* ── text and HTML ─────────────────────────────────────────── */
 
@@ -171,7 +168,7 @@ const TEXT = {
 function htmlBlock(b) {
   const tag = { title: 'h1', h: 'h2' }[b.type] ?? 'div';
   const link = safeLink(b.link);
-  const anchor = link ? ` <a href="${escapeHtml(link)}" style="color:#1c314a">ver post</a>` : '';
+  const anchor = link ? ` <a href="${escapeHtml(link)}" style="color:#1c314a">${escapeHtml(b.linkText)}</a>` : '';
   return `<${tag} style="${STYLE[b.type]}">${escapeHtml(b.text)}${anchor}</${tag}>`;
 }
 
@@ -188,6 +185,7 @@ export function renderEmail(review, { account, advice, problems = [] }) {
     ...adviceBlocks(advice),
     ...resultBlocks(review),
     ...weekBlocks(review, account),
+    ...extraBlocks(review.extras, account),
     ...typicalBlocks(review),
     ...(problems.length ? [h('Faltou nesta revisão'), ...problems.map((x) => li(x))] : []),
   ].map((b) => ({ ...b, text: noDashes(b.text) }));
@@ -223,8 +221,7 @@ export function modelTable(review, account) {
     .map((x, i) => ({ id: `P${i + 1}`, title: x.title, permalink: x.permalink, post: x }));
   const place = (x) => (results.top.includes(x) ? 'entre os melhores' : results.bottom.includes(x) ? 'entre os piores' : 'outro');
   const facts = [
-    ...accountLines(account).map((b) => b.text),
-    ...weekBlocks(review, account).slice(1 + accountLines(account).length).map((b) => b.text),
+    ...[...kitLines(review.extras), ...accountLines(account), ...activityLines(review)].map((b) => b.text),
     'Medianas de alcance em 7 dias, últimas 8 semanas:',
     ...modelMedians(medians),
     ...(life ? ['Medianas de alcance da vida inteira (posts antigos, não comparar com 7 dias):', ...modelMedians(life)] : []),

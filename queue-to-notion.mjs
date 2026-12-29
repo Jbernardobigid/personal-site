@@ -24,6 +24,7 @@ import { fileURLToPath } from 'url';
 import { cmdStage, readCaption } from './post-to-instagram.mjs';
 import { notionRequest, queryDatabase, createPage, prop } from './notion-api.mjs';
 import { PILLAR_BY_ID } from './ig-labels.mjs';
+import { REAL_ELEMENTS_FIELD } from './ig-real-elements.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CAROUSELS_DIR = path.join(__dirname, 'carousels');
@@ -96,11 +97,12 @@ export function labelProperties(labels) {
   const selects = Object.entries(SELECTS)
     .filter(([, key]) => labels[key])
     .map(([name, key]) => [name, prop.select(labels[key])]);
-  const { topic, people, sources } = labels;
+  const { topic, people, sources, realElements } = labels;
   return {
     ...Object.fromEntries(selects),
     ...(topic ? { Topic: prop.richText(topic) } : {}),
     ...(people?.length ? { People: prop.multiSelect(people) } : {}),
+    ...(realElements?.length ? { [REAL_ELEMENTS_FIELD]: prop.multiSelect(realElements) } : {}),
     // Read back by ig-checks.mjs: one source per line, "claim | url".
     ...(sources?.length ? { Sources: prop.longText(sources.map((s) => `${oneLine(s.claim)} | ${s.url}`).join('\n')) } : {}),
   };

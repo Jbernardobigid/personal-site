@@ -60,6 +60,17 @@ export const KIT_SCHEMA = object({
   cta: { type: 'string', enum: OPTIONS.cta.filter((c) => c !== 'Comment keyword'), description: 'What the caption asks for at the end' },
 });
 
+const flag = (description) => ({ type: 'boolean', description });
+/** With what he plans to show, for the Real Elements field (ig-extras.mjs decides when). */
+export const KIT_SCHEMA_EXTRAS = object({
+  ...KIT_SCHEMA.properties,
+  onCamera: object({
+    face: flag('His face is seen'),
+    voice: flag('He speaks. false when only the bike or the street is heard'),
+    place: flag('A specific place or event is named in a text or in the caption'),
+  }),
+});
+
 /* ── the prompt ────────────────────────────────────────────── */
 
 const correction = (fixes) => (fixes ? `
@@ -70,7 +81,7 @@ Return it whole again with only that fixed.
 Previous answer:
 ${JSON.stringify(fixes.kit)}` : '');
 
-export function kitPrompt({ idea, objective = null, recentTags = [], notes = '', fixes = null }) {
+export function kitPrompt({ idea, objective = null, recentTags = [], notes = '', fixes = null, extras = false }) {
   return `${promptDateBlock()}
 
 Write a ready-to-record Reel kit for Jorge Bernardo's Instagram. He films alone, with his phone, before, during or after a ride, and edits on the same phone. Every text you write is in Brazilian Portuguese.
@@ -86,7 +97,8 @@ THE REEL
 - seconds: ${SECONDS.min} to ${SECONDS.max}. Shorter wins when nothing is lost.
 - hooks: ${HOOKS} openings for the first ${HOOK_SECONDS} seconds, any of which leads into the same Reel. "seen" is a scene he can film, "words" is the text on it, at most ${HOOK_WORDS.ask} words. They differ in approach (a scene, a number, a joke, a question), not just in wording. Never "Você sabia que...". Say which is best and why.
 - texts: from second ${HOOK_SECONDS} to the end, in order, whole seconds, one at a time. One idea per text, at most ${TEXT_WORDS} words, long enough on screen to read. For a list: one item per text, the strongest last. It must make sense with the sound off.
-- sound: "original" when his voice, the bike or the street carry it, or when silence works. "trending" only when the Reel needs a song or audio people already know, because then he has to post it from his phone. In doubt, "original".
+- sound: "original" when his voice, the bike or the street carry it, or when silence works. "trending" only when the Reel needs a song or audio people already know, because then he has to post it from his phone. In doubt, "original".${extras ? `
+- onCamera: only describes the Reel you wrote. Do not add a face, a voice or a place just to answer it.` : ''}
 
 THE SHOTS
 - ${SHOTS.min} to ${SHOTS.max}, simple, in the order they appear. Together they cover the recommended hook and every text. Mark essential only what the Reel cannot do without.
@@ -191,12 +203,13 @@ export const kitView = (kit) => ({
  * One kit that follows the rules. An answer that breaks them goes back with the reasons.
  * @param {{ idea: string, objective?: string|null, recentTags?: string[][], notes?: string }} brief
  *   notes: writerNotes() of the fact gate, the sources and what it rejected
+ *   extras: also ask what will be seen and heard in it
  */
 export async function writeKit(client, brief) {
   let fixes = null;
   for (let attempt = 1; ; attempt++) {
     const kit = tidyKit(await writeJson(client, {
-      label: 'reel kit', schema: KIT_SCHEMA,
+      label: 'reel kit', schema: brief.extras ? KIT_SCHEMA_EXTRAS : KIT_SCHEMA,
       messages: [{ role: 'user', content: kitPrompt({ ...brief, fixes }) }],
     }));
     const problems = kitProblems(kit);

@@ -131,7 +131,9 @@ let example;
   has('link', mail.text, /https:\/\/www\.instagram\.com\/p\/hit\//);
   for (const [key, value] of Object.entries(PLAN)) t(`plan part in text: ${key}`, mail.text.includes(value), true);
   has('placeholders are explained', mail.text, /\[colchetes\]/);
-  has('tells how to record the outcome', mail.text, /anote em Notes/);
+  has('tells how to record the outcome', mail.text, /Alert Actions[\s\S]*Comment pinned[\s\S]*Newsletter mentioned[\s\S]*Skipped/);
+  has('has the tagged newsletter link for a Story', mail.text, /utm_source=instagram&utm_medium=stories/);
+  t('the record says what it was compared with', h.state().map((a) => [a.median, a.baselineCount, a.ratio]), [[1000, 10, 5.1]]);
   hasNot('never asks the owner to run a command', mail.text, /node ig-/);
   has('html version', mail.html, /<a href="https:\/\/www\.instagram\.com\/p\/hit\/"/);
   hasNot('no em dash', mail.subject + mail.text + mail.html, /[\u2014\u2015]/);
@@ -162,6 +164,23 @@ let example;
   await h.run();
   t('nothing after the update', h.sent.length, 2);
   t('record shows the update', h.state().map((a) => a.level), ['update']);
+}
+
+/* ── before the switch in ig-extras.mjs: the email it was tested with ── */
+{
+  const store = openStore(':memory:');
+  const then = new Date('2027-01-02T12:00:00Z');
+  const at = (hours) => new Date(then.getTime() - hours * HOUR).toISOString();
+  const put = (id, age, horizon, views) => {
+    store.upsertPost({ mediaId: id, permalink: 'https://www.instagram.com/p/x/', publishedAt: at(age), format: 'reel', origin: 'Jorge', caption: 'x' });
+    store.saveSnapshot({ mediaId: id, horizon, takenAt: at(1), ageHours: age - 1, metrics: { views }, backfilled: false });
+  };
+  for (let i = 0; i < 6; i++) put(`b${i}`, 240 + i * 24, 'D7', 100);
+  put('hit', 10, 'H12', 900);
+  const h = harness(store, { clock: () => then });
+  await h.run();
+  has('old way to record it', h.sent[0].text, /anote em Notes/);
+  hasNot('no new field yet', h.sent[0].text, /Alert Actions|utm_medium/);
 }
 
 /* ── already huge the first time: one email, not two ───────── */

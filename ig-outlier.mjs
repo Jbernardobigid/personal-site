@@ -26,6 +26,8 @@ import { withPublishLock } from './publish-attempts.mjs';
 import { promptDateBlock } from './prompt-date.mjs';
 import { writeJson } from './claude-models.mjs';
 import { ALERT_TO } from './pipeline-alert.mjs';
+import { extrasLive } from './ig-extras.mjs';
+import { STORIES_LINK } from './newsletter-sources.mjs';
 
 const FACTOR = 5;
 const UPDATE_FACTOR = 15;
@@ -249,6 +251,13 @@ function planSections(plan, preview) {
   ];
 }
 
+const NEWSLETTER_SECTION = {
+  title: 'Newsletter',
+  items: [`Cite a newsletter em um dos Stories, com este link no adesivo: ${STORIES_LINK}`],
+};
+const RECORD_IN_NOTES = 'Se usar o plano, anote em Notes no card do post no Notion.';
+const RECORD_IN_FIELD = 'Depois, marque em Alert Actions, no card do post no Notion: "Comment pinned" quando fixar o comentário e "Newsletter mentioned" quando citar a newsletter. Se decidir não fazer, marque "Skipped". Stories e posts novos são contados sozinhos.';
+
 function emailContent(decision, { plan, now, preview }) {
   const { post, current, baseline, ratio, action } = decision;
   const times = formatRatio(ratio);
@@ -273,10 +282,11 @@ function emailContent(decision, { plan, now, preview }) {
       },
       ...(caption.length ? [{ title: 'Legenda do post', items: [caption.slice(0, CAPTION_IN_EMAIL).join('') + (caption.length > CAPTION_IN_EMAIL ? '...' : '')] }] : []),
       ...planSections(plan, preview),
+      ...(extrasLive(now) ? [NEWSLETTER_SECTION] : []),
     ],
     footer: [
       ...(plan ? ['O que estiver entre [colchetes] é para você preencher. Confira os fatos antes de publicar.'] : []),
-      'Se usar o plano, anote em Notes no card do post no Notion.',
+      extrasLive(now) ? RECORD_IN_FIELD : RECORD_IN_NOTES,
     ],
   };
 }
@@ -372,7 +382,7 @@ function recordFor(decision, previous, planFromClaude, at) {
     level: action === 'update' || firstIsFinal ? 'update' : 'alert',
     alertedAt: previous?.alertedAt ?? at,
     updatedAt: action === 'update' ? at : null,
-    views: current.views, median: baseline.median, ratio: Number(ratio.toFixed(2)),
+    views: current.views, median: baseline.median, baselineCount: baseline.count, ratio: Number(ratio.toFixed(2)),
     horizon: baseline.horizon, format: post.format, permalink: post.permalink,
     planFromClaude: Boolean(previous?.planFromClaude) || planFromClaude,
     planUsed: previous?.planUsed ?? null,

@@ -16,6 +16,8 @@
 import fs from 'fs';
 import path from 'path';
 import { igDataDir } from './ig-data-dir.mjs';
+import { extrasLive } from './ig-extras.mjs';
+import { photoElements } from './ig-real-elements.mjs';
 
 export const OPTIONS = {
   pillar: ['Cycling', 'Black Identity', 'Technology', 'Entrepreneurship', 'Fatherhood', 'Learning', 'Career After 40'],
@@ -86,10 +88,11 @@ const FIELD_NAMES = { pillar: 'Pillar', objective: 'Objective', hook: 'Hook', ct
  *   ended up as "Cycling".
  * @param {string} post.cover    headline of slide 1
  * @param {string} post.caption  without the hashtags
+ * @param {boolean} [post.extras]  whether to say what is real in the post (ig-extras.mjs)
  */
 export function buildLabels({
   idea, pillarId = null, hasBlogPost, photoRendered, hook, cta, cover = '', caption = '',
-  sources = [], personalClaims = [], warnings = [],
+  sources = [], personalClaims = [], warnings = [], extras = extrasLive(),
 }) {
   const { labels } = idea;
   const asks = (text) => text.includes('?');
@@ -107,6 +110,7 @@ export function buildLabels({
     people: labels.people,
     sources: sources.map(({ claim, url }) => ({ claim: noEmDash(claim), url })),
     labelCheck: 'Suggested',
+    ...(extras ? { realElements: photoElements({ photoRendered, people: labels.people, hook }) } : {}),
   };
   const missing = Object.keys(FIELD_NAMES).filter((k) => !built[k]).map((k) => FIELD_NAMES[k]);
   return {

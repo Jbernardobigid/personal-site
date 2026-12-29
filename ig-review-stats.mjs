@@ -82,7 +82,7 @@ const BY_OBJECTIVE = {
   Conversion: ['follows', 'profileActions'],
 };
 
-const cleanTitle = (caption) => {
+export const cleanTitle = (caption) => {
   const line = String(caption ?? '').split('\n').map((l) => l.trim()).find(Boolean) ?? '';
   const plain = line.replace(/https?:\/\/\S+/g, '').replace(/\s*[\u2014\u2015]\s*/g, ', ').replace(/["“”]/g, "'").trim();
   const chars = [...plain];

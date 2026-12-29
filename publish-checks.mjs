@@ -14,6 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { cardFromNotion, runChecks } from './ig-checks.mjs';
 import { ROTATION_DAYS } from './topic-rotation.mjs';
+import { extrasLive } from './ig-extras.mjs';
 
 const BANK_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'cycling-topics-bank.json');
 const MODES = ['warn', 'block'];
@@ -53,7 +54,7 @@ export function createChecks({ queryCards, mode = DEFAULT_MODE, now = () => new 
     const at = now();
     const recentCards = (await queryCards(recentFilter(at))).map(cardFromNotion);
     // The caption that will really go out, which for old cards is not the one on the card.
-    const { blocks, warnings } = runChecks({ ...cardFromNotion(page), caption }, { now: at, recentCards, ...vocabulary });
+    const { blocks, warnings } = runChecks({ ...cardFromNotion(page), caption }, { now: at, recentCards, requireRealElement: extrasLive(at), ...vocabulary });
     for (const w of warnings) log(`[aviso] "${name}": ${w.message}${w.excerpt ? ` (${w.excerpt})` : ''}`);
     const reasons = blocks.map((b) => `${b.message}${b.excerpt ? ` (${b.excerpt})` : ''}`);
     if (mode === 'block' && reasons.length) return { ok: false, reasons };

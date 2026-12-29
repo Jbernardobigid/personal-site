@@ -133,7 +133,7 @@ throws('an empty bank is an error', () => choose({ bank: [idea('mind-1')] }), /n
 
 const SCHEMA = Object.fromEntries(Object.entries({
   Name: 'title', Status: 'select', Type: 'select', Origin: 'select', Caption: 'rich_text', 'First Comment': 'rich_text', 'Publish Date': 'date', Notes: 'rich_text',
-  Pillar: 'select', Series: 'select', Objective: 'select', Hook: 'select', CTA: 'select', 'Asset Source': 'select', 'Label Check': 'select', Topic: 'rich_text', People: 'multi_select', Sources: 'rich_text',
+  Pillar: 'select', Series: 'select', Objective: 'select', Hook: 'select', CTA: 'select', 'Asset Source': 'select', 'Label Check': 'select', Topic: 'rich_text', People: 'multi_select', Sources: 'rich_text', 'Real Elements': 'multi_select',
 }).map(([k, type]) => [k, { type }]));
 
 function world({ failFor = [], claims = () => [], schema = SCHEMA, used = {}, planFile = write('plan.json', plan), kit = sampleKit, ...over } = {}) {
@@ -229,6 +229,18 @@ const field = (cardBody, name) => { const p = cardBody.properties[name]; return 
   const w = world({ schema });
   await rejects('a missing column stops the run', w.run, /First Comment/);
   t('before any money is spent', w.calls.length, 0);
+}
+{
+  const ticked = (w) => w.cards[0].properties['Real Elements']?.multi_select.map((x) => x.name);
+  const filmed = () => sampleKit({ onCamera: { face: true, voice: true, place: false } });
+  const w = world({ kit: filmed });
+  await w.run({ count: 1 });
+  t('the card already says what the plan shows', ticked(w), ['Face', 'Voice', 'Real photo or video', 'Humor']);
+  has('and asks to correct it if the video came out different', JSON.stringify(w.cards[0].children), /corrija o campo Real Elements/);
+  const before = world({ kit: filmed });
+  before.deps.now = () => new Date('2027-01-03T21:00:00Z');
+  await before.run({ count: 1 });
+  t('not in the kits of 3 January', [before.cards.length, ticked(before), /onCamera/.test(before.calls.find((c) => c.kind === 'write').prompt)], [1, undefined, false]);
 }
 {
   const w = world();

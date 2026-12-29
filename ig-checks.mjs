@@ -27,6 +27,7 @@
 
 import { getTitle, getSelect, getRichText, getMultiSelect, getDate } from './notion-api.mjs';
 import { slugKey, subjectKeys, ROTATION_DAYS } from './topic-rotation.mjs';
+import { REAL_ELEMENTS_FIELD, hasRealElement } from './ig-real-elements.mjs';
 
 const MAX_CAPTION = 2200;
 const MAX_HASHTAGS = 30;
@@ -232,10 +233,18 @@ export function checkOpening(caption, recentCaptions = []) {
   return [...found, ...overused];
 }
 
+/* ── something real in it ──────────────────────────────────── */
+
+/** Only for photo posts the pipeline made. What Jorge makes is never refused for this. */
+export function checkRealElement(card) {
+  if (card.origin !== 'Pipeline' || card.type === 'Reel' || hasRealElement(card)) return [];
+  return [block('no-real-element', `Nada real neste post. Marque em ${REAL_ELEMENTS_FIELD} o que aparece nele, ou troque por um com foto, pessoa ou lugar de verdade.`)];
+}
+
 /* ── all together ──────────────────────────────────────────── */
 
 /**
- * context: { now, recentCards, previousCaption, knownPeople, knownTopics, validSeries }.
+ * context: { now, recentCards, previousCaption, knownPeople, knownTopics, validSeries, requireRealElement }.
  * recentCards are the published (or already approved) cards to compare with.
  */
 export function runChecks(card, context = {}) {
@@ -251,6 +260,7 @@ export function runChecks(card, context = {}) {
     ...checkRepeats(card, recentCards, now, context),
     ...checkHashtags(card.caption, context.previousCaption ?? captions[0]),
     ...checkOpening(card.caption, captions),
+    ...(context.requireRealElement ? checkRealElement(card) : []),
   ];
   const blocks = all.filter(f => f.severity === 'block');
   return { ok: blocks.length === 0, blocks, warnings: all.filter(f => f.severity === 'warning') };
@@ -276,6 +286,9 @@ export function cardFromNotion(page) {
     series: getSelect(page, 'Series'),
     objective: getSelect(page, 'Objective'),
     origin: getSelect(page, 'Origin'),
+    type: getSelect(page, 'Type'),
+    assetSource: getSelect(page, 'Asset Source'),
+    realElements: getMultiSelect(page, REAL_ELEMENTS_FIELD),
     topic: getRichText(page, 'Topic') || null,
     people: getMultiSelect(page, 'People'),
     whatsNew: getRichText(page, 'Whats New'),

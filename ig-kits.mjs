@@ -31,6 +31,8 @@ import {
 } from './ig-labels.mjs';
 import { rotationPool, recordPick, ideaLabels, ROTATION_DAYS } from './topic-rotation.mjs';
 import { writeKit, kitView } from './ig-kit-writer.mjs';
+import { extrasLive } from './ig-extras.mjs';
+import { kitElements } from './ig-real-elements.mjs';
 import { kitPrefix, kitName, kitProperties, kitBlocks, kitText, createKitCard, missingColumns } from './ig-kit-card.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -202,9 +204,10 @@ export function createLedger(file = LEDGER_PATH) {
 /* ── one kit ───────────────────────────────────────────────── */
 
 async function makeKit(deps, { name, slot, history }) {
-  const { client, research, fetchPage, log, warn } = deps;
+  const { client, research, fetchPage, now, log, warn } = deps;
+  const extras = extrasLive(now());
   const idea = parseIdeaLabels(JSON.stringify({ ...ideaLabels(slot.idea), ...(slot.objective ? { objective: slot.objective } : {}) }));
-  const brief = { idea: slot.idea.idea, objective: idea.labels.objective, recentTags: history.slice(-RECENT_TAG_SETS).map((h) => h.tags) };
+  const brief = { extras, idea: slot.idea.idea, objective: idea.labels.objective, recentTags: history.slice(-RECENT_TAG_SETS).map((h) => h.tags) };
   const { draft: kit, sources, personalClaims, warnings } = await writeChecked({
     client, idea: slot.idea.idea, ideaSources: idea.labels.sources, view: kitView, research, fetchPage, log, warn,
     write: (previous, problems, evidence) => writeKit(client, { ...brief, notes: writerNotes({ sources: evidence, problems, previous }) }),
@@ -214,11 +217,12 @@ async function makeKit(deps, { name, slot, history }) {
   const unsourced = checkSources({ sources }, kit.caption).map((f) => `${f.message} ("${f.excerpt}")`);
   const labels = buildLabels({
     idea, hasBlogPost: false, photoRendered: false, hook: kit.hookType, cta: kit.cta, cover: kit.hooks[kit.recommended - 1].words,
-    caption: kit.caption, sources, personalClaims, warnings: [...warnings, ...captionWarnings(kit.caption), ...unsourced],
+    caption: kit.caption, sources, personalClaims, warnings: [...warnings, ...captionWarnings(kit.caption), ...unsourced], extras: false,
   });
+  const planned = { origin: 'Kit', assetSource: 'Real video', ...(extras ? { realElements: kitElements({ kit, people: labels.people, category: slot.idea.category }) } : {}) };
   return {
     tags,
-    entry: { name, day: slot.day, kit, caption: `${kit.caption}\n\n${tags.join(' ')}`, labels: { ...labels, origin: 'Kit', assetSource: 'Real video' } },
+    entry: { name, day: slot.day, kit, caption: `${kit.caption}\n\n${tags.join(' ')}`, labels: { ...labels, ...planned } },
   };
 }
 

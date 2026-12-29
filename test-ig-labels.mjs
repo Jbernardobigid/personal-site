@@ -40,12 +40,13 @@ for (const bad of ['{nope', '[]', '"x"', 'null']) {
 const base = { idea: parseIdeaLabels(JSON.stringify(good)), pillarId: null, hasBlogPost: false, photoRendered: true,
   hook: 'Question', cta: 'Save', cover: 'Quem foi o primeiro?', caption: 'Texto. Guarda pra prova.',
   sources: good.sources, personalClaims: [], warnings: [] };
-const full = buildLabels(base);
+const full = buildLabels({ ...base, extras: false });
 t('full example, in the contract order', full, {
   pillar: 'Black Identity', series: 'Cycling', objective: 'Authority', origin: 'Pipeline', hook: 'Question', cta: 'Save',
   assetSource: 'Real photo', topic: 'major-taylor', people: ['Major Taylor'], sources: good.sources, labelCheck: 'Suggested',
   personalClaims: [], warnings: [],
 });
+t('what is real is only said after the switch', ['realElements' in buildLabels({ ...base, extras: false }), buildLabels({ ...base, extras: true }).realElements], [false, ['Real photo or video', 'Named person or group']]);
 t('no photo on any slide', buildLabels({ ...base, photoRendered: false }).assetSource, 'Text only');
 t('blog post keeps its series', buildLabels({ ...base, hasBlogPost: true }).series, 'Blog-derived');
 t('hook and CTA outside the options', [buildLabels({ ...base, hook: 'Curiosity' }).hook, buildLabels({ ...base, cta: 'salvar' }).cta], [null, null]);

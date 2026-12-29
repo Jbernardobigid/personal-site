@@ -90,6 +90,7 @@ function world(over = {}) {
     now, stateFile: path.join(tmp, `state-${Math.random()}.json`), dryRun: false, log: (l) => w.logs.push(l),
     openStore: async () => store, readInventory: async () => [], readFallbackCosts: () => [],
     notion: { databaseId: 'db', queryDatabase: async () => [] },
+    readContacts: async () => [], readAlerts: () => [],
     creds: { token: 'TOKEN', igUserId: '1' },
     graph: async (method, p, q) => (q.metric === 'follows_and_unfollows'
       ? { data: [{ name: q.metric, total_value: { breakdowns: [{ results: [] }] } }] }
@@ -152,7 +153,27 @@ const labelled = world({ notion: { databaseId: 'db', queryDatabase: async () => 
   'IG Media ID': { rich_text: [] }, Link: { url: 'https://instagram.com/p/w1' },
   Pillar: { select: { name: 'Cycling' } }, Objective: { select: { name: 'Authority' } }, Origin: { select: { name: 'Jorge' } } } }] } });
 const data = await gatherData(labelled.deps);
-t('cards without a media id are matched by link', data.input.labels.get('https://instagram.com/p/w1'), { pillar: 'Cycling', objective: 'Authority', origin: 'Jorge' });
+const { pillar, objective, origin } = data.input.labels.get('https://instagram.com/p/w1');
+t('cards without a media id are matched by link', [pillar, objective, origin], ['Cycling', 'Authority', 'Jorge']);
+
+/* the sections of ig-review-extras.mjs */
+const text = (s) => ({ type: 'rich_text', rich_text: s ? [{ plain_text: s }] : [] });
+const kitCard = (name, mediaId) => ({ properties: { Name: { type: 'title', title: [{ plain_text: name }] }, 'IG Media ID': text(mediaId) } });
+const tick = (...names) => ({ type: 'multi_select', multi_select: names.map((name) => ({ name })) });
+const queryDatabase = async (_, filter) => (filter.title
+  ? [kitCard('kit-2027-03-08-humor-1', 'w1'), kitCard('kit-2027-03-08-tips-2', '')].filter((c) => c.properties.Name.title[0].plain_text.startsWith(filter.title.starts_with))
+  : [{ url: 'https://www.notion.so/w2', properties: { 'IG Media ID': text('w2'), Origin: { select: { name: 'Jorge' } }, 'Real Elements': tick('Face'), 'Alert Actions': tick('Comment pinned') } }]);
+const contact = { created_at: '2027-03-09 10:00:00+00', unsubscribed: false, properties: { confirmed_at: { value: '2027-03-09' }, signup_source: { value: 'instagram/bio' } } };
+const extra = world({ notion: { databaseId: 'db', queryDatabase }, readContacts: async () => [contact],
+  readAlerts: () => [{ mediaId: 'w2', alertedAt: '2027-03-09T12:00:00Z', ratio: 6, median: 100, baselineCount: 10, permalink: 'https://instagram.com/p/w2' }] });
+await runReview(extra.deps);
+for (const part of ['Kits de Reel: 1 de 2 postados', 'Pelo link da bio: 1', '6 vezes o seu normal', 'Comentário fixado: sim', 'seu rosto', ]) has(`in the email: ${part}`, extra.sent[0].text, part, part !== 'seu rosto');
+const partial = world({ readContacts: async () => { throw new Error('Resend 500'); } });
+const partialRun = await runReview(partial.deps);
+t('one unreadable part: sent, named, and n/d', [partialRun.sent, partialRun.problems, partial.sent[0].text.includes('Inscrições: n/d')], [true, ['inscrições na newsletter: Resend 500'], true]);
+const firstWeek = world({ now: new Date('2027-01-04T11:25:00Z'), readContacts: async () => { throw new Error('must not be read'); }, readAlerts: () => { throw new Error('must not be read'); } });
+await runReview(firstWeek.deps);
+t('the review of 4 January reads and shows none of it', [/must not/.test(firstWeek.sent[0].text), /Kits de Reel|NEWSLETTER|O QUE APARECE/.test(firstWeek.sent[0].text)], [false, false]);
 
 /* reading the real database file */
 const { openStore } = await import('./ig-store.mjs');

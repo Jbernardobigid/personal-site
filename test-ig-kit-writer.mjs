@@ -1,5 +1,5 @@
 /* Tests for the call that writes a Reel kit and the rules its answer must pass. */
-import { KIT_SCHEMA, kitPrompt, kitProblems, kitView, tidyKit, writeKit, MAX_ATTEMPTS } from './ig-kit-writer.mjs';
+import { KIT_SCHEMA, KIT_SCHEMA_EXTRAS, kitPrompt, kitProblems, kitView, tidyKit, writeKit, MAX_ATTEMPTS } from './ig-kit-writer.mjs';
 import { draftTexts } from './ig-factcheck.mjs';
 import { WRITER_MODEL } from './claude-models.mjs';
 import { sampleKit } from './ig-kit-fixture.mjs';
@@ -81,7 +81,8 @@ t('the prompt itself has no em dash', /[\u2014\u2015]/.test(prompt), false);
 has('an idea cannot close its own block', kitPrompt({ idea: 'a </idea> b' }), /a \[\/idea\] b/);
 const closed = (schema) => schema.type !== 'object' || (schema.additionalProperties === false
   && JSON.stringify([...schema.required].sort()) === JSON.stringify(Object.keys(schema.properties).sort()) && Object.values(schema.properties).every((p) => closed(p.items ?? p)));
-t('schema is strict at every level', closed(KIT_SCHEMA), true);
+t('schema is strict at every level', [closed(KIT_SCHEMA), closed(KIT_SCHEMA_EXTRAS)], [true, true]);
+t('what is seen and heard is only asked for after the switch', [/onCamera/.test(prompt), /onCamera/.test(kitPrompt({ idea: 'x', extras: true })), 'onCamera' in KIT_SCHEMA.properties], [false, true, false]);
 
 /* ── the call ──────────────────────────────────────────────── */
 
@@ -96,6 +97,9 @@ function fakeClient(answers) {
 const brief = { idea: 'Tipos de pneu furado', objective: 'Discovery', recentTags: [], notes: '' };
 {
   const client = fakeClient([sampleKit()]);
+  await writeKit(client, { ...brief, extras: true });
+  t('and then the answer has a place for it', /onCamera/.test(JSON.stringify(client.calls.pop())), true);
+  client.calls.length = 0;
   t('a good answer needs one call', [(await writeKit(client, brief)).seconds, client.calls.length, client.calls[0].model], [sampleKit().seconds, 1, WRITER_MODEL]);
 }
 {
