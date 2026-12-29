@@ -112,7 +112,7 @@ t('a line added at the end', found(post(`${sampleKit().caption}\n\nBora pedalar!
 t('another post', found(post('Treino de hoje feito. Cada quilômetro conta e o café da volta também conta, principalmente o café.')), null);
 t('half rewritten is no longer the same', found(post(`${sampleKit().caption.slice(0, 60)} e o resto da legenda é outra história, sobre freio, corrente e a oficina do bairro onde tudo se resolve.`)), null);
 t('no caption', [found(post('')), found(post(null)), found(post('#PneuFurado'))], [null, null, null]);
-t('short captions must be equal', [found(post('Bom pedal'), [card('Bom pedal!', { id: 'C' })]), found(post('Bom pedal'), [card('Bom treino', { id: 'C' })])], ['C', null]);
+t('short captions must be equal', [found(post('Bom pedal'), [card('Bom pedal!', { id: 'C' })]), found(post('Pedal bom hoje cedo'), [card('Pedal bom hoje tarde', { id: 'C' })])], ['C', null]);
 t('two kits that fit equally: neither', found(post(entry().caption), [...cards, card(entry().caption, { id: 'D' })]), null);
 t('the closer of two wins', found(post(sampleKit().caption), [card(sampleKit().caption.replace('de madrugada', 'na madrugada').replace('sádico', 'cruel').replace('discreto', 'quieto'), { id: 'D' }), ...cards]), 'A');
 t('kit from 61 days before the post', found(post(entry().caption, '2030-03-08T21:30:00+0000')), null);

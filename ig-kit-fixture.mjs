@@ -13,7 +13,7 @@ export const sampleKit = (over = {}) => ({
   hooks: [
     { seen: 'Close no pneu murcho encostado no portão, luz da manhã.', words: 'Tipos de pneu furado' },
     { seen: 'Você de capacete, parado, olhando pro pneu sem dizer nada.', words: 'Ele sabia que ia chover.' },
-    { seen: 'A câmera de ar esticada na mão, com o furo contra a luz.', words: 'Qual desses já te pegou?' },
+    { seen: 'A câmara de ar esticada na mão, com o furo contra a luz.', words: 'Qual desses já te pegou?' },
   ],
   recommended: 2,
   recommendedWhy: 'A cena já é a piada, e o texto só entrega o culpado.',
@@ -26,7 +26,7 @@ export const sampleKit = (over = {}) => ({
   shots: [
     { what: 'Você parado ao lado da bike, olhando pro pneu. Segure 5 segundos sem reagir.', camera: FIXED, essential: true },
     { what: 'Close do pneu murcho no chão da garagem.', camera: IN_HAND, essential: true },
-    { what: 'A bike de cabeça pra baixo no acostamento largo, roda de trás fora.', camera: FIXED, essential: true },
+    { what: 'A bike de cabeça pra baixo na calçada, sem a roda de trás.', camera: FIXED, essential: true },
     { what: 'Gotas caindo no quadro enquanto a bomba está encaixada.', camera: IN_HAND, essential: true },
     { what: 'A roda girando em rua vazia, vista de baixo.', camera: ON_BIKE, essential: false },
   ],
