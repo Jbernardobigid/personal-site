@@ -11,8 +11,8 @@
  *   node ig-review.mjs --dry-run [--html FILE]  (print the text, send and remember nothing)
  *
  * Requires: INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID, NOTION_API_KEY, NOTION_IG_DB_ID,
- * ANTHROPIC_API_KEY, and to send RESEND_API_KEY and IG_REVIEW_TO.
- * Optional: IG_WEEKLY_COST_CAP_USD (default 5).
+ * ANTHROPIC_API_KEY, and to send RESEND_API_KEY.
+ * Optional: IG_REVIEW_TO, IG_WEEKLY_COST_CAP_USD (default 5).
  */
 
 import fs from 'fs';
@@ -23,6 +23,7 @@ import { igDataDir, resolveDataDir } from './ig-data-dir.mjs';
 import { getRichText, getSelect, getUrl } from './notion-api.mjs';
 import { MIN_SAMPLE, buildReview, weekRanges } from './ig-review-stats.mjs';
 import { modelTable, renderEmail } from './ig-review-render.mjs';
+import { ALERT_TO } from './pipeline-alert.mjs';
 
 const DEFAULT_CAP_USD = 5;
 const STALE_HOURS = 12;
@@ -298,14 +299,13 @@ export async function runReview(deps) {
 /* ── real dependencies ─────────────────────────────────────── */
 
 async function sendWithResend({ subject, text: body, html, idempotencyKey }) {
-  const missing = ['RESEND_API_KEY', 'IG_REVIEW_TO'].filter((name) => !process.env[name]);
-  if (missing.length) throw new Error(`missing in .env: ${missing.join(', ')}`);
+  if (!process.env.RESEND_API_KEY) throw new Error('missing in .env: RESEND_API_KEY');
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey,
     },
-    body: JSON.stringify({ from: 'IG Pipeline <onboarding@resend.dev>', to: [process.env.IG_REVIEW_TO], subject, text: body, html }),
+    body: JSON.stringify({ from: 'IG Pipeline <onboarding@resend.dev>', to: [process.env.IG_REVIEW_TO || ALERT_TO], subject, text: body, html }),
   });
   if (!res.ok) throw new Error(`Resend HTTP ${res.status}`);
 }
