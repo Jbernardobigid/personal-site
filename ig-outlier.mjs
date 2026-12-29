@@ -13,8 +13,8 @@
  *   node ig-outlier.mjs --used <mediaId>       record that the plan was used
  *   node ig-outlier.mjs --not-used <mediaId>   record that it was not
  *
- * Requires: RESEND_API_KEY, IG_ALERT_TO (or CAROUSEL_NOTIFY_EMAIL), ANTHROPIC_API_KEY.
- * Optional: IG_OUTLIER_FACTOR, IG_OUTLIER_UPDATE_FACTOR, IG_OUTLIER_WINDOW_HOURS,
+ * Requires: RESEND_API_KEY, ANTHROPIC_API_KEY.
+ * Optional: IG_ALERT_TO, IG_OUTLIER_FACTOR, IG_OUTLIER_UPDATE_FACTOR, IG_OUTLIER_WINDOW_HOURS,
  *           IG_OUTLIER_SAMPLE, IG_OUTLIER_MIN_SAMPLE.
  */
 
@@ -25,6 +25,7 @@ import { resolveDataDir } from './ig-data-dir.mjs';
 import { withPublishLock } from './publish-attempts.mjs';
 import { promptDateBlock } from './prompt-date.mjs';
 import { writeJson } from './claude-models.mjs';
+import { ALERT_TO } from './pipeline-alert.mjs';
 
 const FACTOR = 5;
 const UPDATE_FACTOR = 15;
@@ -275,7 +276,7 @@ function emailContent(decision, { plan, now, preview }) {
     ],
     footer: [
       ...(plan ? ['O que estiver entre [colchetes] é para você preencher. Confira os fatos antes de publicar.'] : []),
-      `Depois, registre se usou o plano: node ig-outlier.mjs --used ${post.mediaId} (ou --not-used ${post.mediaId})`,
+      'Se usar o plano, anote em Notes no card do post no Notion.',
     ],
   };
 }
@@ -314,7 +315,7 @@ export function buildEmail(decision, options) {
   };
 }
 
-const recipient = (env) => env.IG_ALERT_TO || env.CAROUSEL_NOTIFY_EMAIL;
+const recipient = (env) => env.IG_ALERT_TO || ALERT_TO;
 
 /** Resolves only when Resend has accepted the email. */
 export async function sendWithResend({ subject, text, html, idempotencyKey }, { env = process.env, fetchFn = fetch } = {}) {
@@ -483,8 +484,8 @@ async function run(options, deps, log) {
   }
   const isPreview = options.dryRun || Boolean(options.replay);
   // Checked on every real run, so a missing setting is found before the day a post takes off.
-  if (!isPreview && !deps.sendEmail && !(env.RESEND_API_KEY && recipient(env))) {
-    throw new Error('RESEND_API_KEY and IG_ALERT_TO (or CAROUSEL_NOTIFY_EMAIL) must be set');
+  if (!isPreview && !deps.sendEmail && !env.RESEND_API_KEY) {
+    throw new Error('RESEND_API_KEY must be set');
   }
   const store = await openData(deps, isPreview);
   const ctx = {
