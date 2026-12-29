@@ -19,7 +19,12 @@
  *   - `fallbacks: 'default'` re-runs a request a safety classifier declines on a
  *     fallback model inside the same call.
  * SDK 0.39 has no types for output_config/fallbacks; plain JS forwards them unchanged.
+ *
+ * Every call here is priced by ig-cost-log.mjs, before the refusal and truncation checks
+ * because those cost money too. It never throws, so it cannot affect a caller.
  */
+
+import { logClaudeCost } from './ig-cost-log.mjs';
 
 export const WRITER_MODEL = 'claude-opus-5-5';
 export const UTILITY_MODEL = 'claude-haiku-5-5';
@@ -44,6 +49,14 @@ function assertComplete(res, label) {
   }
 }
 
+function parseReply(res, label) {
+  try {
+    return JSON.parse(responseText(res));
+  } catch (e) {
+    throw new Error(`${label}: Claude did not return valid JSON (${e.message})`);
+  }
+}
+
 /**
  * Free-text call on the writer model. Returns { res, text } so callers that keep a
  * conversation going can append res.content (thinking blocks included) as history.
@@ -53,6 +66,7 @@ export async function writeText(client, { label, effort = 'high', max_tokens = W
     { model: WRITER_MODEL, max_tokens, fallbacks: 'default', output_config: { effort }, ...params },
     FALLBACK_HEADERS
   );
+  await logClaudeCost(res, label);
   assertComplete(res, label);
   return { res, text: responseText(res) };
 }
@@ -72,10 +86,20 @@ export async function writeJson(client, { label, schema, effort = 'high', max_to
     },
     FALLBACK_HEADERS
   );
+  await logClaudeCost(res, label);
   assertComplete(res, label);
-  try {
-    return JSON.parse(responseText(res));
-  } catch (e) {
-    throw new Error(`${label}: Claude did not return valid JSON (${e.message})`);
-  }
+  return parseReply(res, label);
+}
+
+/**
+ * Structured-output call on the utility model, for classifying or screening text nobody
+ * will read. Haiku has no server-side fallback, so neither the parameter nor its header is sent.
+ */
+export async function utilityJson(client, { label, schema, effort = 'low', max_tokens = 4000, ...params }) {
+  const res = await client.messages.create(
+    { model: UTILITY_MODEL, max_tokens, output_config: { effort, format: { type: 'json_schema', schema } }, ...params }
+  );
+  await logClaudeCost(res, label);
+  assertComplete(res, label);
+  return parseReply(res, label);
 }
