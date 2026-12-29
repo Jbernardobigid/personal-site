@@ -40,7 +40,7 @@ ${after.map(paragraph).join('\n')}
 export function buildConfirmationEmail({ confirmUrl }) {
   return buildEmail({
     subject: 'A Interseção: confirme sua inscrição',
-    before: ['Oi,', 'Alguém colocou este email na lista da A Interseção, a newsletter do meu site. Se foi você, falta um clique.'],
+    before: ['Oi,', 'Alguém inscreveu este email na minha newsletter, A Interseção. Se foi você, falta um clique.'],
     button: 'Confirmar inscrição',
     after: [`O link vale por ${SIGNUP_LINK_DAYS} dias. Se não foi você, pode ignorar este email. Sem o clique, nada muda.`],
     confirmUrl,
