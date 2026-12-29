@@ -169,9 +169,12 @@ async function isQueued(dbId, id) {
 function stage(id) {
   cmdStage(path.join(CAROUSELS_DIR, id));
   git(`add "social/${id}"`);
-  const dirty = git('status --porcelain --untracked-files=no -- social') || git(`status --porcelain -- "social/${id}"`);
-  if (!dirty) return;
-  git(`commit -m "chore: stage IG media ${id}" -- "social/${id}"`);
+  if (git(`status --porcelain -- "social/${id}"`)) {
+    git(`commit -m "chore: stage IG media ${id}" -- "social/${id}"`);
+  }
+  // Asked separately from the commit: the last run may have committed and then failed to
+  // push, and a card whose media is not online cannot be published.
+  if (git('rev-list --count "@{upstream}..HEAD"') === '0') return;
   git('push');
   console.log('Pushed social/ — Vercel will deploy the media URLs (~1 min).');
 }

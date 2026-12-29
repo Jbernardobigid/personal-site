@@ -58,6 +58,12 @@ const kindsOf = (client) => client.calls.map(c => c.kind);
 const factual = { kind: 'factual', query: 'Major Taylor 1899' };
 
 /* ── reading sources ───────────────────────────────────────── */
+{
+  // A card line is "claim | url" and is read back up to the first space.
+  const got = await sourcesFromResearch({ sources: ['https://a.org/x (Nome do site)', 'Nome do site', 'https://a.org/y'], stats: [], quotes: [] },
+    { fetchPage: async () => 'texto', ...quiet });
+  t('only a clean address counts as a source', got.map((s) => s.url), ['https://a.org/y']);
+}
 
 t('page text: scripts, styles, menus and tags out, entities decoded',
   pageText('<head><style>a{}</style><script>x()</script></head><nav>Menu</nav><p>Tour &amp; Giro</p><p>1899&nbsp;foi</p><footer>fim</footer>'), 'Tour & Giro\n1899 foi');

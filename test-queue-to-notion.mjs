@@ -4,6 +4,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { readCarousel, cardProperties, labelProperties, knownProperties, queuePending } from './queue-to-notion.mjs';
+import { cardFromNotion, runChecks } from './ig-checks.mjs';
+import { createChecks } from './publish-checks.mjs';
 
 let pass = 0, fail = 0;
 const t = (name, got, want) => {
@@ -96,6 +98,36 @@ await throws('broken labels.json is an error, not a silent fallback',
   has('notes: unresolved warnings', notes, /Sem rótulo: Topic\./);
   has('notes: personal claims to confirm', notes, /pessoais.*confirme[^\n]*\n- Pedalei 100 km ontem/i);
   t('notes: no em dash', notes.includes('—'), false);
+}
+
+/* ── what the publisher reads back ─────────────────────────── */
+
+// A property as Notion returns it: its type spelled out and the text in plain_text.
+const stored = (properties) => Object.fromEntries(Object.entries(properties).map(([name, value]) => {
+  const [type] = Object.keys(value);
+  const content = Array.isArray(value[type]) && value[type][0]?.text
+    ? value[type].map((x) => ({ ...x, plain_text: x.text.content })) : value[type];
+  return [name, { type, [type]: content }];
+}));
+const pageOf = (labels, caption) => {
+  const post = { type: 'Single', caption, pngs: ['slide-01.png'], labels };
+  return { id: 'page-1', properties: stored({ ...cardProperties('2026-01-05-major-taylor', post, 'https://site.test'), ...labelProperties(labels) }) };
+};
+{
+  const page = pageOf(LABELS, 'Major Taylor venceu o Mundial em 1899.\n\n#Um #Dois #Tres');
+  const card = cardFromNotion(page);
+  t('labels survive the round trip', [card.pillar, card.series, card.objective, card.origin, card.topic, card.people, card.date],
+    ['Black Identity', 'Cycling', 'Authority', 'Pipeline', 'major-taylor', ['Major Taylor'], '2026-01-05']);
+  t('sources survive the round trip', card.sources,
+    [{ claim: 'Campeão mundial em 1899', url: 'https://example.org/a' }, { claim: 'Correu em Montreal', url: 'https://example.org/b' }]);
+  t('a sourced card passes every check', runChecks(card, { now: new Date('2026-01-06') }).blocks, []);
+  const check = createChecks({ queryCards: async () => [], mode: 'block', now: () => new Date('2026-01-06'), vocabulary: {}, log: () => {} });
+  t('the publisher lets it through', await check({ page, caption: card.caption, name: 'x' }), { ok: true });
+}
+{
+  const page = pageOf({ ...LABELS, objective: null, sources: [] }, 'Major Taylor venceu o Mundial em 1899.');
+  t('a blank label and a missing source are caught', runChecks(cardFromNotion(page), { now: new Date('2026-01-06') }).blocks.map((b) => b.rule),
+    ['label-objective', 'missing-source']);
 }
 
 /* ── the run ───────────────────────────────────────────────── */

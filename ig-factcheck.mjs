@@ -117,7 +117,7 @@ export function sourcesFromIdea(ideaSources, { fetchPage = readPage, warn = cons
 
 /** Sources out of a research.mjs payload. Pages it took a number or a quote from go first. */
 export function sourcesFromResearch(data, { fetchPage = readPage, warn = console.warn } = {}) {
-  const isUrl = (v) => /^https?:\/\//i.test(v ?? '');
+  const isUrl = (v) => /^https?:\/\/\S+$/i.test(v ?? '');
   const pairs = [
     ...(data.stats ?? []).map((s) => [s.source, `${s.value}: ${s.context}`]),
     ...(data.quotes ?? []).map((q) => [q.attribution, `"${q.text}"`]),
