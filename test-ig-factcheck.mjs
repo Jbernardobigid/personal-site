@@ -1,7 +1,7 @@
 /* Tests for the fact-check gate. Claude, the research and the web pages are fakes. */
 import {
   classifyIdea, pageText, readPage, sourcesFromIdea, sourcesFromResearch, draftTexts,
-  judgeClaims, writerNotes, writeCheckedPost, MAX_REWRITES,
+  judgeClaims, writerNotes, writeChecked, writeCheckedPost, MAX_REWRITES,
 } from './ig-factcheck.mjs';
 import { UTILITY_MODEL, WRITER_MODEL } from './claude-models.mjs';
 
@@ -203,6 +203,32 @@ has('problems carry the claim, the reason and the draft', writerNotes({ sources,
 {
   const s = setup({ kinds: [factual], checks: [new Error('529 overloaded')] });
   await rejects('checker down: the build fails, the post is not let through', s.run, /overloaded/);
+}
+
+
+/* ── the same gate for a draft of any shape ────────────────── */
+
+const oneCall = ({ checks, ...over }) => {
+  const client = fakeClient({ checks });
+  const rounds = [];
+  return { client, rounds, run: () => writeChecked({
+    client, idea: 'Major Taylor', ideaSources: [{ claim: 'Campeão em 1899', url: 'https://idea.org' }],
+    write: async (draft, problems, sources) => { rounds.push({ draft, problems: problems.map((p) => p.target), sources: sources.length }); return { words: `v${rounds.length}`, caption: 'Legenda.' }; },
+    view: (d) => ({ slides: { slides: [{ headline: d.words }] }, caption: { caption: d.caption } }),
+    fetchPage: async () => 'texto', ...quiet, ...over,
+  }) };
+};
+{
+  const s = oneCall({ checks: [[invented(), invented({ target: 'caption' })], [claim()]] });
+  const out = await s.run();
+  t('one writer: gets its own draft back with every problem at once', s.rounds,
+    [{ draft: null, problems: [], sources: 1 }, { draft: { words: 'v1', caption: 'Legenda.' }, problems: ['slides', 'caption'], sources: 1 }]);
+  t('one writer: the draft comes back in its own shape', [out.draft, out.sources.length], [{ words: 'v2', caption: 'Legenda.' }, 1]);
+  has('one writer: the checker reads the view', s.client.calls[0].prompt, /\[slide 1 headline\] v1\n\[caption\] Legenda\./);
+}
+{
+  const s = oneCall({ checks: Array(9).fill([invented()]) });
+  await rejects('one writer: an unsourced claim still stops it', s.run, /2 reescritas/);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
