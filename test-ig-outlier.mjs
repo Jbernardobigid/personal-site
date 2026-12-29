@@ -103,7 +103,7 @@ function harness(store, extra = {}) {
   addPost(store, 'almost', { age: 10, readings: { H12: 4999 } });
   const h = harness(store);
   await h.run(['--dry-run']);
-  has('just under 5 times is not rounded up to 5,0', h.out(), /4,9 vezes/);
+  has('just under 5 times is not rounded up to 5,0', h.out(), /4,9x the median/);
 }
 {
   const store = typicalStore();
@@ -278,7 +278,7 @@ let example;
   const sent = [];
   const h = harness(store, { sendEmail: async (mail) => { if (down) throw new Error('Resend HTTP 500'); sent.push(mail); } });
   t('email fails: exit 1', await h.run(), 1);
-  has('email fails: Failed line', h.errors.join('\n'), /^Failed: .*Resend HTTP 500/);
+  has('email fails: Failed line', h.errors.join('\n'), /^Failed: [\s\S]*Resend HTTP 500/);
   t('email fails: nothing recorded', h.state(), []);
   down = false;
   t('next run succeeds', await h.run(), 0);
@@ -305,8 +305,8 @@ for (const [name, answer] of [
   t(`${name}: exit 1`, await h.run(), 1);
   t(`${name}: alert still goes out`, h.sent.length, 1);
   has(`${name}: numbers`, h.sent[0].text, /6\.000 visualizações/);
-  has(`${name}: fixed checklist`, h.sent[0].text, /Checklist/);
-  has(`${name}: stderr says it`, h.errors.join('\n'), /^Failed: .*plan/);
+  has(`${name}: fixed checklist`, h.sent[0].text, /checklist/i);
+  has(`${name}: stderr says it`, h.errors.join('\n'), /^Failed: [\s\S]*plan not generated/);
   t(`${name}: recorded without a plan`, h.state().map((a) => a.planFromClaude), [false]);
   t(`${name}: not sent again`, [await h.run(), h.sent.length], [0, 1]);
 }
