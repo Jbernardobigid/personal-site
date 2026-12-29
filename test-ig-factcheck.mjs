@@ -65,6 +65,13 @@ const factual = { kind: 'factual', query: 'Major Taylor 1899' };
   t('only a clean address counts as a source', got.map((s) => s.url), ['https://a.org/y']);
 }
 {
+  // A shop's Instagram profile once backed a claim about why cyclists fall.
+  const pages = ['https://www.instagram.com/loja', 'https://m.facebook.com/x', 'https://x.com/a/1', 'https://br.pinterest.com/p', 'https://a.org/y', 'https://netflix.com/z'];
+  const got = await sourcesFromResearch({ sources: pages, stats: [{ value: '4 s', context: 'queda', source: pages[0] }], quotes: [] },
+    { fetchPage: async () => 'texto', ...quiet });
+  t('social networks are not evidence', got.map((s) => s.url), ['https://a.org/y', 'https://netflix.com/z']);
+}
+{
   // With the search down, research.mjs still returns numbers, addresses included, from the model's memory.
   const got = await sourcesFromResearch({ sources: [], stats: [{ value: '45%', context: 'dos ciclistas', source: 'https://a.org/inventado' }], quotes: [] },
     { fetchPage: async () => { throw new Error('HTTP 404'); }, ...quiet });

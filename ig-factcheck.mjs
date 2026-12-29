@@ -115,12 +115,20 @@ export function sourcesFromIdea(ideaSources, { fetchPage = readPage, warn = cons
   return buildSources(groupByUrl(ideaSources.map((s) => [s.url, s.claim])), { fetchPage, warn });
 }
 
+// Anyone can post anything there, and most of it cannot be read without an account.
+const SOCIAL_HOSTS = /(?:^|\.)(?:instagram|facebook|fb|tiktok|x|twitter|threads|pinterest|reddit|quora|kwai)\.(?:com|net|br)$/i;
+
+function isCitable(url) {
+  if (!/^https?:\/\/\S+$/i.test(url) || !URL.canParse(url)) return false;
+  return !SOCIAL_HOSTS.test(new URL(url).hostname);
+}
+
 /**
  * Sources out of a research.mjs payload: only pages the search returned, because its
  * numbers are written by a model. Pages with a number or a quote go first.
  */
 export function sourcesFromResearch(data, { fetchPage = readPage, warn = console.warn } = {}) {
-  const found = new Set((data.sources ?? []).filter((url) => /^https?:\/\/\S+$/i.test(url)));
+  const found = new Set((data.sources ?? []).filter(isCitable));
   const pairs = [
     ...(data.stats ?? []).map((s) => [s.source, `${s.value}: ${s.context}`]),
     ...(data.quotes ?? []).map((q) => [q.attribution, `"${q.text}"`]),
