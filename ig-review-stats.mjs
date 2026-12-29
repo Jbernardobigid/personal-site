@@ -50,6 +50,7 @@ export function compareWords(value, reference, of = 'da mediana') {
   if (!known(value) || !known(reference)) return null;
   const feminine = of.replace(/^da /, 'a ');
   if (reference === 0) return value === 0 ? `igual à ${of.slice(3)}` : `acima ${of}`;
+  if (value === reference) return `igual à ${of.slice(3)}`;
   const ratio = value / reference;
   if (ratio >= 2.5) return `cerca de ${Math.round(ratio)} vezes ${feminine}`;
   if (ratio >= 1.8) return `o dobro ${of}`;

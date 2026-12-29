@@ -18,8 +18,9 @@ t('week ranges', weekRanges(now), {
 t('median ignores unknown, never reads it as zero', median([null, 10, undefined, 30]), 20);
 t('median of nothing is null', median([null]), null);
 t('words', [200, 100, 140, 60, 50, 10, 300, 100].map((v, i) => compareWords(v, i === 7 ? null : 100)), [
-  'o dobro da mediana', 'perto da mediana', 'acima da mediana', 'abaixo da mediana', 'metade da mediana',
+  'o dobro da mediana', 'igual à mediana', 'acima da mediana', 'abaixo da mediana', 'metade da mediana',
   'menos da metade da mediana', 'cerca de 3 vezes a mediana', null]);
+t('close is not equal', compareWords(105, 100), 'perto da mediana');
 t('words with a zero median', [compareWords(3, 0), compareWords(0, 0)], ['acima da mediana', 'igual à mediana']);
 t('words for unknown value', compareWords(null, 100), null);
 
