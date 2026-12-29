@@ -64,6 +64,12 @@ const factual = { kind: 'factual', query: 'Major Taylor 1899' };
     { fetchPage: async () => 'texto', ...quiet });
   t('only a clean address counts as a source', got.map((s) => s.url), ['https://a.org/y']);
 }
+{
+  // With the search down, research.mjs still returns numbers, addresses included, from the model's memory.
+  const got = await sourcesFromResearch({ sources: [], stats: [{ value: '45%', context: 'dos ciclistas', source: 'https://a.org/inventado' }], quotes: [] },
+    { fetchPage: async () => { throw new Error('HTTP 404'); }, ...quiet });
+  t('a number from a page the search never returned is not evidence', got, []);
+}
 
 t('page text: scripts, styles, menus and tags out, entities decoded',
   pageText('<head><style>a{}</style><script>x()</script></head><nav>Menu</nav><p>Tour &amp; Giro</p><p>1899&nbsp;foi</p><footer>fim</footer>'), 'Tour & Giro\n1899 foi');
