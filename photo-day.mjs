@@ -41,6 +41,7 @@ import { execFileSync } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { routeFormat, shapeOfFormat } from './photo-day-format.mjs';
+import { removeLastPick, ideaLabels, pillarId } from './topic-rotation.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TOPIC_PATH = path.join(__dirname, 'photo-topic.json');
@@ -48,6 +49,7 @@ const USED_PATH = path.join(__dirname, 'cycling-topics-used.json');
 const META_PATH = path.join(__dirname, 'carousel-meta.json');
 
 function fail(msg, detail = '') {
+  console.error(`Failed: ${msg}${detail ? ` (${detail.split('\n')[0]})` : ''}`);
   console.log(JSON.stringify({ success: false, error: msg, detail }));
   process.exit(1);
 }
@@ -77,9 +79,9 @@ function recordBuiltShape() {
     if (!shape) return;
     const used = JSON.parse(fs.readFileSync(USED_PATH, 'utf8'));
     if (!Array.isArray(used.recentShapes) || used.recentShapes.length === 0) return;
-    if (used.recentShapes[used.recentShapes.length - 1] === shape) return;
-    used.recentShapes[used.recentShapes.length - 1] = shape;
-    fs.writeFileSync(USED_PATH, JSON.stringify(used, null, 2), 'utf8');
+    if (used.recentShapes.at(-1) === shape) return;
+    const next = { ...used, recentShapes: [...used.recentShapes.slice(0, -1), shape] };
+    fs.writeFileSync(USED_PATH, JSON.stringify(next, null, 2), 'utf8');
     console.log(`     Shape ledger corrected to "${shape}" (built format: ${built.format})`);
   } catch (err) {
     console.log(`     [warn] could not record built shape: ${err.message}`);
@@ -90,20 +92,16 @@ function recordBuiltShape() {
 // that dies afterwards consumes the idea and leaves nothing behind — that is how
 // gear-09 was lost on 2026-08-13 without a single post to show for it. The bank
 // is finite and cycles silently, so put the idea back when the build fails.
-// Mirrors saveUsed(): one id off usedIds, one entry off each recent* tail.
+// removeLastPick() mirrors the picker's save and keeps fields it does not know.
 function rollbackPick(bankId) {
   try {
     const used = JSON.parse(fs.readFileSync(USED_PATH, 'utf8'));
-    if (used.usedIds?.[used.usedIds.length - 1] !== bankId) {
+    const next = removeLastPick(used, bankId);
+    if (!next) {
       console.log(`     [warn] not rolling back ${bankId}: it is not the most recent pick`);
       return;
     }
-    fs.writeFileSync(USED_PATH, JSON.stringify({
-      usedIds: used.usedIds.slice(0, -1),
-      recentTitles: (used.recentTitles ?? []).slice(0, -1),
-      recentCategories: (used.recentCategories ?? []).slice(0, -1),
-      recentShapes: (used.recentShapes ?? []).slice(0, -1),
-    }, null, 2), 'utf8');
+    fs.writeFileSync(USED_PATH, JSON.stringify(next, null, 2), 'utf8');
     console.log(`     Bank id ${bankId} returned to the pool (build failed)`);
   } catch (err) {
     console.log(`     [warn] could not roll back ${bankId}: ${err.message}`);
@@ -125,10 +123,14 @@ function main() {
     : routeFormat(topic);
   console.log(`\n2/3 Building post: "${topic.idea}"`);
   console.log(`     Shape: ${format ?? 'editorial filter decides'} (${why})`);
-  const genEnv = topic.photo ? { JORGE_CAROUSEL_PHOTO: topic.photo } : {};
+  const labels = ideaLabels(topic);
+  const genEnv = {
+    IG_IDEA_LABELS: JSON.stringify(labels),
+    ...(topic.photo ? { JORGE_CAROUSEL_PHOTO: topic.photo } : {}),
+  };
   const formatArgs = format ? ['--format', format] : [];
   try {
-    run(['generate-carousel.mjs', '--topic', topic.idea, ...formatArgs, '--pillar', 'cycling', '--photo-required'], genEnv);
+    run(['generate-carousel.mjs', '--topic', topic.idea, ...formatArgs, '--pillar', pillarId(labels.pillar), '--photo-required'], genEnv);
   } catch (err) {
     if (!dryRun) rollbackPick(topic.bankId);
     fail('build failed', String(err));
@@ -148,8 +150,12 @@ function main() {
   console.log(JSON.stringify({ success: true, bankId: topic.bankId, category: topic.category, shape: format ?? 'filter' }));
 }
 
-try {
-  main();
-} catch (err) {
-  fail('unexpected error', String(err?.stack || err));
+// Entrypoint guard: importing this module must not pick, build or queue.
+const isEntrypoint = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isEntrypoint) {
+  try {
+    main();
+  } catch (err) {
+    fail('unexpected error', String(err?.stack || err));
+  }
 }

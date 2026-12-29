@@ -31,7 +31,8 @@ export async function notionRequest(method, apiPath, body) {
   });
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(`Notion API ${method} ${apiPath} failed — ${data.code || res.status}: ${data.message || 'no detail'}`);
+    const err = new Error(`Notion API ${method} ${apiPath} failed — ${data.code || res.status}: ${data.message || 'no detail'}`);
+    throw Object.assign(err, { status: res.status });
   }
   return data;
 }
