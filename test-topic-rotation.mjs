@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 import {
   stalestIdeas, rotationPool, recordPick, removeLastPick, ideaPillar, pillarId, ideaLabels,
 } from './topic-rotation.mjs';
-import { pickIdea } from './pick-photo-topic.mjs';
+import { pickIdea, plannedIdea } from './pick-photo-topic.mjs';
 
 let pass = 0, fail = 0;
 const t = (name, got, want) => {
@@ -119,18 +119,40 @@ for (let n = 0; n < 26; n++) {
 }
 t('no repeats from an exhausted old ledger', new Set(again).size, 26);
 
+/* ── today's planned idea ── */
+const planOf = (...slots) => ({ version: 1, createdAt: '2026-06-28T21:00:00Z', weeks: [{ start: '2026-06-29', slots }] });
+const slot = (day, kind, ideaId) => ({ id: `${day}-${kind}`, day, kind, ideaId, objective: 'Authority' });
+const photoIdeas = [
+  { id: 'p1', category: 'history', topic: 'pneu' }, { id: 'p2', category: 'identity', topic: 'selim' }, { id: 'p3', category: 'tips' },
+];
+const planned = (plan, ledger = { usedIds: [] }, at = now) => plannedIdea(photoIdeas, ledger, { plan, problem: null }, at);
+const today = '2026-06-30';
+t('planned idea is used', planned(planOf(slot(today, 'static', 'p1'))).idea?.id, 'p1');
+t('the day is São Paulo\'s, not UTC\'s', planned(planOf(slot(today, 'static', 'p1')), undefined, new Date('2026-07-01T01:00:00Z')).idea?.id, 'p1');
+const refused = (r) => [r.idea, typeof r.why === 'string' && r.why !== ''];
+t('no plan', plannedIdea(photoIdeas, { usedIds: [] }, { plan: null, problem: 'there is no plan.json yet' }, now), { idea: null, why: 'there is no plan.json yet' });
+t('a Reel slot is not for photo day', refused(planned(planOf(slot(today, 'reel', 'p1')))), [null, true]);
+t('old plan without today', refused(planned(planOf(slot('2026-06-01', 'static', 'p1')))), [null, true]);
+t('idea gone from the bank', refused(planned(planOf(slot(today, 'static', 'zz')))), [null, true]);
+t('idea that does not suit a photo', refused(planned(planOf(slot(today, 'static', 'p3')))), [null, true]);
+t('topic used within 90 days', refused(planned(planOf(slot(today, 'static', 'p1')), { usedIds: [], picks: [{ id: 'other', topic: 'Pneu', at: daysAgo(20) }] })), [null, true]);
+t('used long ago is fine', planned(planOf(slot(today, 'static', 'p1')), { usedIds: ['p1'], picks: [{ id: 'p1', at: daysAgo(95) }] }).idea?.id, 'p1');
+
 /* ── the scripts, run in a temp folder with a fake builder ── */
 const here = path.dirname(fileURLToPath(import.meta.url));
 function sandbox(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rotation-'));
-  for (const f of ['photo-day.mjs', 'pick-photo-topic.mjs', 'photo-day-format.mjs', 'topic-rotation.mjs']) {
+  const scripts = ['photo-day.mjs', 'pick-photo-topic.mjs', 'photo-day-format.mjs', 'topic-rotation.mjs',
+    'ig-plan-file.mjs', 'ig-data-dir.mjs', 'ig-account-metrics.mjs'];
+  for (const f of scripts) {
     fs.copyFileSync(path.join(here, f), path.join(dir, f));
   }
   const all = { 'load-env.mjs': '', ...files };
   for (const [name, body] of Object.entries(all)) fs.writeFileSync(path.join(dir, name), body);
   return dir;
 }
-const runIn = (dir, script) => spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8' });
+// IG_DATA_DIR keeps a real plan.json out of the test, on the VPS too.
+const runIn = (dir, script) => spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8', env: { ...process.env, IG_DATA_DIR: dir } });
 const read = (dir, name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
 
 const broken = sandbox({ 'cycling-topics-bank.json': 'not json' });
@@ -159,7 +181,32 @@ t('corrupt ledger is not overwritten', [runIn(corrupt, 'pick-photo-topic.mjs').s
 const spent = sandbox({ 'cycling-topics-bank.json': JSON.stringify(oneIdea), 'cycling-topics-used.json': JSON.stringify({ usedIds: ['h1'], picks: [{ id: 'h1', at: new Date().toISOString() }] }) });
 const warned = runIn(spent, 'pick-photo-topic.mjs');
 t('nothing qualifies: warns and still picks', [warned.status, /90/.test(warned.stderr), read(spent, 'photo-topic.json').bankId], [0, true, 'h1']);
-for (const d of [broken, box, corrupt, spent]) fs.rmSync(d, { recursive: true, force: true });
+
+// With a plan: ten ideas, so picking the planned one by luck is unlikely, and never twice.
+const tenIdeas = { ideas: Array.from({ length: 10 }, (_, i) => ({ id: `h${i}`, category: 'history', idea: `Ideia ${i}`, topic: `assunto-${i}` })) };
+const saoPauloToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+const planFor = (ideaId) => JSON.stringify(planOf(slot(saoPauloToday, 'static', ideaId)));
+const failingBuilder = "import fs from 'fs'; fs.writeFileSync('args.json', JSON.stringify(process.argv.slice(2))); process.exit(1);";
+const withPlan = sandbox({
+  'cycling-topics-bank.json': JSON.stringify(tenIdeas), 'cycling-topics-used.json': JSON.stringify(ledger0),
+  'plan.json': planFor('h7'), 'generate-carousel.mjs': failingBuilder,
+});
+t('planned idea survives failed builds', [1, 2].map(() => {
+  const r = runIn(withPlan, 'photo-day.mjs');
+  return [r.status, read(withPlan, 'photo-topic.json').bankId, JSON.stringify(read(withPlan, 'cycling-topics-used.json')) === JSON.stringify(ledger0)];
+}), [[1, 'h7', true], [1, 'h7', true]]);
+const plannedRun = runIn(withPlan, 'pick-photo-topic.mjs');
+const written = read(withPlan, 'cycling-topics-used.json');
+t('planned pick is logged', [plannedRun.status, /Plan: using h7/.test(plannedRun.stdout)], [0, true]);
+t('planned pick writes the ledger as always', [written.usedIds, written.recentTitles, written.recentCategories, written.picks.map(p => [p.id, p.topic]), written.extra],
+  [['old', 'h7'], ['O', 'Ideia 7'], ['gear', 'history'], [['h7', 'assunto-7']], 7]);
+const secondRun = runIn(withPlan, 'pick-photo-topic.mjs');
+t('second run the same day picks something else', [secondRun.status, read(withPlan, 'photo-topic.json').bankId === 'h7', /Plan: .*90/.test(secondRun.stdout)], [0, false, true]);
+fs.writeFileSync(path.join(withPlan, 'plan.json'), '{oops');
+const damaged = runIn(withPlan, 'pick-photo-topic.mjs');
+t('damaged plan does not stop the day', [damaged.status, /Plan: .*cannot be read/.test(damaged.stdout), read(withPlan, 'cycling-topics-used.json').usedIds.length], [0, true, 4]);
+
+for (const d of [broken, box, corrupt, spent, withPlan]) fs.rmSync(d, { recursive: true, force: true });
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
