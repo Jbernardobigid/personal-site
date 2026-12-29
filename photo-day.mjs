@@ -47,6 +47,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TOPIC_PATH = path.join(__dirname, 'photo-topic.json');
 const USED_PATH = path.join(__dirname, 'cycling-topics-used.json');
 const META_PATH = path.join(__dirname, 'carousel-meta.json');
+// Research, the fact check and up to two rewrites are several Claude calls in a row.
+const STEP_TIMEOUT_MS = 15 * 60_000;
 
 function fail(msg, detail = '') {
   console.error(`Failed: ${msg}${detail ? ` (${detail.split('\n')[0]})` : ''}`);
@@ -55,7 +57,7 @@ function fail(msg, detail = '') {
 }
 
 function run(args, extraEnv = {}) {
-  execFileSync('node', args, { cwd: __dirname, stdio: 'inherit', env: { ...process.env, ...extraEnv }, timeout: 300000 });
+  execFileSync('node', args, { cwd: __dirname, stdio: 'inherit', env: { ...process.env, ...extraEnv }, timeout: STEP_TIMEOUT_MS });
 }
 
 // routeFormat and the shape classes now live in photo-day-format.mjs, because

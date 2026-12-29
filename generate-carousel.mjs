@@ -13,14 +13,25 @@
  *
  *   --format list       legacy carousel machinery in a shorter enumeration cut
  *                       (cover + one item per slide + cta) for list-shaped ideas
+ *   --dry-run           asks Claude for everything and prints slides, caption, hashtags
+ *                       and labels, but renders nothing and writes no post files
  *   --photo-required    hard-fails the build unless at least one slide lands on
  *                       a template with a {{PHOTO_URL}} slot — used by
  *                       photo-day.mjs, whose whole premise is the real photo
+ *
+ * The text is checked against sources before anything is rendered (ig-factcheck.mjs), and
+ * the post's labels go to carousels/<id>/labels.json (ig-labels.mjs). An idea's own labels
+ * arrive as JSON in the IG_IDEA_LABELS environment variable.
  */
 
 import './load-env.mjs';
 import Anthropic from '@anthropic-ai/sdk';
-import { writeText } from './claude-models.mjs';
+import { writeText, writeJson } from './claude-models.mjs';
+import { writeCheckedPost } from './ig-factcheck.mjs';
+import {
+  PILLAR_BY_ID, CAPTION_SCHEMA, parseIdeaLabels, buildLabels, chooseHashtags, loadHashtagHistory,
+  saveHashtagHistory, stripHashtags, captionCtaRule, slideCtaRule, captionWarnings,
+} from './ig-labels.mjs';
 import puppeteer from 'puppeteer-core';
 import { promptDateBlock } from './prompt-date.mjs';
 import fs from 'fs';
@@ -107,6 +118,9 @@ function photoCapableTypes() {
   );
 }
 
+// Fallback pool: ig-labels.mjs dips into it only when the tags written for the post are
+// too few or repeat a recent set. The brand tags among them go on every post.
+const BRAND_HASHTAGS = ['#DePretoPraPreto', '#JorgeBernardo'];
 const PILLAR_HASHTAGS = {
   'black-identity':   ['#IdentidadeNegra', '#OrgulhoNegro', '#NegrosNaTech', '#RepresentatividadeImporta', '#BlackExcellence', '#JorgeBernardo'],
   'cycling':          ['#DePretoPraPreto', '#CiclismoNegro', '#TeamAfricaRising', '#CiclismoSP', '#BlackCycling', '#PedalaNegro'],
@@ -367,7 +381,9 @@ function readLatestPost(explicitFile) {
 
 /* ── Claude: decide format + extract content ──────────────── */
 
-async function extractPostStructure(client, post, { hasBlogPost = true, inventoryText = '', historySummary = '', recentPhotos = [], forcedFormat = null, photoRequired = false } = {}) {
+// factNotes and closingRule come from the Instagram build. linkedin-media.mjs passes neither
+// and must keep getting the prompt it always got.
+async function extractPostStructure(client, post, { hasBlogPost = true, inventoryText = '', historySummary = '', recentPhotos = [], forcedFormat = null, photoRequired = false, factNotes = '', closingRule = null } = {}) {
   const contentBlock = post.excerpt
     ? `BLOG POST:\nTitle: ${post.title}\nExcerpt: ${post.excerpt}\nContent: ${post.plainText.substring(0, 3000)}`
     : `TOPIC IDEA:\n${post.title}`;
@@ -408,13 +424,16 @@ Enumeration copy rules: first or second person, present tense, max ~12 words per
 
   const legacyCta = hasBlogPost
     ? '- LEGACY carousel only: first slide must be one of hook / hook_light / hook_photo (vary the variant post to post), last must be cta (headline = "Leia o post completo", body = "Link na bio ↗")'
-    : '- LEGACY carousel only: first slide must be one of hook / hook_light / hook_photo (vary the variant post to post), last must be cta (headline = "Salva pra não perder", body = "E compartilha com quem precisa ver"). This post is NOT a blog post, so NEVER write "Link na bio" or "Leia o post" anywhere in the slides.';
+    : `- LEGACY carousel only: first slide must be one of hook / hook_light / hook_photo (vary the variant post to post), last must be cta${closingRule ? '' : ' (headline = "Salva pra não perder", body = "E compartilha com quem precisa ver")'}. This post is NOT a blog post, so NEVER write "Link na bio" or "Leia o post" anywhere in the slides.`;
+  const closing = closingRule
+    ? `\n${closingRule}\n- Never invent a detail about Jorge himself (a ride, a result, a time, a place, something he owns). If the topic does not say it, leave it out`
+    : '';
 
   const prompt = `You are the social media editor for Jorge Bernardo — Black Brazilian cyclist, entrepreneur, and data security professional behind the DePretoPraPreto brand.
 
 ${promptDateBlock()}
 
-${contentBlock}${formatDirective}${photoDirective}
+${contentBlock}${factNotes}${formatDirective}${photoDirective}
 
 STEP 1 — EDITORIAL FILTER (decides the format; see docs/carousel-reframe-playbook.md):
 A post earns a REFRAME CAROUSEL only if it passes ALL THREE tests:
@@ -484,12 +503,12 @@ Each slide object:
 RULES:
 - Write ALL text in Brazilian Portuguese
 - Keep text SHORT — Instagram is scanned, not read
-${legacyCta}
+${legacyCta}${closing}
 - LEGACY carousel only: do not repeat the same contentType more than twice
 - For tags: items should be 6 short keyword phrases (2-4 words each)
 - Return ONLY valid JSON, no markdown fences, no explanation
 - Do NOT use brand names like "afterALL" or "AfterALL" in slide text — refer to it as "a marca" instead
-- Factual accuracy is non-negotiable: if the topic references real people, races, or events, use ONLY the specific facts (names, dates, results, numbers) already given in the topic text above. NEVER add a specific detail that isn't explicitly there, even if it sounds plausible — when in doubt, stay general instead of inventing a fact`;
+- Factual accuracy is non-negotiable: if the topic references real people, races, or events, use ONLY the specific facts (names, dates, results, numbers) already given in the topic text${factNotes ? ' or the SOURCES' : ''} above. NEVER add a specific detail that isn't explicitly there, even if it sounds plausible — when in doubt, stay general instead of inventing a fact`;
 
   // Sampling occasionally returns JSON with an unescaped quote inside a
   // Portuguese string ("a corrente "frouxa"" and friends), which threw straight
@@ -539,28 +558,24 @@ ${legacyCta}
 
 /* ── Claude: generate caption ──────────────────────────────── */
 
-// Returns { caption, hashtags } — hashtags is null unless the reframe format
-// produced its own tighter tag set (4-5 subject-specific tags beat the generic
-// pillar block for reach on the reframe posts; see the playbook).
-async function generateCaption(client, post, format, hashtags, hasBlogPost = true) {
+/**
+ * The caption plus what the post opens with, what it asks for and hashtags for its subject
+ * ({ caption, hook, cta, hashtags }, see CAPTION_SCHEMA).
+ * @param {string[][]} [options.recentTags]  hashtag sets of the last posts, to steer away from
+ */
+async function generateCaption(client, post, format, { hasBlogPost = true, objective = null, cover = '', recentTags = [], factNotes = '' } = {}) {
   const formatHint = format === 'single'
     ? 'This is a single image post.'
     : 'This is a carousel (swipe) post.';
-
-  const reframeRules = format === 'reframe'
-    ? '- Open by restating the post\'s reframe ("Não é sobre X. É sobre Y.") in first person, in Jorge\'s own words\n- Include ONE direct question the reader can answer in one line in the comments (real comment bait, not rhetorical)\n- After the caption, on the very LAST line, output 4-5 hashtags SPECIFIC to this post\'s actual subject (not generic pillar tags), space-separated\n'
+  const reframeRule = format === 'reframe'
+    ? '- Open by restating the post\'s reframe ("Não é sobre X. É sobre Y.") in first person, in Jorge\'s own words\n'
     : '';
-  const saveRule = (format === 'carousel' && hasBlogPost)
-    ? '- For carousel: add "Salva esse post 📌" somewhere\n'
-    : '';
-  const endingRule = hasBlogPost
-    ? `- ${pickCrossChannelCta()}${format === 'reframe' ? ' (before the hashtag line)' : ''}`
-    : '- This post is NOT a blog post: do NOT write "Link na bio" or mention reading a post anywhere. End with a short engagement line on its own line, e.g. "Salva esse post 📌" or "Compartilha com quem precisa ver isso"';
 
   // The old 400-token cap would now be eaten by thinking; a 280-400 char caption at
   // medium effort fits easily in 8000.
-  const { text: captionRaw } = await writeText(client, {
+  const reply = await writeJson(client, {
     label: 'carousel caption',
+    schema: CAPTION_SCHEMA,
     effort: 'medium',
     max_tokens: 8000,
     messages: [{
@@ -571,19 +586,20 @@ ${formatHint}
 ${promptDateBlock()}
 
 ${post.excerpt ? `Post title: ${post.title}\nPost excerpt: ${post.excerpt}` : `Topic: ${post.title}`}
+Cover slide: ${cover}${factNotes}
 
 Jorge's voice:
-- First person ("Aprendi que...", "Acredito que...", "Na minha experiência...")
+- First person, but do NOT open with "Aprendi", "Acredito que", "Na minha experiência" or a variation of them: too many past captions start that way
 - Conversational but substantive — like a smart friend writing, not a LinkedIn post
-- Mix personal experience with broader insight
+- Personal tone, broader insight. Tell a personal experience only if the topic gives it
 - Short paragraphs (2-3 sentences max)
 
 Rules:
 - 280-400 characters (not counting hashtags)
 - Start with a hook — a question or bold statement (NOT a broad generic claim)
-${reframeRules}${saveRule}${endingRule}
-- Do NOT include hashtags in the caption body
-- Return ONLY the caption text, nothing else
+${reframeRule}${captionCtaRule({ objective, hasBlogPost, blogCta: hasBlogPost ? pickCrossChannelCta() : '' })}
+- Do NOT include hashtags in the caption text, they go in "hashtags": what this post is actually about, nothing generic. Recent posts used these sets, do not repeat one:
+${recentTags.map((tags) => `  ${tags.join(' ')}`).join('\n') || '  (none on record)'}
 
 NEVER use:
 - Em dash (—) anywhere. Use a comma or split into two sentences instead.
@@ -592,24 +608,10 @@ NEVER use:
 - LinkedIn-style motivational phrases
 - Brand names like "afterALL" or "AfterALL" — refer to it as "a marca" instead
 
-Factual accuracy is non-negotiable: if the topic references real people, races, or events, use ONLY the specific facts already given above. NEVER add a specific detail (name, date, result, number) that isn't explicitly there, even if it sounds plausible — when in doubt, stay general instead of inventing a fact.`,
+Factual accuracy is non-negotiable: if the topic references real people, races, or events, use ONLY the specific facts already given above. NEVER add a specific detail (name, date, result, number) that isn't explicitly there, even if it sounds plausible — when in doubt, stay general instead of inventing a fact. The same goes for Jorge himself: never invent a ride, a result, a time, a place or something he owns.`,
     }],
   });
-
-  const text = sanitizeEmDashes(captionRaw.trim());
-
-  // Reframe posts carry their own tag set on the final line; peel it off so the
-  // caller can use it instead of the generic pillar block. Anything else (or a
-  // malformed line) falls back to null → pillar hashtags.
-  if (format === 'reframe') {
-    const lines = text.split('\n');
-    const last = lines[lines.length - 1].trim();
-    const tags = last.split(/\s+/).filter(Boolean);
-    if (tags.length >= 3 && tags.every(t => /^#\S+$/.test(t))) {
-      return { caption: lines.slice(0, -1).join('\n').trim(), hashtags: tags };
-    }
-  }
-  return { caption: text, hashtags: null };
+  return { ...reply, caption: stripHashtags(sanitizeEmDashes(reply.caption.trim())) };
 }
 
 /* ── Content injection ─────────────────────────────────────── */
@@ -753,10 +755,7 @@ async function screenshotSlides(slideHtmlPaths, outDir) {
 /* ── Main ──────────────────────────────────────────────────── */
 
 async function main() {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.error('Error: ANTHROPIC_API_KEY not set. Add it to .env');
-    process.exit(1);
-  }
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not set. Add it to .env');
 
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -772,6 +771,7 @@ async function main() {
   // where that IS the point of the post (photo-day.mjs). Enforced below, after
   // Claude picks the content types.
   const photoRequired = args.includes('--photo-required');
+  const dryRun = args.includes('--dry-run');
 
   // Whether the post links back to the blog ("Link na bio" CTA) or is standalone.
   // Defaults: --topic runs are standalone; reading a blog file is blog-linked.
@@ -795,7 +795,17 @@ async function main() {
     console.log(`  Title: ${post.title}`);
     console.log(`  Pillar: ${post.pillarId}`);
   }
+  const idea = parseIdeaLabels(process.env.IG_IDEA_LABELS);
+  const ideaPillarId = Object.keys(PILLAR_BY_ID).find((id) => PILLAR_BY_ID[id] === idea.labels.pillar);
+  if (ideaPillarId) post = { ...post, pillarId: ideaPillarId };
+  const { objective } = idea.labels;
+  if (idea.given) console.log(`  Idea labels: ${JSON.stringify(idea.labels)}`);
   console.log(`  Source: ${hasBlogPost ? 'blog post (Link na bio CTA)' : 'standalone (no bio link)'}`);
+
+  const date = post.sourceDate || isoDate();
+  const slug = slugify(post.title);
+  const postId = `${date}-${slug}`;
+  process.env.IG_COST_REF ??= postId;   // read by ig-cost-log.mjs
 
   console.log('Deciding format and extracting content with Claude...');
   const inventoryText = loadInventory();
@@ -810,7 +820,21 @@ async function main() {
   console.log(historySummary.split('\n').map(l => `    ${l}`).join('\n'));
   if (recentPhotos.length) console.log(`  Excluded photos (recently used): ${recentPhotos.join(', ')}`);
   if (forcedFormat) console.log(`  Format override: ${forcedFormat} (--format flag)`);
-  const { format, slides, photo } = await extractPostStructure(client, post, { hasBlogPost, inventoryText, historySummary, recentPhotos, forcedFormat, photoRequired });
+  const tagHistory = loadHashtagHistory();
+  const checked = await writeCheckedPost({
+    client,
+    idea: post.excerpt ? `${post.title}\n${post.excerpt}\n${post.plainText.substring(0, 3000)}` : post.title,
+    ideaSources: idea.labels.sources,
+    writeSlides: (factNotes) => extractPostStructure(client, post, {
+      hasBlogPost, inventoryText, historySummary, recentPhotos, forcedFormat, photoRequired,
+      factNotes, closingRule: slideCtaRule({ objective, hasBlogPost }),
+    }),
+    writeCaption: (draft, factNotes) => generateCaption(client, post, draft.format, {
+      hasBlogPost, objective, cover: draft.slides[0]?.headline ?? '',
+      recentTags: tagHistory.slice(-5).map((h) => h.tags), factNotes,
+    }),
+  });
+  const { format, slides, photo } = checked.slides;
   console.log(`  Format: ${format} | Slides: ${slides.length}`);
   console.log(`  Types: ${slides.map(s => s.contentType).join(', ')}`);
 
@@ -837,9 +861,28 @@ async function main() {
     console.log(`  Photo slides: ${rendering.length}/${slides.length} (${rendering.map(s => s.contentType).join(', ')})`);
   }
 
-  const date = post.sourceDate || isoDate();
-  const slug = slugify(post.title);
-  const outDir = path.join(__dirname, 'carousels', `${date}-${slug}`);
+  const pool = PILLAR_HASHTAGS[post.pillarId] ?? PILLAR_HASHTAGS['cycling'];
+  const ownBrand = pool.filter((tag) => BRAND_HASHTAGS.includes(tag));
+  const { caption: captionBody, hook, cta } = checked.caption;
+  const hashtags = chooseHashtags({
+    id: postId, proposed: checked.caption.hashtags, pool,
+    brand: ownBrand.length ? ownBrand : ['#JorgeBernardo'], history: tagHistory,
+  });
+  const fullCaption = `${captionBody}\n\n${hashtags.join(' ')}`;
+  const labelsFor = (photoRendered) => buildLabels({
+    idea, pillarId: topicArg ? pillarArg : post.pillarId, hasBlogPost, photoRendered, hook, cta,
+    cover: slides[0]?.headline ?? '', caption: captionBody, sources: checked.sources,
+    personalClaims: checked.personalClaims, warnings: [...checked.warnings, ...captionWarnings(captionBody)],
+  });
+
+  if (dryRun) {
+    const willShowPhoto = Boolean(photoPath) && slides.some((s) => photoCapableTypes().has(s.contentType));
+    console.log(`\n[dry-run] Would render carousels/${postId}/ with:\n${JSON.stringify(slides, null, 2)}`);
+    console.log(`\ncaption:\n${fullCaption}\n\nlabels.json: ${JSON.stringify(labelsFor(willShowPhoto), null, 2)}`);
+    return;
+  }
+
+  const outDir = path.join(__dirname, 'carousels', postId);
   fs.mkdirSync(outDir, { recursive: true });
 
   // Clear stale slides from a previous run of the same post, so switching to a
@@ -897,15 +940,6 @@ async function main() {
     try { fs.unlinkSync(f); } catch (_) {}
   }
 
-  // Generate caption. Reframe posts may bring their own tighter tag set;
-  // everything else uses the pillar block.
-  console.log('Generating caption...');
-  const pillarTags = PILLAR_HASHTAGS[post.pillarId] ?? PILLAR_HASHTAGS['cycling'];
-  const { caption: captionBody, hashtags: ownTags } = await generateCaption(client, post, format, pillarTags, hasBlogPost);
-  const hashtags = ownTags ?? pillarTags;
-  if (ownTags) console.log(`  Reframe hashtags: ${ownTags.join(' ')}`);
-  const fullCaption = `${captionBody}\n\n${hashtags.join(' ')}`;
-
   // Write caption.txt into output folder AND project root for easy access
   const captionTxt = [
     `POST FORMAT: ${format.toUpperCase()} (${slides.length} slide${slides.length > 1 ? 's' : ''})`,
@@ -922,6 +956,7 @@ async function main() {
   ].join('\n');
 
   fs.writeFileSync(path.join(outDir, 'caption.txt'), captionTxt, 'utf8');
+  fs.writeFileSync(path.join(outDir, 'labels.json'), JSON.stringify(labelsFor(photoRendered), null, 2), 'utf8');
   fs.writeFileSync(path.join(__dirname, 'post-caption.txt'), captionTxt, 'utf8');
 
   // Keep carousel-meta.json for backward compatibility
@@ -932,6 +967,7 @@ async function main() {
   );
 
   saveUsage({ date, title: post.title, format, slideCount: slides.length, templates: usedTypes, photo: renderedPhoto });
+  saveHashtagHistory({ id: postId, tags: hashtags });
 
   console.log(`\nDone! ${slides.length} slide${slides.length > 1 ? 's' : ''} → carousels/${date}-${slug}/`);
   console.log('Caption → post-caption.txt (also inside the output folder)');
@@ -947,7 +983,7 @@ const isDirectRun = process.argv[1]
 
 if (isDirectRun) {
   main().catch(err => {
-    console.error(err);
+    console.error(`\nFailed: ${err.message}`);
     process.exit(1);
   });
 }

@@ -22,6 +22,7 @@ import OpenAI from 'openai';
 import Anthropic from '@anthropic-ai/sdk';
 import { UTILITY_MODEL } from './claude-models.mjs';
 import { OPENAI_IMAGE_MODEL } from './image-model.mjs';
+import { logClaudeCost, logImageCost } from './ig-cost-log.mjs';
 
 // INVARIANT: any human depicted in a generated image must be a Black Brazilian person.
 // Image models default to white subjects when ethnicity is unspecified, so every
@@ -137,6 +138,7 @@ It usually shows: ${visual.subject}
 Give one concrete scene for THIS article, set in Brazil. Avoid the obvious stock illustration of the topic; pick a specific detail or moment that a photo editor would find surprising but apt.`
       }]
     });
+    await logClaudeCost(res, 'image scene');
     const tool = res.content.find(b => b.type === 'tool_use');
     const scene = tool?.input?.scene;
     return typeof scene === 'string' && scene.trim() ? scene.trim() : null;
@@ -183,6 +185,7 @@ export async function generatePostImage(pillarId, apiKey, opts = {}) {
     size: '1536x1024',
     quality: 'medium'
   });
+  await logImageCost({ model: OPENAI_IMAGE_MODEL, usage: response.usage, label: 'post image' });
 
   const item = response.data[0];
   if (item.b64_json) {

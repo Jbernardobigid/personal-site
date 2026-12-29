@@ -19,7 +19,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { igDataDir } from './ig-data-dir.mjs';
 
-const ALERT_TO = 'jorge.mbernardo@gmail.com';
+export const ALERT_TO = 'jorge.mbernardo@gmail.com';
 const N8N_URL = 'https://n8n.jorgebernardo.tech';
 const REPEAT_AFTER_MS = 24 * 3_600_000;
 const FORGET_AFTER_MS = 30 * 24 * 3_600_000;
