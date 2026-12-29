@@ -1,0 +1,70 @@
+{
+  "topic": "empreendedorismo negro Brasil dados IBGE percentual de negros donos de negócios",
+  "slug": "a-cadeira-de-jose-vicente-tem-economia-no-nome-e-o-produtor",
+  "generated_at": "2026-12-29T12:00:43.961Z",
+  "sources": [
+    "https://www.portalviu.com.br/economia/brasil-15-milhoes-empreendedores-negros",
+    "https://fastcompanybrasil.com/money/brasil-15-milhoes-empreendedores-negros-numero-cresce-17-uma-decada",
+    "https://espacodopovo.com.br/donos-de-negocio-negros-maioria-brasil",
+    "https://sebraepr.com.br/impulsiona/empreendedorismo-negro-no-brasil-um-retrato-de-desafios-e-conquistas",
+    "https://almapreta.com.br/sessao/cotidiano/donos-pequenos-negocios-negros",
+    "https://cndl.org.br/varejosa/negros-sao-maioria-dos-empreendedores-brasileiros",
+    "https://g1.globo.com/empreendedorismo/pegn/especial-publicitario/empreenda-com-sebrae/noticia/2026/11/23/afroempreendedores-sao-maioria-entre-donos-de-negocios-mas-enfrentam-barreiras-para-crescer.ghtml",
+    "https://sebrae.com.br/Sebrae/Portal%20Sebrae/Empreendedorismo%20Feminino/Empreendedorismo_por_ra%C3%A7a-cor_e_g%C3%AAnero_no_Brasil__2021_.pdf",
+    "https://periodicos.ufes.br/scs/article/download/21718/14416/62901"
+  ],
+  "insights": [
+    "Os empreendedores negros representam 52,3% dos donos de negócios no Brasil, totalizando 15,8 milhões de pessoas.",
+    "O número de empreendedores negros cresceu 17% nos últimos dez anos.",
+    "Apesar de serem a maioria, empreendedores negros recebem, em média, apenas 56% do rendimento dos empreendedores brancos.",
+    "Em Minas Gerais, 54,5% dos donos de negócios são negros, totalizando aproximadamente 1,8 milhão de empreendedores.",
+    "Mulheres negras donas de negócios ganham 28% menos que homens negros e 50,5% menos que mulheres brancas."
+  ],
+  "stats": [
+    {
+      "value": "52,3%",
+      "context": "percentual de negros donos de negócios no Brasil",
+      "source": "https://www.portalviu.com.br/economia/brasil-15-milhoes-empreendedores-negros"
+    },
+    {
+      "value": "15,8 milhões",
+      "context": "número total de empreendedores negros no Brasil",
+      "source": "https://fastcompanybrasil.com/money/brasil-15-milhoes-empreendedores-negros-numero-cresce-17-uma-decada"
+    },
+    {
+      "value": "56%",
+      "context": "percentual do rendimento médio dos empreendedores negros em relação aos brancos",
+      "source": "https://www.portalviu.com.br/economia/brasil-15-milhoes-empreendedores-negros"
+    },
+    {
+      "value": "28%",
+      "context": "diferença salarial entre mulheres negras e homens negros",
+      "source": "https://sebraepr.com.br/impulsiona/empreendedorismo-negro-no-brasil-um-retrato-de-desafios-e-conquistas"
+    },
+    {
+      "value": "17%",
+      "context": "crescimento do número de empreendedores negros nos últimos dez anos",
+      "source": "https://fastcompanybrasil.com/money/brasil-15-milhoes-empreendedores-negros-numero-cresce-17-uma-decada"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Apesar de representarem a maioria dos donos de negócios, empreendedores pretos e pardos recebem, em média, apenas 56% do rendimento dos empreendedores brancos.",
+      "attribution": "https://www.portalviu.com.br/economia/brasil-15-milhoes-empreendedores-negros"
+    },
+    {
+      "text": "O avanço do empreendedorismo negro ainda não fechou a distância de frequência em relação à população branca.",
+      "attribution": "https://espacodopovo.com.br/donos-de-negocio-negros-maioria-brasil"
+    }
+  ],
+  "time_series": [],
+  "summary": "Os empreendedores negros no Brasil representam uma parte significativa do mercado, com 52,3% dos donos de negócios. Apesar do crescimento notável de 17% nos últimos dez anos, eles ainda enfrentam desafios significativos, como desigualdade salarial em relação aos empreendedores brancos.",
+  "pillar": "entrepreneurship",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-29-a-cadeira-de-jose-vicente-tem-economia-no-nome-e-o-produtor.html",
+  "signal": {
+    "title": "Um homem preto no comando da cultura paulistana",
+    "source": "Revista Raça",
+    "url": "https://revistaraca.com.br/um-homem-preto-no-comando-da-cultura-paulistana/",
+    "date": "2026-12-28T13:47:25.000Z"
+  }
+}
