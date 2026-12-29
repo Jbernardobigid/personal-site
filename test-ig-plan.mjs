@@ -43,7 +43,7 @@ t('objective from the category', ['humor', 'advocacy', 'history', 'gear', 'mind'
   ['Discovery', 'Discovery', 'Authority', 'Authority', 'Authority']);
 t('a typo in the objective is not an objective', ideaObjective({ category: 'humor', objective: 'discovery' }), 'Discovery');
 t('unknown category stays unknown', ideaObjective({ category: 'receitas' }), null);
-t('Reel styles that worked', [
+t('Reel styles', [
   { category: 'advocacy', idea: 'Respeite', people: ['X Y'] }, { category: 'gear', idea: '5 coisas no bolso' }, { category: 'humor', idea: 'Sinais de que piorou' },
   { category: 'humor', idea: 'O vento contra' }, { category: 'history', idea: 'X Y venceu', people: ['X Y'] }, { category: 'gear', idea: 'Pneu e pressão' },
 ].map(reelStyle), ['respect', 'list', 'list', 'humor', 'people', null]);
@@ -69,7 +69,7 @@ t('nothing to report', changes, []);
 t('same inputs, same plan', build().plan, plan);
 t('bank order does not matter', build({ ideas: [...bank].reverse() }).plan, plan);
 t('another week, other ideas', slotsOf(build({ now: later(7) }).plan)[0].ideaId === slots[0].ideaId, false);
-t('on a Monday the plan starts that day', build({ now: later(1) }).plan.weeks[0].start, '2030-01-07');
+t('on a Monday the week under way is left alone', build({ now: later(1) }).plan.weeks[0].start, '2030-01-14');
 t('--from and --weeks', build({ from: '2030-02-05', weeks: 2 }).plan.weeks.map((w) => w.start), ['2030-02-11', '2030-02-18']);
 t('starts away from the last used category', byId.get(slotsOf(build({ used: { usedIds: [], recentCategories: [byId.get(slots[0].ideaId).category] } }).plan)[0].ideaId).category
   === byId.get(slots[0].ideaId).category, false);
@@ -140,11 +140,11 @@ t('gear only when history and representation are gone', slotsOf(build({ ideas: b
   .filter((s) => s.kind === 'static').every((s) => byId.get(s.ideaId).category === 'gear'), true);
 t('ideas without labels work', count(slotsOf(build({ ideas: bank.map(({ id, category, idea }) => ({ id, category, idea })) }).plan)), [12, 8, 0]);
 
-/* ── what worked goes first ── */
+/* ── preferred Reels first ── */
 const mixed = [...bank.filter((i) => i.objective !== 'Discovery'), ...many(20, 'gear', 'Discovery'), ...many(20, 'mind', 'Discovery'), ...many(12, 'humor', 'Discovery'), ...many(12, 'advocacy', 'Discovery')];
 const reels = slotsOf(build({ ideas: mixed }).plan).filter((s) => s.objective === 'Discovery').map((s) => mixed.find((i) => i.id === s.ideaId).category);
 t('Reels take humor and respect before the rest', [reels.filter((c) => c === 'humor').length, reels.filter((c) => c === 'advocacy').length], [5, 5]);
-t('Portuguese day', [dayOf('2030-01-07'), dayOf('2030-01-13')], ['seg 07/01', 'dom 13/01']);
+t('Portuguese day', [dayOf('2030-01-07'), dayOf('2030-01-13')], ['Seg 07/01', 'Dom 13/01']);
 t('helpers agree on Mondays', plan.weeks.every((w) => mondayOf(w.start) === w.start && w.slots.every((s) => s.day <= shiftDay(w.start, 6))), true);
 
 console.log(`${pass} passed, ${fail} failed`);

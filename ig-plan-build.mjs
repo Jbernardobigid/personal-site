@@ -9,13 +9,13 @@
  *      ledger, the published cards and the plan itself. If nothing qualifies, the day is
  *      left out of the plan and ig-plan-page.mjs reports it.
  *   2. Photo posts never take Discovery. They are for history, representation and race
- *      stories, the subjects where the audience answers even if few people are reached.
+ *      stories; other subjects that suit a photo only fill in when those run out.
  *   3. No category twice in a row.
  *   4. The mix over the window, 50% Discovery, 30% Authority, 20% Conversion, spread
  *      evenly. A slot always shows the goal its idea really has, never the one it was
  *      meant to have, so a shortage in the bank stays visible.
- *   5. Reels first take what worked on this account: humor, lists, respect for cyclists
- *      on the road, real people and places.
+ *   5. Reels prefer humor, lists, respect for cyclists on the road, and real people and
+ *      places, taking turns.
  * Within what is left: never-used ideas, then the style used least, then a draw seeded
  * with the week.
  */
@@ -33,6 +33,9 @@ const PHOTO_DAYS = [0, 3];
 const REEL_DAYS = [1, 4, 6];
 const WEEK = [...PHOTO_DAYS.map((offset) => ({ offset, kind: 'static' })), ...REEL_DAYS.map((offset) => ({ offset, kind: 'reel' }))]
   .sort((a, b) => a.offset - b.offset);
+
+/** The days one week should have, whether or not the plan could fill them. */
+export const weekDays = (start) => WEEK.map(({ offset, kind }) => ({ start, day: shiftDay(start, offset), kind }));
 
 const MIX = { Discovery: 0.5, Authority: 0.3, Conversion: 0.2 };
 // Which goals each kind may take, in order of preference.
@@ -64,7 +67,7 @@ export function ideaObjective(idea) {
 
 const LIST = /^(?:(?:as|os)\s+)?(?:\d+\s|(?:sinais|coisas|tipos|níveis|estágios|fases|erros|regras|palavras|motivos|frases|desculpas)\s)/i;
 
-/** Which of the Reel types that worked here this idea is, or null. */
+/** Which of the preferred Reel types this idea is, or null. */
 export function reelStyle(idea) {
   if (idea.category === 'advocacy') return 'respect';
   if (LIST.test(idea.idea ?? '')) return 'list';
@@ -115,9 +118,9 @@ function cardPick(card, knownPeople) {
   return { id: `card:${card.id}`, topic: card.topic ?? null, people, at: card.date };
 }
 
-const shortDate = (day) => day.split('-').slice(1).reverse().join('/');
-const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-/** "seg 07/01" */
+export const shortDate = (day) => day.split('-').slice(1).reverse().join('/');
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+/** "Seg 07/01" */
 export const dayOf = (day) => `${WEEKDAYS[startOfDay(day).getUTCDay()]} ${shortDate(day)}`;
 
 /** Why a slot already in the plan can't stay, in Portuguese, or null. */
@@ -203,13 +206,14 @@ function fill(grid, { kept, picks }, { ideas, used, lastCategory }) {
 /* ── the plan ──────────────────────────────────────────────── */
 
 /**
- * The plan for `weeks` weeks from the first Monday on or after `from`. Slots of the
- * previous plan stay unless they broke a rule; the week under way is never touched.
+ * The plan for `weeks` weeks from the first Monday on or after `from` (by default
+ * tomorrow, because today's post may already have gone out). Slots of the previous plan
+ * stay unless they broke a rule. The week under way is never touched.
  * @param {{ ideas: object[], used: object, cards?: object[], previous?: object|null,
  *   now?: Date, from?: string, weeks?: number }} input  cards as cardFromNotion returns them
  * @returns {{ plan: object, start: string, changes: { day: string, kind: string, from: string, to: string|null, reason: string }[] }}
  */
-export function buildPlan({ ideas, used, cards = [], previous = null, now = new Date(), from = saoPauloDay(now), weeks = 4 }) {
+export function buildPlan({ ideas, used, cards = [], previous = null, now = new Date(), from = shiftDay(saoPauloDay(now), 1), weeks = 4 }) {
   const start = mondayOf(shiftDay(from, 6));
   const oldWeeks = previous?.weeks ?? [];
   const starts = [...new Set([
@@ -218,7 +222,7 @@ export function buildPlan({ ideas, used, cards = [], previous = null, now = new 
   ])].sort();
   const today = saoPauloDay(now);
   const running = oldWeeks.filter((w) => !starts.includes(w.start) && shiftDay(w.start, 6) >= today);
-  const grid = starts.flatMap((s) => WEEK.map(({ offset, kind }) => ({ start: s, day: shiftDay(s, offset), kind })));
+  const grid = starts.flatMap(weekDays);
 
   const bank = new Map(ideas.map((i) => [i.id, i]));
   const knownPeople = [...new Set(ideas.flatMap((i) => i.people ?? []))];
