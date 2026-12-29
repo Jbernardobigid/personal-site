@@ -14,10 +14,11 @@ const FIELDS = ['id', 'category', 'idea', 'photo', 'pillar', 'objective', 'topic
 // Capitalised word pairs that are not people. An idea with any other pair must
 // list it in `people`, which in turn demands a source.
 const NOT_PEOPLE = [
-  'Alto de Letras', 'Avenida Paulista', 'Black Panther Party', 'Dia Nacional do Ciclista', 'Estados Unidos',
-  'Equipe Olímpica de Refugiados', 'Fogo nos Racistas', 'Giro Preto', 'Gran Fondo', 'Los Angeles', 'Nova York',
-  'Pantera Negra', 'Praça Roosevelt', 'Preta Vem de Bike', 'Rota Márcia Prado', 'Santa Catarina', 'São Paulo',
-  'St. Louis', 'Tour de France Femmes', 'Tour de France', 'Tour du Faso',
+  'Alto de Letras', 'Avenida Paulista', 'Black Panther Party', 'Burkina Faso', 'Código de Trânsito',
+  'Dia Nacional do Ciclista', 'Equipe Olímpica de Refugiados', 'Estados Unidos', 'Fogo nos Racistas',
+  'Giro Preto', 'Gran Fondo', 'La Frida', 'Los Angeles', 'Norte da África', 'Nova York', 'Olimpíada de Londres',
+  'Olimpíada de Roma', 'Pan de Chicago', 'Pantera Negra', 'Praça Roosevelt', 'Preta Vem de Bike', 'São Paulo',
+  'St. Louis', 'Tour de France Femmes', 'Tour de France', 'Tour du Faso', 'Volta da Colômbia',
 ];
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
