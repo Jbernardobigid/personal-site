@@ -40,12 +40,15 @@ const CACHE_WRITE_5M = 1.25;   // times the input price, every model
 const CACHE_WRITE_1H = 2;
 
 // https://developers.openai.com/api/docs/pricing, read 2026-12-28.
+export const OPENAI_TEXT_PRICES = {
+  'gpt-4o-mini': { in: 0.15, out: 0.60, cacheRead: 0.075 },
+};
 export const IMAGE_PRICES = {
   'gpt-image-2.6-sunburst': { textIn: 5, imageIn: 8, out: 30 },
 };
 
 const priceOf = (table, model) => {
-  const id = String(model ?? '').replace(/-20\d{6}$/, '');   // a dated snapshot is the same model
+  const id = String(model ?? '').replace(/-20\d{2}-?\d{2}-?\d{2}$/, '');   // a dated snapshot is the same model
   return Object.hasOwn(table, id) ? table[id] : null;
 };
 
@@ -70,6 +73,13 @@ export function claudeCostUSD(model, usage) {
 }
 
 /** USD for an image call, or null when the model or the text/image split is unknown. */
+export function openAITextCostUSD(model, usage) {
+  const price = priceOf(OPENAI_TEXT_PRICES, model);
+  if (!price) return null;
+  const cached = usage.prompt_tokens_details?.cached_tokens ?? 0;
+  return round((((usage.prompt_tokens ?? 0) - cached) * price.in + cached * price.cacheRead + (usage.completion_tokens ?? 0) * price.out) / MTOK);
+}
+
 export function imageCostUSD(model, usage) {
   const price = priceOf(IMAGE_PRICES, model);
   const split = usage?.input_tokens_details;
@@ -173,6 +183,13 @@ export function createCostLogger({
         await record({ provider: 'anthropic', model, kind: label, usd: free ? 0 : claudeCostUSD(model, usage), tokens });
       }
     }),
+    /** @param {object} res  a Chat Completions response  @param {string} label */
+    logOpenAITextCost: (res, label) => neverThrow(async () => {
+      if (!res?.usage) return;
+      const { model, usage } = res;
+      const tokens = { in: usage.prompt_tokens ?? 0, out: usage.completion_tokens ?? 0 };
+      await record({ provider: 'openai', model, kind: label, usd: openAITextCostUSD(model, usage), tokens });
+    }),
     /** @param {{ model: string, usage: object, label: string }} call */
     logImageCost: ({ model, usage, label }) => neverThrow(async () => {
       if (!usage) { warnOnce('image-usage', `${model} returned no usage, so its cost is unknown`); return; }
@@ -182,4 +199,4 @@ export function createCostLogger({
   };
 }
 
-export const { logClaudeCost, logImageCost } = createCostLogger();
+export const { logClaudeCost, logImageCost, logOpenAITextCost } = createCostLogger();

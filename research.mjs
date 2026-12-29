@@ -17,6 +17,7 @@ import { pathToFileURL } from 'url';
 import OpenAI from 'openai';
 import Anthropic from '@anthropic-ai/sdk';
 import { UTILITY_MODEL } from './claude-models.mjs';
+import { logClaudeCost, logOpenAITextCost } from './ig-cost-log.mjs';
 
 const TAVILY_URL = 'https://api.tavily.com/search';
 const SYNTH_MODEL = 'gpt-4o-mini';                   // cheap + fast for JSON synthesis
@@ -103,6 +104,7 @@ For every "source" field, give the publishing organisation or the full URL. The 
     max_tokens: 1500,
     temperature: 0.1
   });
+  await logOpenAITextCost(resp, 'research notes');
 
   let raw = (resp.choices[0].message.content || '').trim();
   if (raw.startsWith('```')) raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
@@ -161,6 +163,7 @@ Headline: ${title}${source ? `\nOutlet: ${source}` : ''}${summary ? `\nSummary: 
 Think about what quantity a reader would want to know to judge this story, then write the query that finds it.`
       }]
     });
+    await logClaudeCost(res, 'research query');
     const tool = res.content.find(b => b.type === 'tool_use');
     const q = tool?.input?.research_query;
     return typeof q === 'string' && q.trim() ? q.trim() : null;
