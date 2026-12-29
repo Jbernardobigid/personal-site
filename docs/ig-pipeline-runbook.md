@@ -10,7 +10,7 @@ Everything runs on the VPS, started by n8n (times are São Paulo). n8n only star
 
 | n8n workflow | When | Scripts | What it does |
 |---|---|---|---|
-| Instagram: weekly plan and Reel kits | Sunday 18:00 | `ig-plan.mjs`, `ig-kits.mjs` | Plans 4 weeks (3 Reels and 2 photo posts a week), then writes 3 Reel kits as Draft cards |
+| Instagram: weekly plan and Reel kits | Sunday 18:00 | `ig-plan.mjs`, `ig-kits.mjs`, `ig-kits-email.mjs` | Plans 4 weeks (3 Reels and 2 photo posts a week), writes 3 Reel kits as Draft cards, then emails Jorge a link to each |
 | Instagram — Cycling photo day | Monday and Thursday 10:10 | `pick-photo-topic.mjs`, `photo-day.mjs` | Builds the planned photo post, checks its facts, queues it as a Draft card |
 | Instagram — Publish approved | every 15 min | `publish-approved.mjs` | Publishes one card marked "Approved For Publishing" |
 | Instagram: collect results, alert, sync Notion | every 4 hours, at :20 | `ig-collect.mjs`, `ig-outlier.mjs`, `ig-sync-notion.mjs`, `ig-label-suggest.mjs` | Saves results, warns about a post that is taking off, keeps Notion complete, suggests labels |
@@ -67,6 +67,7 @@ On the VPS, in `/home/ubuntu/personal-site`. The jobs below accept `--dry-run`, 
 ```bash
 node ig-plan.mjs --dry-run
 node ig-kits.mjs --dry-run --idea humor-38     # calls Claude, prints the kit
+node ig-kits-email.mjs --dry-run               # the "kits are ready" email
 node ig-collect.mjs --dry-run
 node ig-sync-notion.mjs --dry-run
 node ig-review.mjs --dry-run --html /tmp/review.html
@@ -77,7 +78,7 @@ node publish-approved.mjs --dry-run
 
 - All of them can be run twice. A second run finds the work done.
 - Use `generate-carousel.mjs ... --dry-run` to preview a post. `photo-day.mjs --dry-run` leaves a real carousel folder behind, and the next queue run would send it to Notion.
-- If the Sunday run failed, run `node ig-plan.mjs` and then `node ig-kits.mjs`. From Tuesday on, kits for the current week need `--week <any day of that week>`.
+- If the Sunday run failed, run `node ig-plan.mjs`, `node ig-kits.mjs` and `node ig-kits-email.mjs`. From Tuesday on, the last two need `--week <any day of that week>`. The email only goes out when there is a kit it has not announced yet.
 
 ## Where the data is
 
@@ -88,7 +89,7 @@ node publish-approved.mjs --dry-run
 | `ig-metrics.db` | SQLite: posts, results by age, account days, Stories, costs, runs |
 | `backups/` | Daily copies of the database, made by the collector |
 | `plan.json`, `plan-page.json` | The plan, and what was last written to its Notion page |
-| `outlier-alerts.json`, `ig-review-state.json`, `hashtag-history.json`, `alerts.json` | What was already sent or used |
+| `outlier-alerts.json`, `ig-review-state.json`, `hashtag-history.json`, `kits-email.json`, `alerts.json` | What was already sent or used |
 | `webhook-signatures.json` | How many comment webhooks had a valid signature |
 
 `cycling-topics-used.json`, in the repo folder on the VPS but not in git, records which ideas were used and when. The picker, the kits and the planner depend on it.
