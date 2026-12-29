@@ -6,7 +6,7 @@ import path from 'path';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import {
-  parseArgs, comingMonday, readPlan, weekSlots, openSlots, chooseIdeas, createLedger, runKits, REEL_DAYS,
+  parseArgs, comingMonday, readPlan, weekSlots, openSlots, chooseIdeas, createLedger, runKits, failureLine, REEL_DAYS,
 } from './ig-kits.mjs';
 import { kitName } from './ig-kit-card.mjs';
 import { sampleKit } from './ig-kit-fixture.mjs';
@@ -64,6 +64,8 @@ for (const [name, file, re] of [
   t(`${name} plan: no slots, no crash`, got.slots, []);
   has(`${name} plan: says so`, got.note, re);
 }
+
+t('ideas of weeks gone by are free again', readPlan(write('plan.json', plan), '2030-01-14').reserved, ['humor-2']);
 
 /* ── which days still need a kit ───────────────────────────── */
 
@@ -145,7 +147,7 @@ function world({ failFor = [], claims = () => [], schema = SCHEMA, used = {}, pl
     const data = { classify: { kind: 'humor', query: '' }, check: { claims: claims(prompt) }, write: kit() }[kind];
     return { model: body.model, stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(data) }] };
   } } };
-  const asPage = ({ properties }) => ({ properties: Object.fromEntries(Object.entries(properties).map(([k, v]) => {
+  const asPage = ({ properties }) => ({ created_time: NOW.toISOString(), properties: Object.fromEntries(Object.entries(properties).map(([k, v]) => {
     const [type] = Object.keys(v);
     return [k, { type, [type]: Array.isArray(v[type]) ? v[type].map((x) => ({ plain_text: x.text?.content })) : v[type] }];
   })) });
@@ -274,10 +276,23 @@ const field = (cardBody, name) => { const p = cardBody.properties[name]; return 
   t('the checker reads the hooks, the texts, the caption and the first comment', [sampleKit().hooks[2].words, sampleKit().texts[3].words, 'Tem o sádico', sampleKit().firstComment].map((x) => checked.includes(x)), [true, true, true, true]);
 }
 
+{
+  // Two cards about the same person; only the first reached the ledger.
+  const twins = [idea('history-1', { people: ['Major Taylor'] }), idea('history-2', { people: ['Major Taylor'] })];
+  const w = world({ cards: twins.map((i, n) => ({ properties: { Name: { title: [{ text: { content: kitName(WEEK, i.id) } }] }, 'Publish Date': { date: { start: `2030-01-${n ? '11' : '08'}` } } } })),
+    used: { usedIds: ['history-2'], picks: [{ id: 'history-2', topic: null, people: [], at: '2029-06-01T12:00:00Z' }, { id: 'history-1', topic: null, people: ['Major Taylor'], at: NOW.toISOString() }] } });
+  w.deps.bank = twins;
+  await w.run({ count: 2 });
+  t('the missing one is recorded, whatever else was used', w.events, ['ledger history-2']);
+  await w.run({ count: 2 });
+  t('once', w.events.length, 1);
+}
+
 /* ── the command itself ────────────────────────────────────── */
 {
   // A bad argument, because anything else would start a real run where a .env exists.
   const { status, stderr } = spawnSync(process.execPath, ['ig-kits.mjs', '--dryrun'], { cwd: path.dirname(fileURLToPath(import.meta.url)), encoding: 'utf8' });
+  t('one line per failure', failureLine(new Error('a\n<<<<<<< b\nc')), 'Failed: a <<<<<<< b c');
   t('exit code 1 and a clear line', [status, /^Failed: unknown argument --dryrun$/m.test(stderr)], [1, true]);
 }
 

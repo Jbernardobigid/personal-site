@@ -118,7 +118,9 @@ export function tidyKit(raw) {
 }
 
 const wordCount = (words) => words.split(/\s+/).filter(Boolean).length;
-const GAP = /\[[^\]]*\]|\{[^}]*\}|_{3,}|\bX{1,2}\s?(?:km|h|min|kg|watts?|anos|metros)\b/;
+// "[seu tempo]", "(seu tempo)", "__:__", "X km", or "Seu tempo aqui" as a whole line. Inside a
+// sentence that last one is a normal request ("deixa sua história aqui").
+const GAP = /\[[^\]]*\]|\{[^}]*\}|_{2,}|\([Ss](?:eu|ua) \p{L}+\)|\b[Xx]{1,2}\s?(?:km|h|min|kg|watts?|anos|metros)\b|^\s*[Ss](?:eu|ua) \p{L}+ aqui[.!]?\s*$/mu;
 
 function textProblems(where, value) {
   if (!value.trim()) return [`${where}: está vazio.`];

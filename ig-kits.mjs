@@ -23,6 +23,7 @@ import { fileURLToPath } from 'url';
 import Anthropic from '@anthropic-ai/sdk';
 import { igDataDir } from './ig-data-dir.mjs';
 import { notionRequest, queryDatabase, getTitle, getDate } from './notion-api.mjs';
+import { withPublishLock } from './publish-attempts.mjs';
 import { writeChecked, writerNotes } from './ig-factcheck.mjs';
 import { checkSources } from './ig-checks.mjs';
 import {
@@ -56,7 +57,8 @@ const RECENT_TAG_SETS = 5;
 
 /* ── arguments and dates ───────────────────────────────────── */
 
-const addDays = (day, n) => new Date(Date.parse(day) + n * 86_400_000).toISOString().slice(0, 10);
+const DAY_MS = 86_400_000;
+const addDays = (day, n) => new Date(Date.parse(day) + n * DAY_MS).toISOString().slice(0, 10);
 const weekday = (day) => new Date(day).getUTCDay();   // 0 is Sunday; a bare date is UTC midnight
 const isDay = (text) => /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)) && addDays(text, 0) === text;
 
@@ -87,8 +89,8 @@ export function parseArgs(argv, now = new Date()) {
 const listOf = (value) => (Array.isArray(value) ? value.filter((v) => v !== null && typeof v === 'object') : []);
 
 /**
- * This week's Reel slots. `reserved` is every idea the plan holds, for any day; `note` says
- * why there are no slots. A bad plan never throws.
+ * This week's Reel slots. `reserved` is every idea the plan holds from this week on, for any
+ * day; `note` says why there are no slots. A bad plan never throws.
  */
 export function readPlan(file, week) {
   const none = (note, reserved = []) => ({ slots: [], reserved, note });
@@ -100,7 +102,7 @@ export function readPlan(file, week) {
   }
   if (plan?.version !== 1) return none(`plan.json has a version this script does not know (${plan?.version})`);
   const weeks = listOf(plan.weeks);
-  const reserved = weeks.flatMap((w) => listOf(w.slots)).map((s) => s.ideaId).filter((id) => typeof id === 'string');
+  const reserved = weeks.filter((w) => w.start >= week).flatMap((w) => listOf(w.slots)).map((s) => s.ideaId).filter((id) => typeof id === 'string');
   const slots = listOf(weeks.find((w) => w.start === week)?.slots)
     .filter((s) => s.kind === 'reel' && typeof s.ideaId === 'string' && s.day >= week && s.day <= addDays(week, 6));
   return slots.length ? { slots, reserved, note: null } : none(`plan.json has no Reels for the week of ${week}`, reserved);
@@ -256,6 +258,16 @@ function slotsToFill({ bank, planFile, now, random, log, warn }, { week, count, 
   return chooseIdeas({ slots, bank, used, reserved: plan.reserved, existing, now: now(), random, warn });
 }
 
+/** Records ideas whose card exists but whose use was never written: that run stopped halfway. */
+function recordMissing({ bank, ledger, now }, existing) {
+  const { picks = [] } = ledger.load();
+  // By the idea's own id, not usedLately(): a card on the same subject would hide it. The
+  // day of slack covers a clock that disagrees with Notion's.
+  const isRecorded = (card) => picks.some((p) => p.id === card.ideaId && Date.parse(p.at) >= Date.parse(card.createdAt) - DAY_MS);
+  const ideas = existing.filter((card) => !isRecorded(card)).map((card) => bank.find((i) => i.id === card.ideaId)).filter(Boolean);
+  for (const idea of ideas) ledger.record(idea, now());
+}
+
 /**
  * Every outside effect comes in through `deps` (see main), so tests can fake all of it.
  * One kit failing does not hold back the others, but it does fail the run.
@@ -268,11 +280,8 @@ export async function runKits(deps, { dryRun, count, week, ideaId }) {
   if (missing.length) warn(`  Warning: a real run would stop, Notion lacks these columns: ${missing.join(', ')}`);
 
   const prefix = kitPrefix(week);
-  const existing = (await notion.cards(prefix)).map((page) => ({ ideaId: getTitle(page).slice(prefix.length), day: getDate(page, 'Publish Date') }));
-  // A run that stopped between the card and the ledger left these behind.
-  const used = ledger.load();
-  const unrecorded = existing.map((card) => bank.find((i) => i.id === card.ideaId)).filter((idea) => idea && !usedLately(idea, used, now()));
-  if (!dryRun) for (const idea of unrecorded) ledger.record(idea, now());
+  const existing = (await notion.cards(prefix)).map((page) => ({ ideaId: getTitle(page).slice(prefix.length), day: getDate(page, 'Publish Date'), createdAt: page.created_time }));
+  if (!dryRun) recordMissing(deps, existing);
 
   const slots = slotsToFill(deps, { week, count, ideaId, existing, used: ledger.load() });
   if (!slots.length) return log(`Week of ${week}: the kits are already in Notion, nothing to do.`);
@@ -310,7 +319,7 @@ async function main() {
   for (const name of ['ANTHROPIC_API_KEY', 'NOTION_API_KEY', 'NOTION_IG_DB_ID']) {
     if (!process.env[name]) throw new Error(`${name} is missing from .env`);
   }
-  await runKits({
+  const run = () => runKits({
     client: new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }),
     bank: loadBank(), planFile: path.join(igDataDir(), 'plan.json'), ledger: createLedger(),
     notion: {
@@ -321,13 +330,21 @@ async function main() {
     hashtags: { load: () => loadHashtagHistory(), save: (entry) => saveHashtagHistory(entry) },
     now: () => new Date(), random: Math.random, log: console.log, warn: console.warn,
   }, options);
+  if (options.dryRun) return run();
+  // Without a plan, two runs at once would pick different ideas and fill the week twice.
+  const { ran } = await withPublishLock(run, { file: path.join(igDataDir(), 'kits.lock') });
+  if (!ran) console.log('Another kit run is active, nothing to do.');
+  return undefined;
 }
+
+/** One line: n8n shows it in the alert email, and some errors quote a whole file. */
+export const failureLine = (err) => `Failed: ${err.message.replace(/\s+/g, ' ')}`;
 
 // Entrypoint guard: importing this module (tests) must not start a run.
 const isEntrypoint = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isEntrypoint) {
   main().catch((err) => {
-    console.error(`\nFailed: ${err.message}`);
+    console.error(`\n${failureLine(err)}`);
     process.exit(1);
   });
 }

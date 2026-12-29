@@ -36,11 +36,12 @@ flagged('empty first comment', { firstComment: ' ' }, /comentário/i);
 
 /* Text nobody should have to finish by hand. */
 for (const [name, text] of [['brackets', 'Hoje fiz [seu tempo] na subida.'], ['braces', 'Hoje foi em {cidade}.'], ['blank line to fill', 'Meu tempo foi ____ no fim.'],
-  ['X km', 'Hoje foram X km de chuva.'], ['a to-do', 'Legenda (confirmar) do dia.']]) {
+  ['X km', 'Hoje foram X km de chuva.'], ['a to-do', 'Legenda (confirmar) do dia.'], ['a short blank', 'Meu tempo: __:__'], ['x km', 'Foram x km ontem.'], ['a note in brackets', 'Fiz em (seu tempo) hoje.'], ['a note on its own', 'Seu tempo aqui']]) {
   flagged(`caption with ${name}`, { caption: text }, /legenda/i);
   flagged(`screen text with ${name}`, { texts: sampleKit().texts.with(0, { from: 2, to: 6, words: text }) }, /texto na tela/i);
   flagged(`first comment with ${name}`, { firstComment: text }, /comentário/i);
 }
+accepted('asking for an answer is fine', { firstComment: 'Deixa sua história aqui (seu joelho agradece).' });
 accepted('an ordinary X is fine', { caption: 'Raio X do meu bolso de camisa. XC e estrada.' });
 
 /* Shots he could get hurt filming, or that film other people. */
