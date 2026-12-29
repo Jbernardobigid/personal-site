@@ -591,7 +591,7 @@ Cover slide: ${cover}${factNotes}
 Jorge's voice:
 - First person, but do NOT open with "Aprendi", "Acredito que", "Na minha experiência" or a variation of them: too many past captions start that way
 - Conversational but substantive — like a smart friend writing, not a LinkedIn post
-- Mix personal experience with broader insight
+- Personal tone, broader insight. Tell a personal experience only if the topic gives it
 - Short paragraphs (2-3 sentences max)
 
 Rules:

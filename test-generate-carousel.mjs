@@ -62,6 +62,7 @@ const post = { title: 'A pressão certa do pneu', excerpt: '', pillarId: 'cyclin
   has('caption: opens with the date', prompt, /DATA DE HOJE/);
   has('caption: overused openings are banned', prompt, /do NOT open with[^\n]*"Aprendi"[^\n]*"Na minha experiência"/i);
   hasNot('caption: they are no longer examples', prompt, /First person \("Aprendi que/);
+  hasNot('caption: is not asked for experiences it would have to invent', prompt, /Mix personal experience/);
   has('caption: the ask follows the objective', prompt, /Goal of this post: conversation/);
   has('caption: sources are in', prompt, /SOURCES: fonte de teste/);
   has('caption: knows the cover', prompt, /Pneu cheio não é pneu certo/);
