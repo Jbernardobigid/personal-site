@@ -54,7 +54,7 @@ const under = (title, list = blocks) => {
   const end = rest.findIndex((b) => b.type === 'heading_2');
   return start < 0 ? [] : rest.slice(0, end < 0 ? undefined : end);
 };
-t('sections in the order he works', blocks.filter((b) => b.type === 'heading_2').map(say), ['Gancho: escolha um', 'Texto na tela', 'Cenas para gravar', 'Som', 'Como entregar']);
+t('sections in the order he works', blocks.filter((b) => b.type === 'heading_2').map(say), ['Gancho: escolha um', 'Texto na tela', 'Cenas para gravar', 'Som', 'Como postar']);
 has('length and day on top', say(blocks[0]), /24 segundos.*terça-feira, 8 de janeiro/);
 has('the recommended hook comes first and says why', under(/^Gancho/).map(say).join('\n'), /^Ele sabia que ia chover\.[\s\S]*recomendado[\s\S]*A cena já é a piada[\s\S]*Tipos de pneu furado[\s\S]*Qual desses já te pegou\?/);
 has('text by the second, the hook included', under(/^Texto/).map(say).join('\n'), /^0 a 2 s[\s\S]*2 a 7 s[\s\S]*O da garagem[\s\S]*18 a 24 s/);
@@ -63,12 +63,11 @@ t('every shot is a checkbox, unchecked', todo.map((b) => [b.type, b.to_do?.check
 has('each says where the phone is and whether it can be skipped', say(todo.at(-1)), /Opcional[\s\S]*preso na bike/);
 const shuffled = sampleKit({ shots: [sampleKit().shots.at(-1), ...sampleKit().shots.slice(0, -1)] });
 t('shots stay in the order of the Reel', under(/^Cenas/, kitBlocks(entry({ kit: shuffled }))).map(say)[0].includes('Opcional'), true);
-t('two lines on how to deliver', under(/^Como/).length, 2);
-has('either way is explained', under(/^Como/).map(say).join('\n'), /Postar você mesmo[\s\S]*Deixar com o pipeline/);
+has('how to post is explained', under(/^Como/).map(say).join('\n'), /Poste pelo celular[\s\S]*First Comment/);
+t('and promises nothing the pipeline cannot do', /anexe|pipeline/i.test(under(/^Como/).map(say).join('\n')), false);
 
 const trending = kitBlocks(entry({ kit: sampleKit({ sound: { kind: 'trending', why: 'A piada é o refrão.' } }) }));
 has('trending audio', under(/^Som/, trending).map(say).join(), /áudio em alta[\s\S]*A piada é o refrão/);
-has('trending audio can only go out from the phone', under(/^Como/, trending).map(say).join('\n'), /Postar você mesmo[\s\S]*não consegue/);
 
 t('nothing to confirm: no such section', under(/^Confira/), []);
 const doubtful = kitBlocks(entry({ labels: { ...labels, warnings: ['Sem rótulo: Objective.'], personalClaims: ['Você pedala de madrugada'] } }));

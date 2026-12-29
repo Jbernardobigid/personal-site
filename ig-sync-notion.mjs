@@ -6,7 +6,8 @@
  *
  * This writes to a live database that people edit, so: a second card for one post is
  * worse than a missing card (anything doubtful is reported, not created), only empty
- * fields are ever filled, and every write re-reads Notion just before.
+ * fields are ever filled, and every write re-reads Notion just before. The exception is a
+ * Reel kit (ig-kits.mjs) that was filmed and posted: its card becomes the card of the post.
  *
  * Usage:  node ig-sync-notion.mjs [--dry-run] [--limit N]
  * Requires: NOTION_API_KEY, NOTION_IG_DB_ID and the database ig-collect.mjs writes.
@@ -18,6 +19,7 @@ import { fileURLToPath } from 'url';
 import { resolveDataDir } from './ig-data-dir.mjs';
 import { withPublishLock } from './publish-attempts.mjs';
 import { prop, getRichText, getSelect, getNumber, getUrl, getTitle } from './notion-api.mjs';
+import { matchKit } from './ig-kit-card.mjs';
 
 const REQUESTS_PER_SECOND = 3;
 const BACKOFF_MS = [1_000, 3_000, 8_000, 20_000];
@@ -122,8 +124,12 @@ function indexCards(pages) {
   };
 }
 
-/** What to do about one post: { kind, page? }. Only 'create' and a matched card are ever written. */
-function match(index, post, now) {
+/**
+ * What to do about one post: { kind, page? }. Only 'create' and a matched card are ever written.
+ * @param {Set<string>} claimed  kit cards already given to a post in this run
+ */
+function match(index, post, now, claimed) {
+  const isFresh = (now.getTime() - Date.parse(post.publishedAt)) / HOUR_MS < MIN_AGE_HOURS;
   const byId = index.byId.get(post.mediaId) || [];
   if (byId.length > 1) return { kind: 'duplicates', pages: byId };
   if (byId.length) return { kind: 'byId', page: byId[0] };
@@ -132,12 +138,13 @@ function match(index, post, now) {
   const byLink = (link && index.byLink.get(link) || []).filter((p) => !mediaIdOf(p));
   if (byLink.length > 1) return { kind: 'duplicates', pages: byLink };
   if (byLink.length) return { kind: 'byLink', page: byLink[0] };
-  if (index.unlinked.some((p) => sameCaption(getRichText(p, 'Caption'), post.caption))) return { kind: 'unlinkedMatch' };
+  const kit = matchKit(post, index.unlinked.filter((p) => !claimed.has(p.id)));
+  if (kit) return isFresh ? { kind: 'tooNew' } : { kind: 'kit', page: kit };
+  if (index.unlinked.some((p) => !claimed.has(p.id) && sameCaption(getRichText(p, 'Caption'), post.caption))) return { kind: 'unlinkedMatch' };
   // The collector saw a card for this post once. A person deleted or changed it.
   if (post.notionPageId) return { kind: 'cardMissing' };
   if (post.origin && post.origin !== 'Jorge') return { kind: 'pipelineNoCard' };
-  const age = (now.getTime() - Date.parse(post.publishedAt)) / HOUR_MS;
-  return { kind: age >= MIN_AGE_HOURS ? 'create' : 'tooNew' };
+  return { kind: isFresh ? 'tooNew' : 'create' };
 }
 
 /* ── tiers ─────────────────────────────────────────────────── */
@@ -225,9 +232,10 @@ function newCard(ctx, post) {
   };
 }
 
-/** Only what an existing card is missing. */
+/** Only what an existing card is missing. A kit's planned date gives way to the real one. */
 function missingOn(ctx, post, page, kind) {
   return {
+    ...(kind === 'kit' ? { 'IG Media ID': prop.richText(post.mediaId), Status: prop.select('Published'), 'Publish Date': prop.date(spDate(post.publishedAt)) } : {}),
     ...(!getUrl(page, 'Link') && post.permalink ? { Link: prop.url(post.permalink) } : {}),
     // Matched by link alone says nothing about who made it.
     ...(kind === 'byId' && !getSelect(page, 'Origin') ? { Origin: prop.select('Pipeline') } : {}),
@@ -281,6 +289,7 @@ async function updateCard(out, ctx, notion, post, found, dryRun) {
     // Someone may have filled a field since the list was read.
     const page = await notion.get(found.page.id);
     if (page.archived || page.in_trash) return;
+    if (found.kind === 'kit' && mediaIdOf(page)) return;
     changes = missingOn(ctx, post, page, found.kind);
     if (!Object.keys(changes).length) return;
     await notion.update(page.id, changes);
@@ -308,9 +317,11 @@ export async function sync({ notion, store, clock = () => new Date(), dryRun = f
     failures: [], examples: [], notes: [],
     summary: { posts: posts.length, created: 0, updated: 0, duplicates: 0, unlinkedMatch: 0, cardMissing: 0, pipelineNoCard: 0, tooNew: 0, noDate: 0 },
   };
+  const claimed = new Set();
   for (const post of posts) {
     if (out.summary.created + out.summary.updated >= limit) break;
-    const found = post.publishedAt ? match(index, post, clock()) : { kind: 'noDate' };
+    const found = post.publishedAt ? match(index, post, clock(), claimed) : { kind: 'noDate' };
+    if (found.kind === 'kit') claimed.add(found.page.id);
     try {
       if (found.kind === 'duplicates') {
         out.summary.duplicates++;

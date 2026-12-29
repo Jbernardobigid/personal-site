@@ -19,7 +19,7 @@ import { HOOK_SECONDS } from './ig-kit-writer.mjs';
 export const kitPrefix = (week) => `kit-${week}-`;
 export const kitName = (week, ideaId) => `${kitPrefix(week)}${ideaId}`;
 
-const NOTES = 'Kit de Reel: abra o card, escolha o gancho e marque as cenas gravadas. Aprove só depois que o vídeo estiver em Media URL.';
+const NOTES = 'Kit de Reel: abra o card, escolha o gancho e poste pelo celular. Algumas horas depois o card se completa sozinho. Não precisa aprovar.';
 
 /**
  * @param {object} entry
@@ -76,11 +76,11 @@ const shotBlock = ({ what, camera, essential }) => block('to_do',
   [bold(essential ? 'Essencial. ' : 'Opcional. '), plain(`${what}\nCelular ${camera}.`)], { checked: false });
 
 const SOUND = { original: 'Som original. ', trending: 'Precisa de áudio em alta. ' };
-const DELIVER = {
-  self: 'copie a legenda (Caption) e o primeiro comentário (First Comment) deste card. Mude pouco a legenda, porque é por ela que o card reconhece o post.',
-  original: 'anexe o vídeo no fim desta página e deixe o Status em Draft. O card só pode ser aprovado com o link do vídeo em Media URL.',
-  trending: 'neste não dá. O pipeline não consegue colocar música do Instagram no Reel.',
-};
+// Handing the video to the pipeline is not offered: Notion's free plan stops at 5 MB a file.
+const HOW_TO_POST = [
+  'Poste pelo celular, com a legenda (Caption) e o primeiro comentário (First Comment) deste card.',
+  'Mude pouco a legenda: é por ela que o card reconhece o post e recebe o link e os resultados.',
+];
 
 /** What Jorge sees when he opens the card, in the order he works. */
 export function kitBlocks({ day, kit, labels }) {
@@ -97,9 +97,8 @@ export function kitBlocks({ day, kit, labels }) {
     ...kit.shots.map(shotBlock),
     heading('Som'),
     paragraph(bold(SOUND[kit.sound.kind]), plain(kit.sound.why)),
-    heading('Como entregar'),
-    bullet(bold('Postar você mesmo: '), plain(DELIVER.self)),
-    bullet(bold('Deixar com o pipeline: '), plain(DELIVER[kit.sound.kind])),
+    heading('Como postar'),
+    ...HOW_TO_POST.map((line) => bullet(plain(line))),
   ];
 }
 

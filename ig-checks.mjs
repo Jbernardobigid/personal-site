@@ -30,6 +30,7 @@ import { slugKey, subjectKeys, ROTATION_DAYS } from './topic-rotation.mjs';
 
 const MAX_CAPTION = 2200;
 const MAX_HASHTAGS = 30;
+const APP_HASHTAGS = 5;        // the app stops there; the API does not, so this one only warns
 const RECENT_OPENINGS = 5;
 const OPENING_WORDS = 4;
 
@@ -101,6 +102,8 @@ export function lintCaption(text) {
   const tags = hashtagsIn(caption).length;
   if (tags > MAX_HASHTAGS) {
     found.push(block('too-many-hashtags', `São ${tags} hashtags. O limite é ${MAX_HASHTAGS}.`));
+  } else if (tags > APP_HASHTAGS) {
+    found.push(warning('many-hashtags', `São ${tags} hashtags. O aplicativo do Instagram aceita ${APP_HASHTAGS}.`));
   }
   return found;
 }

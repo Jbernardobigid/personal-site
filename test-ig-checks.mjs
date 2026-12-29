@@ -60,7 +60,9 @@ for (const [rule, s] of [
 t('2200 characters is fine', lintCaption('a'.repeat(2200)), []);
 t('2201 characters is not', rules(lintCaption('a'.repeat(2201))), ['too-long']);
 const tags = (n) => Array.from({ length: n }, (_, i) => `#tag${i}`).join(' ');
-t('30 hashtags fine', lintCaption(tags(30)), []);
+t('5 hashtags fine', lintCaption(tags(5)), []);
+t('more than the app takes is a warning', lintCaption(tags(6)).map(f => [f.rule, f.severity]), [['many-hashtags', 'warning']]);
+t('30 hashtags are not refused', lintCaption(tags(30)).map(f => f.severity), ['warning']);
 t('31 hashtags not', rules(lintCaption(tags(31))), ['too-many-hashtags']);
 t('null caption is empty, not a crash', rules(lintCaption(null)), ['empty']);
 /* Found in review: ordinary sentences that used to be blocked. */

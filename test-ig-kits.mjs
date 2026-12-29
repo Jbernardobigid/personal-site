@@ -234,7 +234,7 @@ const field = (cardBody, name) => { const p = cardBody.properties[name]; return 
   const w = world();
   await w.run({ dryRun: true });
   t('dry run: Claude yes, writes no', [w.count('write'), w.cards, w.events, w.history], [3, [], [], []]);
-  has('prints each kit as he will read it', w.logs.join('\n'), /Gancho: escolha um[\s\S]*Cenas para gravar[\s\S]*\[ \] [\s\S]*Como entregar/);
+  has('prints each kit as he will read it', w.logs.join('\n'), /Gancho: escolha um[\s\S]*Cenas para gravar[\s\S]*\[ \] [\s\S]*Como postar/);
 }
 {
   const w = world();
