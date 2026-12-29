@@ -10,8 +10,9 @@
 
 import { clientIp, confirmConfig, createRateLimiter, readBody } from './_request.js';
 import { activateContact, createResendClient } from './_resend.js';
-import { verifyConfirmToken } from './_confirm-token.js';
-import { confirmPage } from './_confirm-page.js';
+import { readConfirmToken } from './_confirm-token.js';
+import { confirmPage, sendPage } from './_confirm-page.js';
+import { saoPauloDay } from './_day.js';
 
 // Higher than the signup form's: phones on one mobile network share an address, and
 // everyone here already holds a link this site sent them.
@@ -19,11 +20,10 @@ const CONFIRM_RATE_LIMIT = 30;
 
 const tokenFromUrl = (req) => new URL(req.url || '/', 'http://localhost').searchParams.get('t');
 
-/** The day in São Paulo, YYYY-MM-DD. */
-const saoPauloDay = (time) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(time));
+// What activateContact reports, as the page to show.
+const PAGE_FOR = { done: 'done', missing: 'expired', left: 'left' };
 
-async function activate({ contactId, env, fetchImpl, now }) {
+async function activate({ email, issuedOn, env, fetchImpl, now }) {
   const segmentId = env.RESEND_AUDIENCE_ID;
   if (!env.RESEND_API_KEY || !segmentId) {
     console.error('confirm: missing RESEND_API_KEY or RESEND_AUDIENCE_ID');
@@ -31,8 +31,7 @@ async function activate({ contactId, env, fetchImpl, now }) {
   }
   try {
     const resend = createResendClient({ apiKey: env.RESEND_API_KEY, fetchImpl });
-    const stillThere = await activateContact(resend, { contactId, segmentId, day: saoPauloDay(now()) });
-    return stillThere ? 'done' : 'expired';
+    return PAGE_FOR[await activateContact(resend, { email, issuedOn, segmentId, day: saoPauloDay(now()) })];
   } catch (err) {
     console.error('confirm: not activated:', err.message);
     return 'failed';
@@ -51,11 +50,12 @@ export function createConfirmHandler({ env = process.env, fetchImpl = (...args) 
     }
     const isPost = req.method === 'POST';
     const token = isPost ? readBody(req).t : tokenFromUrl(req);
-    const checked = verifyConfirmToken(token, confirm.secret, now());
+    const checked = readConfirmToken(token, confirm.secret, now());
     if (!checked.ok) return confirmPage(checked.reason);
     if (!isPost) return confirmPage('ask', token);
     if (isRateLimited(clientIp(req))) return confirmPage('busy', token);
-    return confirmPage(await activate({ contactId: checked.contactId, env, fetchImpl, now }), token);
+    const { email, issuedOn } = checked;
+    return confirmPage(await activate({ email, issuedOn, env, fetchImpl, now }), token);
   }
 
   return async function handler(req, res) {
@@ -63,11 +63,7 @@ export function createConfirmHandler({ env = process.env, fetchImpl = (...args) 
       res.setHeader('Allow', 'GET, HEAD, POST');
       return res.status(405).send('Method not allowed');
     }
-    const { status, html } = await choosePage(req);
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    return res.status(status).send(html);
+    return sendPage(res, await choosePage(req));
   };
 }
 

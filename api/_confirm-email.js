@@ -2,11 +2,11 @@
 // sent. JORGE APPROVES THIS TEXT. Nothing sends it until NEWSLETTER_CONFIRM_SECRET is
 // set (signups) or newsletter-reconfirm.mjs is run with --send (current contacts).
 
-import { signConfirmToken } from './_confirm-token.js';
+import { createConfirmToken } from './_confirm-token.js';
+import { DAY_MS, saoPauloDay, startOfDay } from './_day.js';
+import { inboxKey } from './_inbox.js';
 import { ResendError } from './_resend.js';
 
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
 export const SIGNUP_LINK_DAYS = 7;
 export const RECONFIRM_LINK_DAYS = 30;
 export const DEFAULT_FROM = 'Jorge Bernardo <newsletter@jorgebernardo.tech>';
@@ -62,33 +62,42 @@ export function buildReconfirmationEmail({ confirmUrl }) {
   });
 }
 
-export const confirmUrlFor = (siteUrl, token) => `${siteUrl}/api/confirm?t=${token}`;
+/** A link for this address. It only depends on the day, so asking twice gives the same one. */
+export function confirmLink({ email, days, secret, siteUrl, now }) {
+  const issuedOn = saoPauloDay(now);
+  const token = createConfirmToken({ email, issuedOn, expiresAt: startOfDay(issuedOn) + (days + 1) * DAY_MS, secret });
+  return { token, url: `${siteUrl}/api/confirm?t=${token}` };
+}
 
 // Resend remembers an idempotency key for 24 hours and answers 409 when the same key
 // comes back with another body, or while the first request is still running. Both mean
 // this email was already taken care of.
 const ALREADY_SENT = new Set(['invalid_idempotent_request', 'concurrent_idempotent_requests']);
 
-/** Send one message with a key that makes a repeat harmless. */
+/**
+ * Send one message with a key that makes a repeat harmless.
+ * @returns {Promise<boolean>} false when another message already went out under this key
+ */
 export async function sendOnce(resend, { to, from, message, idempotencyKey }) {
   const result = await resend('POST', '/emails', { from: from || DEFAULT_FROM, to: [to], ...message },
     { 'Idempotency-Key': idempotencyKey });
-  if (!result.ok && !(result.status === 409 && ALREADY_SENT.has(result.data?.name))) {
-    throw new ResendError('confirmation email failed', result);
-  }
+  if (result.ok) return true;
+  if (result.status === 409 && ALREADY_SENT.has(result.data?.name)) return false;
+  throw new ResendError('confirmation email failed', result);
 }
 
 /**
- * Email a signup link, at most once an hour per contact. The hour is part of the key,
- * and the expiry is counted from it, so a repeat is byte-identical and Resend drops it.
- * That keeps the form from being used to flood somebody else's inbox.
+ * Email a signup link, at most one a day per inbox, so the form cannot be used to flood
+ * somebody. The key is the inbox and the day. The same address again is an identical
+ * email, which Resend drops; another spelling of the inbox is a different email under a
+ * used key, which Resend refuses.
+ * @returns {Promise<boolean>} false when this inbox already got its email under another
+ *   spelling: the caller must stop there
  */
-export async function sendSignupLink(resend, { contactId, email, secret, siteUrl, from, now }) {
-  const hour = Math.floor(now / HOUR_MS);
-  const token = signConfirmToken({ contactId, expiresAt: (hour + 1) * HOUR_MS + SIGNUP_LINK_DAYS * DAY_MS, secret });
-  await sendOnce(resend, {
+export async function sendSignupLink(resend, { email, secret, siteUrl, from, now }) {
+  return sendOnce(resend, {
     to: email, from,
-    message: buildConfirmationEmail({ confirmUrl: confirmUrlFor(siteUrl, token) }),
-    idempotencyKey: `newsletter-confirm/${contactId}/${hour}`,
+    message: buildConfirmationEmail({ confirmUrl: confirmLink({ email, days: SIGNUP_LINK_DAYS, secret, siteUrl, now }).url }),
+    idempotencyKey: `newsletter-confirm/${inboxKey(email, secret)}/${saoPauloDay(now)}`,
   });
 }

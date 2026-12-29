@@ -2,6 +2,7 @@
    blog post. Self-contained, because the two pages define different variables. */
 
 .nl-form,
+.nl-status,
 .nl-block {
   --nl-ground: #1e1a14;
   --nl-terra: #5e412d;
@@ -99,6 +100,11 @@
 .nl-status.is-error { padding-left: 14px; color: #fff; }
 .nl-status.is-success { border-left: 3px solid var(--nl-accent); }
 .nl-status.is-error { border-left: 3px double #fff; }
+
+/* The line that says the form needs JavaScript. */
+noscript .nl-status { margin-top: 18px; }
+.nl-form noscript { flex-basis: 100%; }
+.nl-form noscript .nl-status { margin-top: 0; }
 
 /* ── Blog block ─────────────────────────────────────────── */
 /* Two hairlines that cross at the corner of the text column. */

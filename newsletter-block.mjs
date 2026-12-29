@@ -35,6 +35,7 @@ export const NEWSLETTER_BLOCK = `${START}
         <label>Deixe em branco <input type="text" name="company" tabindex="-1" autocomplete="off"></label>
       </div>
       <button type="submit" class="nl-submit">Assinar <span aria-hidden="true">→</span></button>
+      <noscript><p class="nl-status is-error">A inscrição precisa de JavaScript. Ligue o JavaScript no navegador e abra a página de novo.</p></noscript>
       <p class="nl-fine"><a href="/privacidade/#newsletter">O que eu guardo e como apagar</a></p>
       <p class="nl-status" id="nl-status" role="status" aria-live="polite"></p>
     </form>

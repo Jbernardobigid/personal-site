@@ -24,13 +24,11 @@
 import './load-env.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createResendClient, ResendError } from './api/_resend.js';
+import { createResendClient, propertyOf, ResendError } from './api/_resend.js';
 import { confirmConfig, siteUrl as siteUrlFrom } from './api/_request.js';
-import { signConfirmToken } from './api/_confirm-token.js';
-import { buildReconfirmationEmail, confirmUrlFor, RECONFIRM_LINK_DAYS, sendOnce } from './api/_confirm-email.js';
+import { buildReconfirmationEmail, confirmLink, RECONFIRM_LINK_DAYS, sendOnce } from './api/_confirm-email.js';
 import { missingProperties } from './newsletter-properties.mjs';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 100;
 // Resend allows 10 requests a second for the whole team; the site needs some of them.
 const PAUSE_MS = 250;
@@ -45,7 +43,6 @@ export function parseArgs(argv) {
 
 const phraseFor = (count) => `enviar para ${count} contatos`;
 const maskEmail = (email) => email.replace(/^(.{0,2})[^@]*/, '$1***');
-const propertyOf = (contact, key) => contact.properties?.[key]?.value || null;
 
 async function listActive(deps) {
   const active = [];
@@ -74,11 +71,8 @@ async function readContacts(deps) {
 }
 
 /** Same day, same link: a repeat within Resend's 24-hour window is dropped by Resend. */
-function linkFor(deps, contactId) {
-  const midnight = Math.floor(deps.now() / DAY_MS) * DAY_MS;
-  const token = signConfirmToken({ contactId, expiresAt: midnight + (RECONFIRM_LINK_DAYS + 1) * DAY_MS, secret: deps.secret });
-  return { token, url: confirmUrlFor(deps.siteUrl, token) };
-}
+const linkFor = (deps, { email }) =>
+  confirmLink({ email, days: RECONFIRM_LINK_DAYS, secret: deps.secret, siteUrl: deps.siteUrl, now: deps.now() });
 
 async function checkBeforeSending(deps, contacts) {
   if (!deps.secret) throw new Error('NEWSLETTER_CONFIRM_SECRET not set: the links could not be signed');
@@ -87,7 +81,7 @@ async function checkBeforeSending(deps, contacts) {
   if (!contacts.length) return;
   const missing = await missingProperties(deps.resend);
   if (missing.length) throw new Error(`nothing sent: Resend is missing ${missing.join(', ')}. Run newsletter-properties.mjs --apply`);
-  const { token, url } = linkFor(deps, contacts[0].id);
+  const { token, url } = linkFor(deps, contacts[0]);
   const page = await deps.fetchPage(url);
   if (page.status !== 200 || !page.body.includes(token)) {
     throw new Error(`nothing sent: the live site does not accept these links (status ${page.status}). Check that api/confirm.js is deployed and that NEWSLETTER_CONFIRM_SECRET is the same here and in Vercel`);
@@ -100,7 +94,7 @@ async function askOne(deps, contact) {
   try {
     await sendOnce(deps.resend, {
       to: contact.email, from: deps.from,
-      message: buildReconfirmationEmail({ confirmUrl: linkFor(deps, contact.id).url }),
+      message: buildReconfirmationEmail({ confirmUrl: linkFor(deps, contact).url }),
       idempotencyKey: `newsletter-reconfirm/${contact.id}`,
     });
   } catch (err) {

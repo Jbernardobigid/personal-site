@@ -24,6 +24,7 @@ t('block: starts and ends with its markers', [NEWSLETTER_BLOCK.startsWith(START)
 t('block: no inline script or handler, the CSP covers it as it is', /<script(?![^>]*\ssrc="\/)|\son\w+\s*=|javascript:/i.test(NEWSLETTER_BLOCK), false);
 t('block: no em dash', NEWSLETTER_BLOCK.includes('—'), false);
 t('block: the field has a label and an error line', [/<label[^>]+for="nl-email"/.test(NEWSLETTER_BLOCK), /aria-describedby="nl-status"/.test(NEWSLETTER_BLOCK), /id="nl-status"[^>]+role="status"/.test(NEWSLETTER_BLOCK)], [true, true, true]);
+t('block: says the signup needs JavaScript when there is none', /<noscript>[^]*precisa de JavaScript[^]*<\/noscript>/.test(NEWSLETTER_BLOCK), true);
 t('block: links to the privacy section', NEWSLETTER_BLOCK.includes('href="/privacidade/#newsletter"'), true);
 for (const asset of ['assets/newsletter.css', 'assets/newsletter.js']) {
   t(`block: ${asset} is referenced and exists`, [NEWSLETTER_BLOCK.includes(`"/${asset}"`), fs.existsSync(asset)], [true, true]);
@@ -103,6 +104,9 @@ const home = fs.readFileSync('index.html', 'utf8');
 const homeSection = home.slice(home.indexOf('<section id="newsletter">'), home.indexOf('<section id="contato">'));
 t('home: uses the shared script and style', [homeSection.includes('data-newsletter'), homeSection.includes('/assets/newsletter.css'), homeSection.includes('/assets/newsletter.js'), home.includes("fetch('/api/subscribe'")], [true, true, true, false]);
 t('home: newsletter section has no em dash', homeSection.replace(/<!--[\s\S]*?-->/g, '').includes('—'), false);
+// Without JavaScript everything marked gsap-hidden stays invisible, the form included.
+const beforeNoscript = homeSection.slice(0, Math.max(0, homeSection.indexOf('<noscript>')));
+t('home: the no-JavaScript line is there and outside the hidden form', [/<noscript>[^]*precisa de JavaScript[^]*<\/noscript>/.test(homeSection), count(beforeNoscript, '<form'), count(beforeNoscript, '</form>')], [true, 1, 1]);
 t('home: the language switcher cannot relabel this form', /class="[^"]*\bform-(?:label|submit|input)\b/.test(homeSection), false);
 const privacy = fs.readFileSync(path.join('privacidade', 'index.html'), 'utf8');
 const privacySection = privacy.match(/<section[^>]+id="newsletter"[\s\S]*?<\/section>/)?.[0] || '';

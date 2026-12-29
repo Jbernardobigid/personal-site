@@ -13,7 +13,7 @@
   var TEXT = {
     invalid: 'Digite um email válido.',
     sending: 'Enviando…',
-    pending: 'Falta um passo: abra o email que acabei de mandar e confirme. Se não aparecer, olhe no spam.',
+    pending: 'Falta um passo: abra o email que mandei hoje e confirme. Se não aparecer, olhe no spam.',
     added: 'Pronto! Você está na lista. 🖤',
     limited: 'Muitas tentativas. Tente de novo em alguns minutos.',
     failed: 'Não foi possível inscrever agora.',

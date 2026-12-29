@@ -5,7 +5,8 @@
    pressing the button, and no answer reveals who is already on the list. */
 import { createSubscribeHandler } from './api/subscribe.js';
 import { createConfirmHandler } from './api/confirm.js';
-import { signConfirmToken, verifyConfirmToken } from './api/_confirm-token.js';
+import { createConfirmToken, readConfirmToken } from './api/_confirm-token.js';
+import { inboxOf } from './api/_inbox.js';
 import { describeSource, describeCountry, describeBrowser } from './api/_signup-source.js';
 import { buildConfirmationEmail, buildReconfirmationEmail } from './api/_confirm-email.js';
 
@@ -41,6 +42,7 @@ function makeResend({ contacts = [], properties = ALL_PROPERTIES } = {}) {
   let nextId = 1;
   const find = (key) => store.get(key) || [...store.values()].find((c) => c.email === key);
   const reply = (status, body) => ({ status, body });
+  const labelled = (props) => Object.fromEntries(Object.entries(props).map(([k, v]) => [k, { value: v, type: 'string' }]));
   const unknownProperty = (props) => Object.keys(props || {}).find((k) => !properties.includes(k));
 
   function route(method, path, body, headers) {
@@ -71,7 +73,7 @@ function makeResend({ contacts = [], properties = ALL_PROPERTIES } = {}) {
     if (!contact) return reply(404, { name: 'not_found', message: 'Contact not found' });
     if (sub === 'segments' && method === 'GET') return reply(200, { data: contact.segments.map((id) => ({ id })), has_more: false });
     if (sub === 'segments' && method === 'POST') { contact.segments.push(subId); return reply(200, { id: subId }); }
-    if (method === 'GET') return reply(200, { id: contact.id, email: contact.email, unsubscribed: contact.unsubscribed, properties: contact.properties });
+    if (method === 'GET') return reply(200, { id: contact.id, email: contact.email, unsubscribed: contact.unsubscribed, properties: labelled(contact.properties) });
     if (method === 'PATCH') {
       const unknown = unknownProperty(body.properties);
       if (unknown) return reply(422, { name: 'validation_error', message: `Property ${unknown} is not defined` });
@@ -120,11 +122,12 @@ const HEADERS = {
 };
 
 /** A handler with its own clock; `slept` collects every wait it asked for. */
-function makeSubscribe(resend, { env = CONFIRM_ENV, now = NOW } = {}) {
+function makeSubscribe(resend, { env = CONFIRM_ENV, now = NOW, callMs = 0 } = {}) {
   const clock = { now, slept: [] };
   const handler = createSubscribeHandler({
-    env, fetchImpl: resend.fetchImpl, now: () => clock.now,
-    sleep: async (ms) => { clock.slept.push(ms); },
+    env, now: () => clock.now,
+    fetchImpl: (...args) => { clock.now += callMs; return resend.fetchImpl(...args); },
+    sleep: async (ms) => { clock.slept.push(ms); clock.now += ms; },
   });
   const post = async (body, headers = {}) => {
     const res = makeRes();
@@ -188,9 +191,11 @@ const tokenIn = (email) => decodeURIComponent(email.text.match(/\/api\/confirm\?
   t('new: exactly one email, to that address', resend.emails.map((e) => e.to), [['ana@example.com']]);
   t('new: neither the IP nor the user agent is sent anywhere', /203\.0\.113\.9|AppleWebKit/.test(JSON.stringify(resend.calls)), false);
   t('new: the link points at the site, not at the request host', resend.emails[0].text.includes(`${SITE}/api/confirm?t=`), true);
-  t('new: the link carries no address', /ana|example\.com/.test(tokenIn(resend.emails[0])), false);
-  t('new: token names the contact', verifyConfirmToken(tokenIn(resend.emails[0]), SECRET, NOW), { ok: true, contactId: contact.id });
-  t('new: answer is held to the fixed minimum', clock.slept.length === 1 && clock.slept[0] > 0, true);
+  const link = tokenIn(resend.emails[0]);
+  t('new: the link shows no address, plain or encoded', /ana|example/.test(link + Buffer.from(link, 'base64url').toString('latin1')), false);
+  t('new: the link names the address and the day', readConfirmToken(link, SECRET, NOW), { ok: true, email: 'ana@example.com', issuedOn: '2030-01-15' });
+  t('new: works for seven days, whatever the hour it was sent', [readConfirmToken(link, SECRET, NOW + 7 * DAY).ok, readConfirmToken(link, SECRET, NOW + 8 * DAY).reason], [true, 'expired']);
+  t('new: answer is held to three seconds', clock.slept, [3000]);
 }
 
 /* ── no answer reveals membership ────────────────────────── */
@@ -199,17 +204,19 @@ const tokenIn = (email) => decodeURIComponent(email.text.match(/\/api\/confirm\?
     unknown: [],
     pending: [{ id: 'contact-pending1', email: 'ana@example.com', unsubscribed: true }],
     active: [{ id: 'contact-active01', email: 'ana@example.com', unsubscribed: false }],
-    confirmed: [{ id: 'contact-confirm1', email: 'ana@example.com', properties: { confirmed_at: { value: '2030-01-01', type: 'string' } } }],
+    confirmed: [{ id: 'contact-confirm1', email: 'ana@example.com', properties: { confirmed_at: '2030-01-01' } }],
+    left: [{ id: 'contact-left0001', email: 'ana@example.com', unsubscribed: true, properties: { confirmed_at: '2030-01-01' } }],
   };
   const outcomes = {};
   for (const [name, contacts] of Object.entries(states)) {
     const resend = makeResend({ contacts });
-    const { post, clock } = makeSubscribe(resend);
+    const { post, clock } = makeSubscribe(resend, { callMs: 400 });
     const res = await post(signup());
-    outcomes[name] = JSON.stringify([res.statusCode, res.body, res.headers, clock.slept, resend.emails.length, resend.emails[0].subject]);
+    outcomes[name] = JSON.stringify([res.statusCode, res.body, res.headers, clock.now - NOW, resend.emails.length, resend.emails[0].subject]);
     if (contacts.length) t(`${name}: status is left alone until confirmed`, resend.byEmail('ana@example.com').unsubscribed, contacts[0].unsubscribed ?? false);
   }
-  t('same answer, wait and email whatever the state', new Set(Object.values(outcomes)).size, 1);
+  t('same answer, total time and email whatever the state', new Set(Object.values(outcomes)).size, 1);
+  t('and the total time is the floor', JSON.parse(outcomes.unknown)[3], 3000);
 
   // When email sending is down (an exhausted quota, for instance) everyone fails alike.
   const failed = {};
@@ -229,14 +236,24 @@ const tokenIn = (email) => decodeURIComponent(email.text.match(/\/api\/confirm\?
   const { post, clock } = makeSubscribe(resend);
   await post(signup());
   const again = await post(signup());
-  t('repeat within the hour: same answer', again.body, { ok: true, pending: true });
-  t('repeat within the hour: no second email', resend.emails.length, 1);
-  t('repeat: still one contact', resend.contacts.size, 1);
-  clock.now += HOUR;
+  t('repeat on the same day: same answer', again.body, { ok: true, pending: true });
+  clock.now = Date.UTC(2030, 0, 16, 2, 59, 0);   // 23:59 in São Paulo, already the 16th in UTC
   await post(signup());
-  t('repeat an hour later: a fresh link goes out', resend.emails.length, 2);
+  t('repeat on the same day: no second email', resend.emails.length, 1);
+  t('repeat: still one contact', resend.contacts.size, 1);
+  clock.now = Date.UTC(2030, 0, 16, 3, 1, 0);
+  await post(signup());
+  t('repeat the next day: a fresh link goes out', resend.emails.length, 2);
 
-  // Email text changed by a deploy inside the same hour: Resend refuses the replay.
+  // The email went out but the contact could not be written: trying again repairs it.
+  const halfway = makeResend();
+  halfway.failOnce({ when: (m, p) => m === 'POST' && p === '/contacts', status: 500 });
+  const third = makeSubscribe(halfway);
+  t('contact not written: 502', (await third.post(signup())).statusCode, 502);
+  t('contact not written: the second try succeeds without a second email', [(await third.post(signup())).statusCode, halfway.contacts.size, halfway.emails.length], [200, 1, 1]);
+  t('contact not written: and the first link works', (await makeConfirm(halfway).post(tokenIn(halfway.emails[0]))).statusCode, 200);
+
+  // Email text changed by a deploy on the same day: Resend refuses the replay.
   const changed = makeResend();
   const second = makeSubscribe(changed);
   await second.post(signup());
@@ -247,7 +264,57 @@ const tokenIn = (email) => decodeURIComponent(email.text.match(/\/api\/confirm\?
   const race = makeResend({ contacts: [{ id: 'contact-race0001', email: 'ana@example.com', unsubscribed: true }] });
   race.failOnce({ when: (m, p) => m === 'GET' && p.startsWith('/contacts/'), status: 404 });
   t('race on create is resolved, not an error', (await makeSubscribe(race).post(signup())).statusCode, 200);
-  t('race: the email names the existing contact', verifyConfirmToken(tokenIn(race.emails[0]), SECRET, NOW).contactId, 'contact-race0001');
+  t('race: still one contact', race.contacts.size, 1);
+}
+
+/* ── one inbox, many spellings ───────────────────────────── */
+{
+  t('inbox: a tag leads to the same one', inboxOf('ana+news@example.com'), 'ana@example.com');
+  t('inbox: only the first plus counts', inboxOf('ana+a+b@example.com'), 'ana@example.com');
+  t('inbox: Gmail ignores dots and has two names', [inboxOf('a.n.a+x@gmail.com'), inboxOf('ana@googlemail.com')], ['ana@gmail.com', 'ana@gmail.com']);
+  t('inbox: dots count everywhere else', inboxOf('a.na@example.com'), 'a.na@example.com');
+  t('inbox: a name that is only a tag is left alone', inboxOf('+x@example.com'), '+x@example.com');
+
+  const resend = makeResend();
+  const first = await makeSubscribe(resend).post(signup());
+  // Every signup below lands on a different function instance and a different caller.
+  for (let i = 0; i < 20; i++) {
+    const res = await makeSubscribe(resend, { callMs: 100 }).post(signup({ email: `ana+${i}@example.com` }), { 'x-forwarded-for': `192.0.2.${i}` });
+    if (JSON.stringify(res) !== JSON.stringify(first)) t(`tag ${i}: same answer as any signup`, res, first);
+  }
+  t('tags: twenty signups, still one email', resend.emails.length, 1);
+  t('tags: no contact was created for them, not even for a moment', [resend.contacts.size, resend.calls.filter((c) => c.method === 'POST' && c.path === '/contacts').length], [1, 1]);
+  t('tags: another inbox is not affected', [(await makeSubscribe(resend).post(signup({ email: 'bia@example.com' }))).statusCode, resend.emails.length], [200, 2]);
+  await makeSubscribe(resend, { now: NOW + DAY }).post(signup({ email: 'ana+news@example.com' }));
+  t('tags: the next day the tagged address can sign up as typed', [resend.emails.at(-1).to, resend.byEmail('ana+news@example.com')?.unsubscribed], [['ana+news@example.com'], true]);
+  t('tags: the key sent to Resend shows no address', resend.emails.some((e) => /ana|bia|example/.test(e.idemKey)), false);
+
+  const busy = makeResend();
+  busy.failOnce({ when: (m, p) => p === '/emails', status: 409, body: { name: 'concurrent_idempotent_requests', message: 'in progress' } });
+  t('two at the same moment: the second one stops there', [(await makeSubscribe(busy).post(signup())).body, busy.contacts.size], [{ ok: true, pending: true }, 0]);
+}
+
+/* ── the form without JavaScript ─────────────────────────── */
+{
+  const FORM = { 'content-type': 'application/x-www-form-urlencoded' };
+  const isPage = (res) => [res.headers['content-type'], /^<!DOCTYPE html>/.test(res.body), /<form|<script/.test(res.body)];
+  const resend = makeResend();
+  const refused = await makeSubscribe(resend).post({ email: 'ana@example.com', company: '' }, FORM);
+  t('form post: a page that says what is missing', [refused.statusCode, ...isPage(refused), refused.body.includes('precisa de JavaScript')], [400, 'text/html; charset=utf-8', true, false, true]);
+  t('form post: with a way back', refused.body.includes('href="/#newsletter"'), true);
+  t('form post: nothing is written', resend.calls.length, 0);
+  const typo = await makeSubscribe(resend).post({ email: '"><script>x</script>', company: '' }, FORM);
+  t('form post: a bad address is a page too, and is not echoed', [typo.statusCode, ...isPage(typo), typo.body.includes('Email inválido')], [400, 'text/html; charset=utf-8', true, false, true]);
+  const old = await makeSubscribe(makeResend(), { env: BASE_ENV }).post({ email: 'ana@example.com', company: '' }, FORM);
+  t('form post without the secret: still tries, and answers with a page', isPage(old), ['text/html; charset=utf-8', true, false]);
+  const broken = await makeSubscribe(resend, { env: {} }).post({ email: 'ana@example.com' }, FORM);
+  t('form post: an outage is a page too', [broken.statusCode, ...isPage(broken)], [500, 'text/html; charset=utf-8', true, false]);
+  const { post } = makeSubscribe(resend);
+  let limited;
+  for (let i = 0; i < 6; i++) limited = await post({ email: 'nope' }, FORM);
+  t('form post: the limit is a page too', [limited.statusCode, ...isPage(limited)], [429, 'text/html; charset=utf-8', true, false]);
+  const script = await makeSubscribe(makeResend()).post(signup({ elapsed: 1 }), { 'content-type': 'application/json' });
+  t('the script keeps getting JSON', [script.statusCode, script.body.ok], [400, false]);
 }
 
 /* ── refusals ────────────────────────────────────────────── */
@@ -295,7 +362,7 @@ const tokenIn = (email) => decodeURIComponent(email.text.match(/\/api\/confirm\?
     resend.failOnce(failure);
     const res = await makeSubscribe(resend).post(signup());
     t(`${name}: 502`, res.statusCode, 502);
-    t(`${name}: no email`, resend.emails.length, 0);
+    t(`${name}: nobody was made active`, [...resend.contacts.values()].some((c) => !c.unsubscribed), false);
   }
   // Resend rejects the WHOLE contact when a property key was never created there.
   logged.length = 0;
@@ -308,16 +375,19 @@ const tokenIn = (email) => decodeURIComponent(email.text.match(/\/api\/confirm\?
 
 /* ── token ───────────────────────────────────────────────── */
 {
-  const token = signConfirmToken({ contactId: 'contact-00000001', expiresAt: NOW + DAY, secret: SECRET });
-  t('token: valid', verifyConfirmToken(token, SECRET, NOW), { ok: true, contactId: 'contact-00000001' });
+  const make = (over = {}) => createConfirmToken({ email: 'ana@example.com', issuedOn: '2030-01-15', expiresAt: NOW + DAY, secret: SECRET, ...over });
+  const token = make();
+  t('token: valid', readConfirmToken(token, SECRET, NOW), { ok: true, email: 'ana@example.com', issuedOn: '2030-01-15' });
+  t('token: the same input gives the same token, so Resend sees a repeat', make(), token);
   t('token: safe in a URL as it is', encodeURIComponent(token), token);
-  t('token: expired', verifyConfirmToken(token, SECRET, NOW + 2 * DAY), { ok: false, reason: 'expired' });
-  t('token: wrong secret', verifyConfirmToken(token, `${SECRET}x`, NOW).reason, 'invalid');
-  const [id, exp, sig] = token.split('.');
-  t('token: another contact', verifyConfirmToken(`contact-00000002.${exp}.${sig}`, SECRET, NOW).reason, 'invalid');
-  t('token: extended expiry', verifyConfirmToken(`${id}.${(Number.parseInt(exp, 36) + 999).toString(36)}.${sig}`, SECRET, NOW).reason, 'invalid');
-  for (const bad of ['', 'x', undefined, null, 42, {}, [token], `${token}.x`, `${id}.${exp}.`, `${id}..${sig}`, `../../x.${exp}.${sig}`, 'a'.repeat(5000)]) {
-    t(`token: garbage is invalid, never a crash: ${String(bad).slice(0, 20)}`, verifyConfirmToken(bad, SECRET, NOW), { ok: false, reason: 'invalid' });
+  t('token: expired', readConfirmToken(token, SECRET, NOW + 2 * DAY), { ok: false, reason: 'expired' });
+  t('token: wrong secret', readConfirmToken(token, `${SECRET}x`, NOW).reason, 'invalid');
+  const flipped = [...token].map((c, i) => token.slice(0, i) + (c === 'A' ? 'B' : 'A') + token.slice(i + 1));
+  t('token: changing any one character breaks it', flipped.filter((x) => readConfirmToken(x, SECRET, NOW).ok), []);
+  t('token: so does adding or cutting one', [`${token}x`, `${token}xxxx`, token.slice(0, -1), token.slice(1)].filter((x) => readConfirmToken(x, SECRET, NOW).ok), []);
+  t('token: longest and accented addresses survive', ['é'.repeat(242) + '@example.com', 'joão@example.com'].map((email) => readConfirmToken(make({ email }), SECRET, NOW).email.length), [254, 16]);
+  for (const bad of ['', 'x', undefined, null, 42, {}, [token], `${token}.x`, 'a.b.c', '../../x', 'a'.repeat(100), 'a'.repeat(5000)]) {
+    t(`token: garbage is invalid, never a crash: ${String(bad).slice(0, 20)}`, readConfirmToken(bad, SECRET, NOW), { ok: false, reason: 'invalid' });
   }
 }
 
@@ -347,7 +417,7 @@ const tokenIn = (email) => decodeURIComponent(email.text.match(/\/api\/confirm\?
 }
 {
   const contacts = [{ id: 'contact-00000009', email: 'z@example.com', unsubscribed: true, segments: ['seg-other'] }];
-  const sign = (over = {}) => signConfirmToken({ contactId: 'contact-00000009', expiresAt: NOW + DAY, secret: SECRET, ...over });
+  const sign = (over = {}) => createConfirmToken({ email: 'z@example.com', issuedOn: '2030-01-15', expiresAt: NOW + DAY, secret: SECRET, ...over });
 
   const other = makeResend({ contacts });
   t('contact known from another list joins this one', [(await makeConfirm(other).post(sign())).statusCode, other.byEmail('z@example.com').segments], [200, ['seg-other', SEGMENT]]);
@@ -361,9 +431,10 @@ const tokenIn = (email) => decodeURIComponent(email.text.match(/\/api\/confirm\?
   t('no token at all: refused', [(await confirm.get()).statusCode, (await confirm.post()).statusCode], [400, 400]);
   t('refused tokens never reach Resend', resend.calls.length, 0);
   t('markup in a token is not echoed', (await confirm.get('%22%3E%3Cscript%3Ealert(1)%3C/script%3E')).body.includes('<script'), false);
-  t('deleted contact: link no longer valid', (await confirm.post(sign({ contactId: 'contact-deleted0' }))).statusCode, 410);
+  t('deleted contact: link no longer valid', (await confirm.post(sign({ email: 'deleted@example.com' }))).statusCode, 410);
 
   for (const [name, failure] of [
+    ['lookup', { when: (m, p) => m === 'GET' && !p.includes('/segments'), status: 500 }],
     ['segments', { when: (m, p) => p.includes('/segments'), status: 500 }],
     ['update', { when: (m) => m === 'PATCH', status: 500 }],
     ['network', { when: () => true, network: true }],
@@ -380,6 +451,43 @@ const tokenIn = (email) => decodeURIComponent(email.text.match(/\/api\/confirm\?
   t('no secret configured: unavailable, nothing changes', (await makeConfirm(makeResend({ contacts }), { env: BASE_ENV }).post(sign())).statusCode, 503);
   const put = await confirm.call('PUT');
   t('other methods refused', [put.statusCode, put.headers.allow], [405, 'GET, HEAD, POST']);
+}
+
+/* ── an old link never undoes an unsubscribe ─────────────── */
+{
+  const start = async () => {
+    const resend = makeResend();
+    await makeSubscribe(resend).post(signup());
+    const link = tokenIn(resend.emails[0]);
+    await makeConfirm(resend, { now: NOW + DAY }).post(link);
+    return { resend, link, ana: resend.byEmail('ana@example.com') };
+  };
+  const { resend, link, ana } = await start();
+  t('left: was active after confirming', [ana.unsubscribed, ana.properties.confirmed_at], [false, '2030-01-16']);
+  ana.unsubscribed = true;                       // the unsubscribe link in an edition
+  const writesBefore = resend.calls.filter((c) => c.method !== 'GET').length;
+  const page = await makeConfirm(resend, { now: NOW + 3 * DAY }).post(link);
+  t('left: the old link does not bring them back', ana.unsubscribed, true);
+  t('left: and nothing at all is written', resend.calls.filter((c) => c.method !== 'GET').length, writesBefore);
+  t('left: the page says how to subscribe again', [page.statusCode, page.body.includes('href="/#newsletter"'), /coloque seu email/i.test(page.body), /<form/.test(page.body), page.body.includes('—')], [410, true, true, false, false]);
+
+  await makeSubscribe(resend, { now: NOW + 3 * DAY }).post(signup());
+  const back = await makeConfirm(resend, { now: NOW + 3 * DAY }).post(tokenIn(resend.emails.at(-1)));
+  t('left: signing up again works, with the new link', [back.statusCode, ana.unsubscribed], [200, false]);
+
+  // Confirmed, left and clicked again, all on one day: the dates are equal.
+  const sameDay = makeResend();
+  await makeSubscribe(sameDay).post(signup());
+  await makeConfirm(sameDay).post(tokenIn(sameDay.emails[0]));
+  sameDay.byEmail('ana@example.com').unsubscribed = true;
+  t('left on the same day: the link stays dead', [(await makeConfirm(sameDay).post(tokenIn(sameDay.emails[0]))).statusCode, sameDay.byEmail('ana@example.com').unsubscribed], [410, true]);
+
+  // Never confirmed, or confirmed long before this link: the button does its job.
+  for (const [name, properties] of [['never confirmed', {}], ['confirmed before this link was sent', { confirmed_at: '2029-12-31' }]]) {
+    const other = makeResend({ contacts: [{ id: 'contact-00000007', email: 'ana@example.com', unsubscribed: true, properties }] });
+    await makeSubscribe(other).post(signup());
+    t(`${name}: activates`, [(await makeConfirm(other).post(tokenIn(other.emails[0]))).statusCode, other.byEmail('ana@example.com').unsubscribed], [200, false]);
+  }
 }
 
 /* ── where a signup came from ────────────────────────────── */

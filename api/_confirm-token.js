@@ -1,35 +1,56 @@
-// api/_confirm-token.js: the signed, expiring token inside a confirmation link.
+// api/_confirm-token.js: the sealed, expiring token inside a confirmation link.
 //
-// It names the Resend contact by id and not by address, so no email ends up in a URL,
-// in browser history or in request logs. Nothing is stored: a valid signature is the
-// proof that this site sent the link.
+// It carries the address, because the email goes out before there is a contact to point
+// at (see api/subscribe.js), and it carries it encrypted, because links end up in browser
+// history and request logs. AES-256-GCM also authenticates: a token this site did not
+// make, or that was changed, does not open. Nothing is stored.
 
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHmac } from 'node:crypto';
 
-// Mixed into the signature so the same secret can never validate a token made for
-// another purpose, or for an older format of this one.
+// Mixed into the keys so the same secret can never open a token made for another purpose,
+// or for an older format of this one.
 const PURPOSE = 'newsletter-confirm:v1';
-const TOKEN_SHAPE = /^([\w-]{8,64})\.([0-9a-z]{1,12})\.([\w-]{43})$/;
+const CIPHER = 'aes-256-gcm';
+const IV_BYTES = 12;
+const TAG_BYTES = 16;
+const TOKEN_SHAPE = /^[\w-]{40,1200}$/;
+const INVALID = Object.freeze({ ok: false, reason: 'invalid' });
 
-const signature = (payload, secret) =>
-  createHmac('sha256', secret).update(`${PURPOSE}:${payload}`).digest('base64url');
+const hmac = (key, text) => createHmac('sha256', key).update(text).digest();
 
-/** @param {{ contactId: string, expiresAt: number, secret: string }} input expiresAt in ms */
-export function signConfirmToken({ contactId, expiresAt, secret }) {
-  const payload = `${contactId}.${Math.floor(expiresAt / 1000).toString(36)}`;
-  const token = `${payload}.${signature(payload, secret)}`;
-  if (!TOKEN_SHAPE.test(token)) throw new Error('cannot sign a confirmation token for this contact id');
-  return token;
+/**
+ * The same input always gives the same token: the IV is derived from the content instead
+ * of drawn at random. A repeated signup is then an identical email, which Resend answers
+ * without sending. Two different contents never share an IV, which is what GCM needs.
+ * @param {{ email: string, issuedOn: string, expiresAt: number, secret: string }} input
+ *   issuedOn as YYYY-MM-DD, expiresAt in ms
+ */
+export function createConfirmToken({ email, issuedOn, expiresAt, secret }) {
+  const content = JSON.stringify([issuedOn, expiresAt, email]);
+  const iv = hmac(hmac(secret, `${PURPOSE}:iv`), content).subarray(0, IV_BYTES);
+  const cipher = createCipheriv(CIPHER, hmac(secret, `${PURPOSE}:key`), iv, { authTagLength: TAG_BYTES });
+  const sealed = Buffer.concat([cipher.update(content, 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), sealed]).toString('base64url');
 }
 
-/** @returns {{ ok: true, contactId: string } | { ok: false, reason: 'invalid' | 'expired' }} */
-export function verifyConfirmToken(token, secret, now) {
-  const match = typeof token === 'string' ? token.match(TOKEN_SHAPE) : null;
-  if (!match) return { ok: false, reason: 'invalid' };
-  const [, contactId, expiry, given] = match;
-  const expected = signature(`${contactId}.${expiry}`, secret);
-  // Same length by construction: the shape above only accepts 43 characters.
-  if (!timingSafeEqual(Buffer.from(given), Buffer.from(expected))) return { ok: false, reason: 'invalid' };
-  if (Number.parseInt(expiry, 36) * 1000 <= now) return { ok: false, reason: 'expired' };
-  return { ok: true, contactId };
+function open(token, secret) {
+  const bytes = Buffer.from(token, 'base64url');
+  // Node skips stray characters when decoding. Only the exact spelling counts.
+  if (bytes.toString('base64url') !== token || bytes.length <= IV_BYTES + TAG_BYTES) return null;
+  const decipher = createDecipheriv(CIPHER, hmac(secret, `${PURPOSE}:key`), bytes.subarray(0, IV_BYTES), { authTagLength: TAG_BYTES });
+  decipher.setAuthTag(bytes.subarray(IV_BYTES, IV_BYTES + TAG_BYTES));
+  try {
+    const content = Buffer.concat([decipher.update(bytes.subarray(IV_BYTES + TAG_BYTES)), decipher.final()]);
+    return JSON.parse(content.toString('utf8'));
+  } catch {
+    return null;   // final() throws when the token was not sealed with this secret
+  }
+}
+
+/** @returns {{ ok: true, email: string, issuedOn: string } | { ok: false, reason: 'invalid' | 'expired' }} */
+export function readConfirmToken(token, secret, now) {
+  const content = typeof token === 'string' && TOKEN_SHAPE.test(token) ? open(token, secret) : null;
+  if (!content) return INVALID;
+  const [issuedOn, expiresAt, email] = content;
+  return expiresAt <= now ? { ok: false, reason: 'expired' } : { ok: true, email, issuedOn };
 }

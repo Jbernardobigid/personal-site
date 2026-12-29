@@ -11,11 +11,12 @@
 //
 // With confirmation on, every valid address gets the same answer, after the same wait,
 // and the same email, whether it is new, waiting, already on the list or gone. Anything
-// else would let a stranger test who subscribes.
+// else would let a stranger test who subscribes. One inbox gets one email a day.
 
-import { clientIp, confirmConfig, createRateLimiter, readBody, siteUrl } from './_request.js';
-import { createResendClient, findOrCreatePending } from './_resend.js';
+import { clientIp, confirmConfig, createRateLimiter, isFormPost, readBody, siteUrl } from './_request.js';
+import { createResendClient, ensurePending } from './_resend.js';
 import { sendSignupLink } from './_confirm-email.js';
+import { sendPage, signupPage } from './_confirm-page.js';
 import { describeBrowser, describeCountry, describeSource } from './_signup-source.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -27,14 +28,16 @@ const NOT_ONE_ADDRESS = /[<>()[\]\\,;:"]/;
 // this only stops the ones that don't bother to lie; assets/newsletter.js waits it out,
 // so a fast typist never sees the refusal.
 const MIN_ELAPSED_MS = 3000;
-// Creating a contact takes one call more than finding one. Holding every answer to the
-// same minimum keeps that difference from showing who is already on the list.
-const ANSWER_FLOOR_MS = 1500;
+// A new address takes one Resend call more than a known one. Holding every answer to a
+// minimum well above what the calls take keeps that from showing who is on the list.
+const ANSWER_FLOOR_MS = 3000;
 
 const INVALID_EMAIL = { status: 400, body: { ok: false, error: 'Email inválido.' } };
 const NOT_NOW = { status: 502, body: { ok: false, error: 'Não foi possível inscrever agora. Tente de novo.' } };
 const UNAVAILABLE = { status: 500, body: { ok: false, error: 'Serviço indisponível no momento.' } };
 const TOO_FAST = { status: 400, body: { ok: false, error: 'Não deu para validar o envio. Espere alguns segundos e tente de novo.' } };
+const NEEDS_SCRIPT = { status: 400, body: { ok: false, error: 'A inscrição precisa de JavaScript. Ligue o JavaScript no navegador, abra a página de novo e coloque seu email.' } };
+const TOO_MANY = { status: 429, body: { ok: false, error: 'Muitas tentativas. Tente de novo em alguns minutos.' } };
 const ADDED = { status: 200, body: { ok: true } };
 const PENDING = { status: 200, body: { ok: true, pending: true } };
 
@@ -57,11 +60,17 @@ async function addDirectly({ email, apiKey, audienceId, fetchImpl }) {
   return NOT_NOW;
 }
 
-/** The confirmed flow: an inactive contact and an email with the link. */
+/**
+ * The confirmed flow: an email with the link and an inactive contact. The email comes
+ * first because Resend's answer to it is the only shared record of who was already
+ * written to today. An inbox that was, under another spelling, gets no second contact.
+ */
 async function askToConfirm({ email, body, req, env, secret, apiKey, audienceId, fetchImpl, now }) {
   const resend = createResendClient({ apiKey, fetchImpl });
   try {
-    const contactId = await findOrCreatePending(resend, {
+    const sent = await sendSignupLink(resend, { email, secret, siteUrl: siteUrl(env), from: env.NEWSLETTER_FROM, now });
+    if (!sent) return PENDING;
+    await ensurePending(resend, {
       email,
       segmentId: audienceId,
       properties: {
@@ -70,10 +79,9 @@ async function askToConfirm({ email, body, req, env, secret, apiKey, audienceId,
         signup_browser: describeBrowser(req.headers['user-agent']),
       },
     });
-    await sendSignupLink(resend, { contactId, email, secret, siteUrl: siteUrl(env), from: env.NEWSLETTER_FROM, now });
     return PENDING;
   } catch (err) {
-    console.error('subscribe: confirmation not sent:', err.message);
+    console.error('subscribe: signup not completed:', err.message);
     return NOT_NOW;
   }
 }
@@ -98,6 +106,7 @@ async function answerSignup(req, { env, fetchImpl, now, sleep }) {
   if (!confirm.enabled) return addDirectly({ email, apiKey, audienceId, fetchImpl });
 
   if (NOT_ONE_ADDRESS.test(email)) return INVALID_EMAIL;
+  if (isFormPost(req)) return NEEDS_SCRIPT;   // only the script can report the time
   if (!Number.isFinite(body.elapsed) || body.elapsed < MIN_ELAPSED_MS) return TOO_FAST;
 
   const startedAt = now();
@@ -120,11 +129,9 @@ export function createSubscribeHandler({
       res.setHeader('Allow', 'POST');
       return res.status(405).json({ ok: false, error: 'Method not allowed' });
     }
-    if (isRateLimited(clientIp(req))) {
-      return res.status(429).json({ ok: false, error: 'Muitas tentativas. Tente de novo em alguns minutos.' });
-    }
-    const { status, body } = await answerSignup(req, { env, fetchImpl, now, sleep });
-    return res.status(status).json(body);
+    const answer = isRateLimited(clientIp(req)) ? TOO_MANY : await answerSignup(req, { env, fetchImpl, now, sleep });
+    if (isFormPost(req)) return sendPage(res, signupPage(answer));
+    return res.status(answer.status).json(answer.body);
   };
 }
 

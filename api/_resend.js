@@ -63,48 +63,58 @@ async function writeContact(resend, method, path, body) {
   return resend(method, path, withoutProperties);
 }
 
-async function findContactId(resend, email) {
+/** The contact, or null when there is none. */
+async function findContact(resend, email) {
   const found = await resend('GET', contactPath(email));
-  if (found.ok && found.data?.id) return found.data.id;
+  if (found.ok && found.data?.id) return found.data;
   if (found.status === 404) return null;
   throw new ResendError('contact lookup failed', found);
 }
 
+/** A custom property of a contact, which Resend returns as { value, type }. */
+export function propertyOf(contact, key) {
+  const property = contact.properties?.[key];
+  return (typeof property === 'string' ? property : property?.value) || null;
+}
+
 /**
- * The id of the contact for this address, created as unsubscribed when there is none.
- * An existing contact is returned untouched, active or not.
+ * Make sure there is a contact for this address, created as unsubscribed when there is
+ * none. An existing contact is left untouched, active or not.
  */
-export async function findOrCreatePending(resend, { email, segmentId, properties }) {
-  const existing = await findContactId(resend, email);
-  if (existing) return existing;
+export async function ensurePending(resend, { email, segmentId, properties }) {
+  if (await findContact(resend, email)) return;
   const created = await writeContact(resend, 'POST', '/contacts', {
     email, unsubscribed: true, segments: [{ id: segmentId }], properties,
   });
-  if (created.ok && created.data?.id) return created.data.id;
-  if (isAlreadyThere(created)) {   // another request created it in between
-    const other = await findContactId(resend, email);
-    if (other) return other;
-  }
-  throw new ResendError('contact create failed', created);
+  // "Already there" means another request created it in between.
+  if (!created.ok && !isAlreadyThere(created)) throw new ResendError('contact create failed', created);
+}
+
+/** Unsubscribed after a confirmation this link was already good for. Dates are days, so
+ *  a tie counts as unsubscribed: staying off the list is the mistake that hurts nobody. */
+function leftSince(contact, issuedOn) {
+  const confirmedOn = propertyOf(contact, 'confirmed_at');
+  return Boolean(contact.unsubscribed && confirmedOn && confirmedOn >= issuedOn);
 }
 
 /**
  * Put the contact in the newsletter segment and switch it on, in that order, so the
- * recorded confirmation is the last thing to happen. Safe to repeat.
- * @returns {Promise<boolean>} false when the contact no longer exists
+ * recorded confirmation is the last thing to happen. Safe to repeat, except for someone
+ * who confirmed and then left: an old link must not undo that.
+ * @returns {Promise<'done' | 'missing' | 'left'>}
  */
-export async function activateContact(resend, { contactId, segmentId, day }) {
-  const segments = await resend('GET', `${contactPath(contactId)}/segments?limit=100`);
-  if (segments.status === 404) return false;
+export async function activateContact(resend, { email, issuedOn, segmentId, day }) {
+  const contact = await findContact(resend, email);
+  if (!contact) return 'missing';
+  if (leftSince(contact, issuedOn)) return 'left';
+  const path = contactPath(contact.id);
+  const segments = await resend('GET', `${path}/segments?limit=100`);
   if (!segments.ok) throw new ResendError('segment lookup failed', segments);
   if (!(segments.data?.data || []).some((segment) => segment.id === segmentId)) {
-    const added = await resend('POST', `${contactPath(contactId)}/segments/${encodeURIComponent(segmentId)}`);
+    const added = await resend('POST', `${path}/segments/${encodeURIComponent(segmentId)}`);
     if (!added.ok) throw new ResendError('segment add failed', added);
   }
-  const updated = await writeContact(resend, 'PATCH', contactPath(contactId), {
-    unsubscribed: false, properties: { confirmed_at: day },
-  });
-  if (updated.status === 404) return false;
+  const updated = await writeContact(resend, 'PATCH', path, { unsubscribed: false, properties: { confirmed_at: day } });
   if (!updated.ok) throw new ResendError('contact activation failed', updated);
-  return true;
+  return 'done';
 }

@@ -46,6 +46,11 @@ export function readBody(req) {
   }
 }
 
+/** A form the browser sent by itself, without assets/newsletter.js. It shows the answer
+ *  as a page, so that answer has to be readable. */
+export const isFormPost = (req) =>
+  /^application\/x-www-form-urlencoded\b/i.test(req.headers['content-type'] || '');
+
 const MIN_SECRET_LENGTH = 32;
 
 /**

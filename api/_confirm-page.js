@@ -1,6 +1,6 @@
-// api/_confirm-page.js: the small pages behind a confirmation link. No script: the
-// button is a plain form, so it works in every in-app browser, and the site's CSP
-// (vercel.json) covers it as it is.
+// api/_confirm-page.js: the small pages behind a confirmation link, and the answer to a
+// signup form sent without JavaScript. No script: the button is a plain form, so it works
+// in every in-app browser, and the site's CSP (vercel.json) covers it as it is.
 
 const STYLE = `
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -48,7 +48,11 @@ const PAGES = {
   },
   invalid: {
     status: 400, title: 'Este link não abre.', link: SIGN_UP_AGAIN,
-    text: 'Seu programa de email pode ter cortado um pedaço dele. Tente copiar o endereço inteiro ou peça outro link.',
+    text: 'Seu programa de email pode ter cortado um pedaço dele. Tente copiar o endereço inteiro, ou peça outro amanhã. Eu mando um link por dia.',
+  },
+  left: {
+    status: 410, title: 'Você saiu da lista.', link: { href: '/#newsletter', label: 'Assinar de novo' },
+    text: 'Este email já confirmou a inscrição e depois cancelou, então este link não vale mais. Para voltar, coloque seu email no site e confirme pelo link novo. Eu mando um por dia: se você confirmou hoje, espere até amanhã.',
   },
   failed: {
     status: 502, title: 'Não deu certo agora.', button: 'Tentar de novo',
@@ -66,9 +70,8 @@ const PAGES = {
 
 const arrow = '<span aria-hidden="true">→</span>';
 
-/** @param {keyof PAGES} name @param {string} [token] needed by the pages with a button */
-export function confirmPage(name, token = '') {
-  const page = PAGES[name];
+/** @param {{ status: number, title: string, text: string, button?: string, link?: { href: string, label: string } }} page */
+function render(page, token = '') {
   const action = page.button
     ? `<form action="/api/confirm" method="post">
     <input type="hidden" name="t" value="${escapeHtml(token)}">
@@ -99,4 +102,21 @@ export function confirmPage(name, token = '') {
 </body>
 </html>`;
   return { status: page.status, html };
+}
+
+/** @param {keyof PAGES} name @param {string} [token] needed by the pages with a button */
+export const confirmPage = (name, token) => render(PAGES[name], token);
+
+/** The JSON answer of api/subscribe.js as a page, for a form sent without JavaScript. */
+export function signupPage({ status, body }) {
+  if (!body.ok) return render({ status, title: 'Não deu certo.', text: body.error, link: { href: '/#newsletter', label: 'Voltar ao site' } });
+  if (!body.pending) return confirmPage('done');
+  return render({ ...PAGES.done, title: 'Falta um passo.', text: 'Abra o email que mandei hoje e confirme. Se não aparecer, olhe no spam.' });
+}
+
+export function sendPage(res, { status, html }) {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  return res.status(status).send(html);
 }
