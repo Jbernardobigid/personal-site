@@ -91,6 +91,11 @@ const res = (model, usage) => ({ model, content: [], stop_reason: 'end_turn', us
   t('store used: no file, no warning', [lines().length, warnings.length], [0, 0]);
   await logger.logImageCost({ model: OPENAI_IMAGE_MODEL, label: 'blog image', usage: { input_tokens: 1000, output_tokens: 1000, input_tokens_details: { text_tokens: 1000, image_tokens: 0 } } });
   t('image row', [rows[1].provider, rows[1].kind, rows[1].usd], ['openai', 'blog image', 0.035]);
+  // The API answers with a dated model name. Cached tokens are part of prompt_tokens.
+  await logger.logOpenAITextCost({ model: 'gpt-4o-mini-2024-07-18', usage: { prompt_tokens: 1_000_000, completion_tokens: 100_000, prompt_tokens_details: { cached_tokens: 200_000 } } }, 'research notes');
+  t('openai text row', [rows[2].provider, rows[2].kind, rows[2].usd], ['openai', 'research notes', 0.195]);
+  await logger.logOpenAITextCost({ model: 'gpt-4o-mini' }, 'x');
+  t('no usage, no row', rows.length, 3);
 }
 {
   const { logger, rows, warnings } = setup();
