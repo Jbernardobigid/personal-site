@@ -13,6 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { UTILITY_MODEL } from './claude-models.mjs';
+import { CLAUDE_PRICES, logClaudeCost } from './ig-cost-log.mjs';
 import { slugKey } from './topic-rotation.mjs';
 import { prop, getRichText, getSelect, getMultiSelect, getTitle } from './notion-api.mjs';
 import { notionFromEnv, alone, appendNote, countFlag } from './ig-sync-notion.mjs';
@@ -22,8 +23,6 @@ const BATCH = 15;
 const MAX_TOKENS = 4000;
 const CAPTION_LIMIT = 2200;
 const TOPIC_LIMIT = 60;
-// Haiku 4.5 list price in US$ per million tokens, used for the estimate only.
-const ESTIMATE_PRICE = { input: 1, output: 5 };
 const CHARS_PER_TOKEN = 3.5;
 const OUTPUT_TOKENS_PER_CARD = 130;
 
@@ -132,14 +131,15 @@ async function askClaude(claude, cards, topics) {
   if (res.stop_reason === 'max_tokens') throw new Error('Claude answer was cut off');
   const block = (res.content || []).find((b) => b.type === 'tool_use' && b.name === 'label_cards');
   if (!block) throw new Error(`invalid answer from Claude (stop reason ${res.stop_reason})`);
-  return { answers: validateAnswer(block.input, cards), usage: res.usage };
+  return { answers: validateAnswer(block.input, cards), res };
 }
 
 export function estimateCost(batches) {
+  const price = CLAUDE_PRICES[UTILITY_MODEL];
   return batches.reduce((total, batch) => {
     const input = JSON.stringify(buildRequest(batch, [])).length / CHARS_PER_TOKEN;
     const output = batch.length * OUTPUT_TOKENS_PER_CARD;
-    return total + (input * ESTIMATE_PRICE.input + output * ESTIMATE_PRICE.output) / 1e6;
+    return total + (input * price.in + output * price.out) / 1e6;
   }, 0);
 }
 
@@ -174,9 +174,9 @@ const chunks = (list, size) => Array.from({ length: Math.ceil(list.length / size
 
 async function runBatch(ctx, pages) {
   const cards = pages.map(forClaude);
-  const { answers, usage } = await askClaude(ctx.claude, cards, ctx.topics);
+  const { answers, res } = await askClaude(ctx.claude, cards, ctx.topics);
   try {
-    ctx.recordCost?.(usage);
+    await ctx.recordCost?.(res);
   } catch (err) {
     ctx.log(`Cost not recorded: ${err.message}`);
   }
@@ -226,19 +226,6 @@ export async function suggest({
 
 /* ── command line ──────────────────────────────────────────── */
 
-/** Writes the call to the cost log. The price is stored as unknown, the tokens in ref. */
-async function costRecorder() {
-  try {
-    const { openStore } = await import('./ig-store.mjs');
-    const store = openStore();
-    return (usage) => store.saveCost({ at: new Date(), job: 'ig-label-suggest', provider: 'anthropic', model: UTILITY_MODEL,
-      kind: 'text', usd: null, ref: `in=${usage?.input_tokens ?? '?'} out=${usage?.output_tokens ?? '?'}` });
-  } catch (err) {
-    console.error(`Cost log unavailable: ${err.message}`);
-    return undefined;
-  }
-}
-
 async function claudeFromEnv() {
   await import('./load-env.mjs');
   if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not set');
@@ -249,8 +236,8 @@ async function claudeFromEnv() {
 function report(result, { dryRun, preview, log }) {
   const { summary } = result;
   if (dryRun) {
-    log(`[dry-run] ${summary.cards} card(s) to label in ${summary.batches} batch(es), about US$${summary.estimatedUsd.toFixed(3)} `
-      + `(assumes US$${ESTIMATE_PRICE.input} in and US$${ESTIMATE_PRICE.output} out per million tokens). No Claude call, nothing written.`);
+    log(`[dry-run] ${summary.cards} card(s) to label in ${summary.batches} batch(es), about US$${summary.estimatedUsd.toFixed(3)}. `
+      + `No Claude call, nothing written.`);
     return;
   }
   if (preview) for (const s of result.suggestions) log(JSON.stringify(s));
@@ -267,7 +254,7 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
     const includeSuggested = argv.includes('--include-suggested');
     const notion = await notionFromEnv(deps);
     const claude = dryRun ? null : deps.claude || await claudeFromEnv();
-    const recordCost = dryRun ? undefined : deps.claude ? deps.recordCost : await costRecorder();
+    const recordCost = deps.claude ? deps.recordCost : (res) => logClaudeCost(res, 'post labels');
     const task = () => suggest({ notion, claude, dryRun, preview, limit, includeSuggested, recordCost, log });
     const { ran, result } = dryRun || preview ? { ran: true, result: await task() } : await alone(task, deps.lockFile);
     if (!ran) {

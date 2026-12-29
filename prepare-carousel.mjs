@@ -68,7 +68,7 @@ function markPrepared(stem) {
 function buildCarousel(postAbs) {
   // Pass the post file explicitly → bypasses the stale/gitignored post-meta.json.
   execFileSync('node', ['generate-carousel.mjs', postAbs], {
-    cwd: __dirname, stdio: 'inherit', timeout: 300000, env: process.env
+    cwd: __dirname, stdio: 'inherit', timeout: 900000, env: process.env
   });
   if (!fs.existsSync(META_PATH)) fail('carousel-meta.json not produced');
   return JSON.parse(fs.readFileSync(META_PATH, 'utf8'));
