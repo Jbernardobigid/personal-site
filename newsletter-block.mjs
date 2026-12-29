@@ -7,6 +7,14 @@
  * home page): a later fix to either reaches all posts without touching their HTML.
  */
 
+/**
+ * THE SWITCH FOR BLOG POSTS. The blog publishes itself on a schedule, so while this is
+ * false neither new posts nor the backfill get the block, whatever is merged. Turn it on
+ * together with NEWSLETTER_CONFIRM_SECRET in Vercel: the form works without the secret,
+ * but then it would collect unconfirmed addresses on every post.
+ */
+export const BLOCK_IN_POSTS = false;
+
 const START = '<!-- newsletter:start -->';
 const END = '<!-- newsletter:end -->';
 const ANCHOR = '</article>';

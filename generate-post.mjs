@@ -27,7 +27,7 @@ import { researchTopic, deriveResearchQuery } from './research.mjs';
 import { promptDateBlock } from './prompt-date.mjs';
 import { writeJson } from './claude-models.mjs';
 import { sanitizeContent, jsonLdScript } from './post-sanitize.mjs';
-import { insertNewsletterBlock } from './newsletter-block.mjs';
+import { BLOCK_IN_POSTS, insertNewsletterBlock } from './newsletter-block.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BLOG_DIR    = path.join(__dirname, 'blog');
@@ -456,7 +456,7 @@ ${items}
 
 /* ── Post HTML builder ───────────────────────────────────── */
 
-function buildPostHtml({ title, seoTitle, excerpt, pillar, date, readTime, content, filename, imageUrl, faq = [], related = [] }) {
+function buildPostHtml({ title, seoTitle, excerpt, pillar, date, readTime, content, filename, imageUrl, faq = [], related = [], newsletterBlock = BLOCK_IN_POSTS }) {
   const formattedDate = formatDate(date);
   const iso = isoDate(date);
   const postUrl = `${SITE_URL}/blog/posts/${filename}`;
@@ -527,9 +527,7 @@ ${faq.map(({ question, answer }) => `<h3>${escapeHtml(question)}</h3>\n<p>${esca
     }
   });
 
-  // The newsletter block goes in through the same function the backfill uses, so a new
-  // post and an updated old one carry identical markup.
-  return insertNewsletterBlock(`<!DOCTYPE html>
+  const page = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -695,7 +693,11 @@ ${relatedHtml}
   <span class="footer-tag">Estética encontra Estratégia.</span>
 </footer>
 </body>
-</html>`);
+</html>`;
+
+  // The newsletter block goes in through the same function the backfill uses, so a new
+  // post and an updated old one carry identical markup.
+  return newsletterBlock ? insertNewsletterBlock(page) : page;
 }
 
 /* ── Blog index list item ─────────────────────────────────── */

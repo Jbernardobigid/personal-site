@@ -4,8 +4,8 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { NEWSLETTER_BLOCK, insertNewsletterBlock } from './newsletter-block.mjs';
-import { backfill } from './backfill-newsletter-block.mjs';
+import { NEWSLETTER_BLOCK, BLOCK_IN_POSTS, insertNewsletterBlock } from './newsletter-block.mjs';
+import { backfill, assertMayWrite } from './backfill-newsletter-block.mjs';
 import { buildPostHtml, sanitizeContent } from './generate-post.mjs';
 
 let pass = 0, fail = 0;
@@ -49,14 +49,21 @@ for (const [name, html] of [
 ]) t(`insert: refuses ${name}`, throws(() => insertNewsletterBlock(html)), true);
 
 /* ── the blog template ───────────────────────────────────── */
-const generated = buildPostHtml({
+const samplePost = {
   title: 'Título', seoTitle: 'Título curto', excerpt: 'Resumo.', pillar: { id: 'cycling', label: 'Ciclismo' },
   date: new Date('2030-01-15T12:00:00Z'), readTime: 4, content: '<p>Corpo.</p>', filename: '2030-01-15-titulo.html',
   imageUrl: '', faq: [], related: [1, 2, 3].map((n) => ({ filename: `${n}.html`, title: `Post ${n}`, pillar: 'cycling' })),
-});
+};
+const generated = buildPostHtml({ ...samplePost, newsletterBlock: true });
+t('template: follows the switch when nobody overrides it', buildPostHtml(samplePost).includes(START), BLOCK_IN_POSTS);
+t('template: switched off, a post is exactly what it was', buildPostHtml({ ...samplePost, newsletterBlock: false }), generated.replace(`\n${NEWSLETTER_BLOCK}`, ''));
 t('template: one block, exactly the shared one', [count(generated, START), generated.includes(NEWSLETTER_BLOCK)], [1, true]);
 t('template: between the article and the related posts', generated.indexOf('</article>') < generated.indexOf(START) && generated.indexOf(END) < generated.indexOf('class="related-posts"'), true);
 t('template: a backfilled post equals a generated one', insertNewsletterBlock(generated.replace(`\n${NEWSLETTER_BLOCK}`, '')), generated);
+
+t('backfill: published posts are locked while the switch is off', throws(() => assertMayWrite({ dir: path.join('blog', 'posts'), blockInPosts: false })), true);
+t('backfill: and open once it is on', throws(() => assertMayWrite({ dir: path.join('blog', 'posts'), blockInPosts: true })), false);
+t('backfill: a copy elsewhere is never locked', throws(() => assertMayWrite({ dir: os.tmpdir(), blockInPosts: false })), false);
 
 /* ── backfill, on copies ─────────────────────────────────── */
 const POSTS = path.join('blog', 'posts');
@@ -100,6 +107,7 @@ t('home: the language switcher cannot relabel this form', /class="[^"]*\bform-(?
 const privacy = fs.readFileSync(path.join('privacidade', 'index.html'), 'utf8');
 const privacySection = privacy.match(/<section[^>]+id="newsletter"[\s\S]*?<\/section>/)?.[0] || '';
 t('privacy: section exists, names both companies and has no em dash', [/Resend/.test(privacySection), /Vercel/.test(privacySection), privacySection.includes('—')], [true, true, false]);
+t('privacy: confirmation is described as a condition, so it is true with the switch off', [/Se depois disso chegar um email de confirmação/.test(privacySection), /passa pela confirmação/.test(privacySection)], [true, true]);
 t('privacy: sections are numbered in order', [...privacy.matchAll(/class="policy-num">(\d+)</g)].map((m) => Number(m[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
 t('sanitizer still strips a block typed into a post', sanitizeContent(NEWSLETTER_BLOCK).includes('<form'), false);
 

@@ -106,7 +106,7 @@
   position: relative;
   border-top: 1px solid rgba(184, 130, 90, 0.42);
   background:
-    radial-gradient(90% 130% at 8% 0%, rgba(160, 113, 79, 0.17), transparent 58%),
+    radial-gradient(90% 130% at 8% 0%, rgba(160, 113, 79, 0.12), transparent 58%),
     radial-gradient(70% 120% at 100% 100%, rgba(39, 63, 41, 0.3), transparent 62%);
 }
 .nl-block-inner {

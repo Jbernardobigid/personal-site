@@ -6,7 +6,7 @@ const STYLE = `
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--ground:#1e1a14;--terra:#5e412d;--terra-light:#a0714f;--terra-bright:#b8825a;--ash:#d9d9d9;--white:#fff;
 --display:'Noto Serif Display',Georgia,serif;--body:'Lora',Georgia,serif;--mono:'DM Mono',monospace}
-body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(110% 80% at 0% 0%,rgba(160,113,79,.17),transparent 58%),radial-gradient(90% 90% at 100% 100%,rgba(39,63,41,.3),transparent 62%),var(--ground);color:var(--white);font-family:var(--body);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(110% 80% at 0% 0%,rgba(160,113,79,.13),transparent 58%),radial-gradient(90% 90% at 100% 100%,rgba(39,63,41,.3),transparent 62%),var(--ground);color:var(--white);font-family:var(--body);-webkit-font-smoothing:antialiased}
 body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.025;pointer-events:none}
 header{padding:26px clamp(20px,6vw,72px)}
 .home{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);text-decoration:none;transition:color .2s ease}
