@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Política de Privacidade — Jorge Bernardo</title>
-<meta name="description" content="Política de privacidade do Jorge Content Studio: como o app que publica e administra o Instagram de Jorge Bernardo trata dados de comentários e respostas.">
+<meta name="description" content="Política de privacidade de Jorge Bernardo: o que o app que administra o Instagram faz com comentários e o que a newsletter do site guarda sobre quem assina.">
 <link rel="canonical" href="https://www.jorgebernardo.tech/privacidade/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Política de Privacidade — Jorge Bernardo">
-<meta property="og:description" content="Como o Jorge Content Studio trata dados de comentários e respostas no Instagram.">
+<meta property="og:description" content="Como o Jorge Content Studio trata dados de comentários no Instagram e o que a newsletter do site guarda.">
 <meta property="og:url" content="https://www.jorgebernardo.tech/privacidade/">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Jorge Bernardo">
@@ -44,6 +44,7 @@ nav{position:sticky;top:0;z-index:100;height:64px;display:flex;align-items:cente
 .page-body{max-width:760px;margin:0 auto;padding:56px 52px 100px}
 .policy-section{padding:36px 0;border-bottom:1px solid var(--border)}
 .policy-section:last-child{border-bottom:none}
+#newsletter{scroll-margin-top:64px}
 .policy-num{font-family:var(--font-mono);font-size:11px;letter-spacing:0.1em;color:var(--terra-light);margin-bottom:10px}
 .policy-section h2{font-family:var(--font-display);font-size:clamp(20px,2.4vw,28px);font-weight:700;letter-spacing:-0.02em;margin-bottom:16px;color:var(--white)}
 .policy-section p{font-size:17px;line-height:1.85;color:var(--ash);margin-bottom:16px}
@@ -51,8 +52,9 @@ nav{position:sticky;top:0;z-index:100;height:64px;display:flex;align-items:cente
 .policy-section ul{padding-left:22px;margin:16px 0}
 .policy-section li{font-size:17px;line-height:1.8;color:var(--ash);margin-bottom:10px}
 .policy-section strong{color:var(--white);font-weight:600}
-.policy-section a{color:var(--terra-light);text-decoration:underline;text-decoration-color:var(--border-terra);text-underline-offset:2px;transition:color .2s}
-.policy-section a:hover{color:var(--white)}
+.policy-section a,.page-lede a{color:var(--terra-light);text-decoration:underline;text-decoration-color:var(--border-terra);text-underline-offset:2px;transition:color .2s}
+.policy-section a:hover,.page-lede a:hover{color:var(--white)}
+.policy-section a:focus-visible,.page-lede a:focus-visible{outline:2px solid var(--terra-light);outline-offset:3px}
 .contact-card{margin-top:8px;background:rgba(94,65,45,0.1);border:1px solid var(--border-terra);border-radius:2px;padding:24px 28px}
 .contact-card .label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--terra-light);margin-bottom:8px}
 .contact-card .value{font-family:var(--font-mono);font-size:16px;color:var(--white)}
@@ -76,8 +78,8 @@ footer{padding:28px 52px;border-top:1px solid var(--border);display:flex;align-i
   <div class="page-header-inner">
     <div class="page-eyebrow">Política de Privacidade</div>
     <h1 class="page-title">Como o Jorge Content Studio trata dados de comentários no Instagram</h1>
-    <p class="page-lede">Este documento descreve o que a integração que publica e administra o Instagram de Jorge Bernardo faz com dados de comentários públicos — em linguagem direta, sem juridiquês.</p>
-    <div class="page-meta">Última atualização: 22 de junho de 2026</div>
+    <p class="page-lede">Este documento descreve o que a integração que publica e administra o Instagram de Jorge Bernardo faz com dados de comentários públicos, em linguagem direta, sem juridiquês. A <a href="#newsletter">seção 07</a> trata da newsletter do site.</p>
+    <div class="page-meta">Última atualização: 28 de dezembro de 2026</div>
   </div>
 </header>
 
@@ -115,7 +117,7 @@ footer{padding:28px 52px;border-top:1px solid var(--border);display:flex;align-i
   <section class="policy-section">
     <div class="policy-num">05</div>
     <h2>Compartilhamento com terceiros</h2>
-    <p>Nenhum dado é vendido, alugado ou compartilhado com terceiros. A única comunicação de dados que ocorre é com a própria API do Instagram/Meta, necessária para ler o comentário público e enviar a resposta — a mesma infraestrutura que já processa essas informações quando você usa o Instagram normalmente.</p>
+    <p>Nenhum dado do Instagram é vendido, alugado ou compartilhado com terceiros. A única comunicação desses dados é com a própria API do Instagram/Meta, necessária para ler o comentário público e enviar a resposta — a mesma infraestrutura que já processa essas informações quando você usa o Instagram normalmente.</p>
   </section>
 
   <section class="policy-section">
@@ -124,10 +126,26 @@ footer{padding:28px 52px;border-top:1px solid var(--border);display:flex;align-i
     <p>O token de acesso da conta do Instagram é armazenado como segredo de ambiente, nunca em código-fonte público, e usado apenas pelos scripts que rodam essa integração.</p>
   </section>
 
-  <section class="policy-section">
+  <section class="policy-section" id="newsletter">
     <div class="policy-num">07</div>
+    <h2>Newsletter</h2>
+    <p>Quando você coloca seu email no formulário do site, ele entra na lista como inativo e você recebe um email com um link de confirmação. A newsletter só chega depois que você abre o link e aperta o botão. Sem isso, o endereço continua guardado como inativo e não recebe edições. O link vale por 7 dias.</p>
+    <p>O que fica guardado:</p>
+    <ul>
+      <li><strong>Seu email</strong>, para enviar a newsletter.</li>
+      <li><strong>A data da inscrição, a data da confirmação</strong> e se a inscrição está ativa. Quem já estava na lista antes de existir confirmação também tem guardada a data em que recebeu o pedido para confirmar.</li>
+      <li><strong>De onde veio a inscrição:</strong> o endereço da página do site ou a etiqueta do link em que você clicou, como "instagram/bio".</li>
+      <li><strong>O país</strong>, que a Vercel estima pelo endereço IP, e <strong>o tipo de navegador</strong>, como "chrome" ou "instagram".</li>
+    </ul>
+    <p>Página, país e navegador servem para saber por onde as pessoas chegam e para separar gente de robô. O formulário também usa seu endereço IP para limitar tentativas repetidas, mas não guarda o IP na lista. O texto completo que identifica seu navegador também não é guardado.</p>
+    <p>Duas empresas participam: a <strong>Vercel</strong>, que hospeda o site e recebe o formulário, e a <strong>Resend</strong>, que guarda a lista e envia os emails. Não vendo a lista nem passo seu email para outras pessoas.</p>
+    <p><strong>Para sair,</strong> use o link "Cancelar inscrição" no fim de qualquer edição. As edições param, mas seu email continua guardado, marcado como cancelado. <strong>Para apagar tudo,</strong> escreva para o contato abaixo e eu removo seu registro da lista.</p>
+  </section>
+
+  <section class="policy-section">
+    <div class="policy-num">08</div>
     <h2>Seus direitos</h2>
-    <p>Se você comentou em um post de Jorge e quer saber exatamente quais dados foram tratados, ou quer solicitar a remoção do ID do seu comentário do arquivo de controle interno, escreva para o contato abaixo.</p>
+    <p>Se você comentou em um post de Jorge e quer saber exatamente quais dados foram tratados, ou quer solicitar a remoção do ID do seu comentário do arquivo de controle interno, escreva para o contato abaixo. O mesmo vale para quem assinou a newsletter: você pode pedir para ver, corrigir ou apagar o que está guardado sobre você.</p>
     <div class="contact-card">
       <div class="label">Contato</div>
       <div class="value">jorge.mbernardo@gmail.com</div>

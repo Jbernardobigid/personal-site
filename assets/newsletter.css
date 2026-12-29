@@ -1,0 +1,171 @@
+/* Newsletter signup: the form (home page and blog posts) and the block around it in a
+   blog post. Self-contained, because the two pages define different variables. */
+
+.nl-form,
+.nl-block {
+  --nl-ground: #1e1a14;
+  --nl-terra: #5e412d;
+  --nl-line: #a0714f;
+  --nl-accent: #b8825a;   /* the site's lifted terracotta: 4.5:1 for small text */
+  --nl-ash: #d9d9d9;
+  --nl-mono: 'DM Mono', monospace;
+}
+
+/* ── Form ───────────────────────────────────────────────── */
+.nl-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 28px; }
+.nl-field { flex: 1 1 320px; min-width: 0; }
+.nl-label {
+  display: block;
+  margin-bottom: 10px;
+  font: 400 11px/1.4 var(--nl-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nl-accent);
+}
+.nl-input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(217, 217, 217, 0.4);
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font: 400 17px/1.5 'Lora', Georgia, serif;
+  appearance: none;
+  transition: border-color 0.2s ease;
+}
+.nl-input::placeholder { color: rgba(217, 217, 217, 0.62); font-style: italic; opacity: 1; }
+.nl-input:hover { border-bottom-color: var(--nl-line); }
+.nl-input:focus { outline: none; border-bottom-color: var(--nl-accent); }
+.nl-input:focus-visible { outline: 2px solid var(--nl-accent); outline-offset: 4px; }
+.nl-input[aria-invalid="true"] { border-bottom-color: #fff; }
+/* Chrome paints autofilled fields pale blue otherwise. */
+.nl-input:-webkit-autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 60px #2a231b inset; }
+
+.nl-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-shrink: 0;
+  min-height: 52px;
+  padding: 16px 36px;
+  border: 1px solid var(--nl-line);
+  border-radius: 1px;
+  background: var(--nl-terra);
+  color: #fff;
+  font: 400 12px/1.4 var(--nl-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(217, 217, 217, 0.08), 0 14px 34px -18px rgba(94, 65, 45, 0.9);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.nl-submit span { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.nl-submit:hover { background: var(--nl-ash); color: var(--nl-ground); }
+.nl-submit:hover span { transform: translateX(5px); }
+.nl-submit:active { transform: translateY(1px); }
+.nl-submit:focus-visible { outline: 2px solid var(--nl-accent); outline-offset: 4px; }
+.nl-submit[aria-disabled="true"] { background: var(--nl-terra); color: #fff; opacity: 0.55; cursor: default; transform: none; }
+
+.nl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.nl-fine { flex-basis: 100%; margin: 0; font: 400 12px/1.6 var(--nl-mono); }
+.nl-fine a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--nl-accent);
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(184, 130, 90, 0.45);
+  transition: color 0.2s ease;
+}
+.nl-fine a:hover { color: #fff; }
+.nl-fine a:active { color: var(--nl-ash); }
+.nl-fine a:focus-visible { outline: 2px solid var(--nl-accent); outline-offset: 3px; }
+
+/* Success and error differ by wording and by the mark, not by colour alone: the brand
+   palette has no red. */
+.nl-status {
+  flex-basis: 100%;
+  min-height: 1.6em;
+  margin: 0;
+  font: 400 13px/1.6 var(--nl-mono);
+  letter-spacing: 0.02em;
+  color: var(--nl-ash);
+}
+.nl-status.is-success,
+.nl-status.is-error { padding-left: 14px; color: #fff; }
+.nl-status.is-success { border-left: 3px solid var(--nl-accent); }
+.nl-status.is-error { border-left: 3px double #fff; }
+
+/* ── Blog block ─────────────────────────────────────────── */
+/* Two hairlines that cross at the corner of the text column. */
+.nl-block {
+  position: relative;
+  border-top: 1px solid rgba(184, 130, 90, 0.42);
+  background:
+    radial-gradient(90% 130% at 8% 0%, rgba(160, 113, 79, 0.17), transparent 58%),
+    radial-gradient(70% 120% at 100% 100%, rgba(39, 63, 41, 0.3), transparent 62%);
+}
+.nl-block-inner {
+  position: relative;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 52px 52px 32px calc(52px + 40px);
+}
+.nl-block-inner::before {
+  content: '';
+  position: absolute;
+  top: -44px;
+  bottom: 0;
+  left: 52px;
+  width: 1px;
+  background: rgba(184, 130, 90, 0.42);
+}
+.nl-block-inner::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 48px;
+  width: 9px;
+  height: 9px;
+  background: var(--nl-accent);
+  transform: rotate(45deg);
+}
+.nl-block-eyebrow {
+  margin-bottom: 16px;
+  font: 400 11px/1.4 var(--nl-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--nl-accent);
+}
+.nl-block-heading {
+  margin-bottom: 14px;
+  font-family: 'Noto Serif Display', Georgia, serif;
+  font-size: clamp(30px, 4.6vw, 46px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  color: #fff;
+}
+.nl-block-heading em { font-weight: 300; color: var(--nl-accent); }
+.nl-block-note {
+  max-width: 52ch;
+  margin-bottom: 28px;
+  font: 400 16px/1.7 'Lora', Georgia, serif;
+  color: var(--nl-ash);
+}
+@media (max-width: 768px) {
+  .nl-field { flex-basis: 100%; }
+  .nl-submit { width: 100%; }
+  .nl-block-inner { padding: 44px 24px 28px calc(24px + 24px); }
+  .nl-block-inner::before { left: 24px; top: -32px; }
+  .nl-block-inner::after { left: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nl-submit span { transition: none; }
+  .nl-submit:hover span,
+  .nl-submit:active { transform: none; }
+}

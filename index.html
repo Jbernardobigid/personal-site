@@ -1380,30 +1380,10 @@ picture { display: contents; }
   max-width: 540px;
   margin-bottom: 44px;
 }
-.nl-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 28px;
-}
-.nl-field { flex: 1 1 320px; min-width: 0; }
-.nl-form .form-submit { margin-top: 0; flex-shrink: 0; }
-.nl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.nl-status {
-  flex-basis: 100%;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  min-height: 1em;
-  margin: 0;
-}
-.nl-status.is-success { color: var(--terra-light); }
-.nl-status.is-error { color: #c0392b; }
+/* The form itself is styled by assets/newsletter.css, shared with the blog posts. */
 @media (max-width: 768px) {
   #newsletter { padding: 72px 24px 80px; }
   #newsletter::before { left: 24px; }
-  .nl-field { flex: 1 1 100%; }
-  .nl-form .form-submit { width: 100%; justify-content: center; }
 }
 /* Contact side */
 .contato-side { display: flex; flex-direction: column; gap: 40px; }
@@ -2288,18 +2268,20 @@ footer {
 
 <!-- ── Newsletter ────────────────────────────────────────── -->
 <section id="newsletter">
+  <link rel="stylesheet" href="/assets/newsletter.css">
   <div class="nl-inner">
     <div class="nl-eyebrow gsap-hidden">Newsletter · do blog ao seu email</div>
     <h2 class="nl-heading gsap-hidden">Ideias que não<br><em>cabem</em> num post.</h2>
     <p class="nl-note gsap-hidden">
-      Ensaios sobre dados, identidade negra, ciclismo e estratégia — escritos por mim,
+      Ensaios sobre dados, identidade negra, ciclismo e estratégia, escritos por mim,
       direto do blog para a sua caixa de entrada. Sem ruído, sem spam. Cancele quando quiser.
     </p>
-    <form id="newsletter-form" class="nl-form gsap-hidden" novalidate>
+    <form id="newsletter-form" class="nl-form gsap-hidden" data-newsletter
+          action="/api/subscribe" method="post" novalidate>
       <div class="nl-field">
-        <label class="form-label" for="nl-email">Seu email</label>
-        <input class="form-input" type="email" id="nl-email" name="email"
-               placeholder="seu@email.com" required autocomplete="email">
+        <label class="nl-label" for="nl-email">Seu email</label>
+        <input class="nl-input" type="email" id="nl-email" name="email"
+               placeholder="seu@email.com" required autocomplete="email" aria-describedby="nl-status">
       </div>
       <!-- Honeypot: hidden from humans, catches bots -->
       <div class="nl-hp" aria-hidden="true">
@@ -2307,10 +2289,12 @@ footer {
           <input type="text" name="company" tabindex="-1" autocomplete="off">
         </label>
       </div>
-      <button type="submit" class="form-submit" id="nl-submit">Assinar <span>→</span></button>
+      <button type="submit" class="nl-submit" id="nl-submit">Assinar <span aria-hidden="true">→</span></button>
+      <p class="nl-fine"><a href="/privacidade/#newsletter">O que eu guardo e como apagar</a></p>
       <p class="nl-status" id="nl-status" role="status" aria-live="polite"></p>
     </form>
   </div>
+  <script src="/assets/newsletter.js" defer></script>
 </section>
 
 <!-- ── Contato ───────────────────────────────────────────── -->
@@ -2414,71 +2398,6 @@ footer {
   formspree('initForm', { formElement: '#contact-form', formId: 'xzdwegoy' });
 </script>
 <script src="https://unpkg.com/@formspree/ajax@1.1.5/dist/global.js" integrity="sha384-9fQrvHz7unHjhv7e+pJqhvNxPV4tYHHsSn3PxBIEyPTGY8Q/PAKM1sfhL+zTYmhc" crossorigin="anonymous" defer></script>
-
-<!-- ── Newsletter signup → /api/subscribe → Resend ───────── -->
-<script>
-(function () {
-  var form = document.getElementById('newsletter-form');
-  if (!form) return;
-  var statusEl = document.getElementById('nl-status');
-  var btn = document.getElementById('nl-submit');
-  var input = document.getElementById('nl-email');
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  function setStatus(msg, kind) {
-    statusEl.textContent = msg;
-    statusEl.classList.remove('is-success', 'is-error');
-    if (kind) statusEl.classList.add('is-' + kind);
-  }
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    // Honeypot — bots fill the hidden "company" field; humans never see it.
-    if (form.company && form.company.value.trim() !== '') {
-      setStatus('Pronto, você está na lista.', 'success');
-      form.reset();
-      return;
-    }
-    var email = (input.value || '').trim();
-    if (!EMAIL_RE.test(email)) {
-      setStatus('Digite um email válido.', 'error');
-      input.focus();
-      return;
-    }
-    btn.disabled = true;
-    setStatus('Enviando…', null);
-    fetch('/api/subscribe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, company: '' })
-    })
-      .then(function (r) {
-        // The body is not always ours: a rate-limited request is answered by the Vercel
-        // Firewall before it reaches the function, with its own JSON (or none at all).
-        return r.json().catch(function () { return null; })
-          .then(function (d) { return { ok: r.ok, status: r.status, d: d }; });
-      })
-      .then(function (res) {
-        if (res.ok && res.d && res.d.ok) {
-          setStatus(res.d.already ? 'Você já está na lista. Obrigado!' : 'Pronto! Você está na lista. 🖤', 'success');
-          form.reset();
-        } else {
-          // Only show an error the function wrote. The Firewall's 429 carries an object
-          // in "error", which would otherwise render as "[object Object]".
-          var message = res.status === 429
-            ? 'Muitas tentativas. Tente de novo em alguns minutos.'
-            : (res.d && typeof res.d.error === 'string' && res.d.error) || 'Não foi possível inscrever agora.';
-          setStatus(message, 'error');
-          btn.disabled = false;
-        }
-      })
-      .catch(function () {
-        setStatus('Erro de conexão. Tente de novo.', 'error');
-        btn.disabled = false;
-      });
-  });
-})();
-</script>
 
 <script>
 gsap.registerPlugin(ScrollTrigger);

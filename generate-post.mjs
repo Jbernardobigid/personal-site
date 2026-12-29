@@ -27,6 +27,7 @@ import { researchTopic, deriveResearchQuery } from './research.mjs';
 import { promptDateBlock } from './prompt-date.mjs';
 import { writeJson } from './claude-models.mjs';
 import { sanitizeContent, jsonLdScript } from './post-sanitize.mjs';
+import { insertNewsletterBlock } from './newsletter-block.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BLOG_DIR    = path.join(__dirname, 'blog');
@@ -526,7 +527,9 @@ ${faq.map(({ question, answer }) => `<h3>${escapeHtml(question)}</h3>\n<p>${esca
     }
   });
 
-  return `<!DOCTYPE html>
+  // The newsletter block goes in through the same function the backfill uses, so a new
+  // post and an updated old one carry identical markup.
+  return insertNewsletterBlock(`<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -692,7 +695,7 @@ ${relatedHtml}
   <span class="footer-tag">Estética encontra Estratégia.</span>
 </footer>
 </body>
-</html>`;
+</html>`);
 }
 
 /* ── Blog index list item ─────────────────────────────────── */
