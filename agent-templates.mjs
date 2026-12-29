@@ -158,7 +158,7 @@ STRUCTURAL REQUIREMENTS
 5. DESIGN FIDELITY: Extract from the reference image:
    - Exact background color (not a generic guess)
    - All decorative elements: bars, dividers, shapes, geometric accents
-   - @jotabernardO handle element if visible
+   - @jotabernard0 handle (it ends in a zero) element if visible
    - Color palette — use the exact accent colors seen in the design
    - The brand accent color is approximately #C8A96E (gold/tan)
 
