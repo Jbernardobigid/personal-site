@@ -28,7 +28,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import Anthropic from '@anthropic-ai/sdk';
 import { writeJson } from './claude-models.mjs';
-import { stalestIdeas } from './topic-rotation.mjs';
+import { recordPick, stalestIdeas } from './topic-rotation.mjs';
 import { describeDay, promptDateBlock } from './prompt-date.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -59,18 +59,26 @@ function loadBank() {
   return bank.ideas;
 }
 
+// The ledger is shared with pick-photo-topic.mjs, which keeps more fields in it: carry
+// over whatever this script does not know, or the 90-day rule loses its memory.
 function loadUsed() {
   try {
     const u = JSON.parse(fs.readFileSync(USED_PATH, 'utf8'));
-    return { usedIds: u.usedIds ?? [], recentTitles: u.recentTitles ?? [], recentCategories: u.recentCategories ?? [] };
-  } catch { return { usedIds: [], recentTitles: [], recentCategories: [] }; }
+    return { ...u, usedIds: u.usedIds ?? [], recentTitles: u.recentTitles ?? [], recentCategories: u.recentCategories ?? [] };
+  } catch (err) {
+    // Only a missing file means "nothing used yet". Overwriting a damaged one loses the history.
+    if (err.code !== 'ENOENT') throw new Error(`cannot read ${path.basename(USED_PATH)}: ${err.message}`);
+    return { usedIds: [], recentTitles: [], recentCategories: [] };
+  }
 }
 
-function saveUsed(used, pickedId, title, category) {
+function saveUsed(used, idea, title, category) {
+  const pickedId = idea?.id;
   const usedIds = pickedId ? [...used.usedIds, pickedId] : used.usedIds;
   const recentTitles = [...used.recentTitles, title].slice(-RECENT_TITLES_KEPT);
   const recentCategories = [...used.recentCategories, category ?? 'seed'].slice(-4);
-  fs.writeFileSync(USED_PATH, JSON.stringify({ usedIds, recentTitles, recentCategories }, null, 2), 'utf8');
+  const next = { ...used, usedIds, recentTitles, recentCategories };
+  fs.writeFileSync(USED_PATH, JSON.stringify(idea ? recordPick(next, idea) : next, null, 2), 'utf8');
 }
 
 // Performance loop (Phase 4 Step 3): ig-feedback.mjs writes ig-performance.json;
@@ -296,7 +304,7 @@ async function main() {
   fs.writeFileSync(OUT_PATH, JSON.stringify({ ...concept, pillar: 'cycling', generatedAt: new Date().toISOString() }, null, 2), 'utf8');
   const pickedId = seed ? null : concept.bankId;
   const category = ideas.find(i => i.id === concept.bankId)?.category ?? null;
-  saveUsed(used, pickedId && pickedId !== 'seed' ? pickedId : null, concept.title, category);
+  saveUsed(used, ideas.find((i) => i.id === pickedId) ?? null, concept.title, category);
   console.log(`\nWritten: cycling-topic.json${pickedId && pickedId !== 'seed' ? ` (bank id ${pickedId} marked used)` : ''}`);
   console.log(JSON.stringify({ success: true, title: concept.title, bankId: concept.bankId, usesStrava: concept.usesStrava }));
 }

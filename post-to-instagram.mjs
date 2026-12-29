@@ -13,6 +13,9 @@
  *   node post-to-instagram.mjs publish-reel --video-url <url> [--caption-file <file>] [--dry-run]
  *
  * Flow: stage → git commit + push social/ → wait for Vercel deploy → publish-carousel.
+ *
+ * Imported functions throw; only the command line exits. publish-approved.mjs builds
+ * its own publish sequence from instagramClient() and waitForContainer().
  */
 
 import './load-env.mjs';
@@ -30,17 +33,21 @@ const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
 
 const REEL_STATUS_POLL_MS = 10_000;
 const REEL_STATUS_TIMEOUT_MS = 5 * 60_000;
-const MAX_CAROUSEL_SLIDES = 10;
+const REQUEST_TIMEOUT_MS = 60_000;
+export const MAX_CAROUSEL_SLIDES = 10;
+// Graph error codes that mean "something broke on Meta's side", not "your request was refused".
+const UNKNOWN_OUTCOME_CODES = [-2, -1, 1, 2];
 
 /* ── Graph API helpers ─────────────────────────────────────── */
+
+/** A wrong invocation or missing setup. The command line prints it as is and exits 1. */
+export class UsageError extends Error {}
 
 export function requireEnv() {
   const token = process.env.INSTAGRAM_ACCESS_TOKEN;
   const igUserId = process.env.INSTAGRAM_USER_ID;
   if (!token || !igUserId) {
-    console.error('Missing INSTAGRAM_ACCESS_TOKEN / INSTAGRAM_USER_ID in .env.');
-    console.error('Follow docs/setup-meta-and-notion.md Part A, then retry.');
-    process.exit(1);
+    throw new UsageError('Missing INSTAGRAM_ACCESS_TOKEN / INSTAGRAM_USER_ID in .env.\nFollow docs/setup-meta-and-notion.md Part A, then retry.');
   }
   return { token, igUserId };
 }
@@ -54,20 +61,148 @@ export async function graphCall(method, apiPath, params) {
     init.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
     init.body = new URLSearchParams(params).toString();
   }
-  const res = await fetch(url, init);
-  const body = await res.json();
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  let body;
+  try {
+    body = await res.json();
+  } catch (cause) {
+    const msg = `Graph API ${method} ${apiPath} failed — unreadable reply (HTTP ${res.status})`;
+    throw Object.assign(new Error(msg, { cause }), { status: res.status });
+  }
   if (!res.ok || body.error) {
     const msg = body.error ? `${body.error.type}: ${body.error.message}` : `HTTP ${res.status}`;
-    throw new Error(`Graph API ${method} ${apiPath} failed — ${msg}`);
+    throw Object.assign(new Error(`Graph API ${method} ${apiPath} failed — ${msg}`), {
+      status: res.status,
+      graphError: body.error,
+    });
   }
   return body;
 }
 
+/**
+ * True only when a failed media_publish proves nothing went out: a 4xx that Graph
+ * explains and does not call temporary. Timeouts, 5xx and unreadable replies do not.
+ */
+export function isDefiniteRejection(err) {
+  const detail = err?.graphError;
+  return !!detail && err.status >= 400 && err.status < 500
+    && !detail.is_transient && !UNKNOWN_OUTCOME_CODES.includes(detail.code);
+}
+
+const TEMPORARY_CODES = [...UNKNOWN_OUTCOME_CODES, 4, 17, 32, 613];   // Meta's side, or a rate limit
+
+/** True when the same request may well work in a few minutes: network, 5xx, rate limits. */
+export function isTemporary(err) {
+  if (['TimeoutError', 'AbortError'].includes(err?.name) || err?.message === 'fetch failed') return true;
+  if (err?.status >= 500 || err?.status === 429) return true;
+  return !!err?.graphError && (!!err.graphError.is_transient || TEMPORARY_CODES.includes(err.graphError.code));
+}
+
 async function assertUrlReachable(url) {
-  const res = await fetch(url, { method: 'HEAD' });
+  const res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   if (!res.ok) {
-    throw new Error(`Media URL not reachable (HTTP ${res.status}): ${url}\nDid you commit+push social/ and wait for the Vercel deploy?`);
+    const msg = `Media URL not reachable (HTTP ${res.status}): ${url}\nDid you commit+push social/ and wait for the Vercel deploy?`;
+    throw Object.assign(new Error(msg), { status: res.status });
   }
+}
+
+/* ── publishing steps ──────────────────────────────────────── */
+
+async function createCarouselContainer(post, { urls, caption }) {
+  console.log(`Creating ${urls.length} carousel item containers...`);
+  const children = [];
+  for (const u of urls) {
+    const child = await post({ image_url: u, is_carousel_item: 'true' });
+    children.push(child.id);
+  }
+  console.log('Creating carousel container...');
+  return post({ media_type: 'CAROUSEL', children: children.join(','), caption });
+}
+
+/**
+ * The Instagram calls a publish is made of.
+ * @param {{ token: string, igUserId: string }} account
+ * @param {typeof graphCall} [call]
+ */
+export function instagramClient({ token, igUserId }, call = graphCall) {
+  const post = (params) => call('POST', `/${igUserId}/media`, { ...params, access_token: token });
+
+  return {
+    assertReachable: assertUrlReachable,
+
+    /** Newest posts on the profile, whoever made them. */
+    async newestMedia(limit) {
+      const fields = limit === 1 ? 'id,timestamp' : 'id,timestamp,caption';
+      const body = await call('GET', `/${igUserId}/media`, { fields, limit: String(limit), access_token: token });
+      if (!Array.isArray(body.data)) throw new Error('Graph API returned no media list');
+      return body.data;
+    },
+
+    /** @returns {Promise<string>} container id. kind: REELS | CAROUSEL | IMAGE */
+    async createContainer({ kind, urls, videoUrl, caption }) {
+      if (kind === 'CAROUSEL') return (await createCarouselContainer(post, { urls, caption })).id;
+      console.log(kind === 'REELS' ? 'Creating Reel container...' : 'Creating single-image container...');
+      const params = kind === 'REELS'
+        ? { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: 'true' }
+        : { image_url: urls[0], caption };
+      return (await post(params)).id;
+    },
+
+    containerStatus: (containerId) => call('GET', `/${containerId}`, {
+      fields: 'status_code,status',
+      access_token: token,
+    }),
+
+    async publish(containerId) {
+      const published = await call('POST', `/${igUserId}/media_publish`, {
+        creation_id: containerId,
+        access_token: token,
+      });
+      if (!published.id) throw new Error('media_publish replied without a media id');
+      return published.id;
+    },
+  };
+}
+
+/**
+ * Instagram fetches remote media asynchronously, and publishing before the container is
+ * FINISHED returns "Media ID is not available". Poll until it settles or time runs out.
+ * @param {(id: string) => Promise<{ status_code: string, status?: string }>} getStatus
+ * @param {{ now?: () => number, sleep?: (ms: number) => Promise<void>, onPollError?: (e: Error) => void }} [options]
+ *   Without onPollError a failed status request is thrown.
+ * @returns {Promise<{ state: string, detail?: string }>} FINISHED | ERROR | EXPIRED | PUBLISHED | PENDING
+ */
+export async function waitForContainer(containerId, getStatus, {
+  now = Date.now,
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
+  onPollError,
+} = {}) {
+  const deadline = now() + REEL_STATUS_TIMEOUT_MS;
+  while (now() < deadline) {
+    try {
+      const status = await getStatus(containerId);
+      if (['FINISHED', 'ERROR', 'EXPIRED', 'PUBLISHED'].includes(status.status_code)) {
+        return { state: status.status_code, detail: status.status };
+      }
+      console.log(`  processing (${status.status_code})...`);
+    } catch (e) {
+      if (!onPollError) throw e;
+      onPollError(e);
+    }
+    await sleep(REEL_STATUS_POLL_MS);
+  }
+  return { state: 'PENDING' };
+}
+
+async function waitAndPublish(client, containerId) {
+  const { state, detail } = await waitForContainer(containerId, client.containerStatus);
+  if (state === 'ERROR') throw new Error(`Video processing failed: ${detail || 'no detail from API'}`);
+  if (state === 'PENDING') throw new Error('Timed out waiting for video processing (5 min). Check the container status later.');
+  if (state !== 'FINISHED') throw new Error(`Container is ${state}, nothing was published by this run.`);
+  console.log('Publishing...');
+  const mediaId = await client.publish(containerId);
+  console.log(`Published. IG media id: ${mediaId}`);
+  return mediaId;
 }
 
 /* ── check ─────────────────────────────────────────────────── */
@@ -94,8 +229,7 @@ async function cmdCheck() {
 export function cmdStage(carouselDir) {
   const srcDir = path.isAbsolute(carouselDir) ? carouselDir : path.join(__dirname, carouselDir);
   if (!fs.existsSync(srcDir)) {
-    console.error(`Carousel folder not found: ${srcDir}`);
-    process.exit(1);
+    throw new UsageError(`Carousel folder not found: ${srcDir}`);
   }
   const id = path.basename(srcDir);
   const destDir = path.join(SOCIAL_DIR, id);
@@ -103,8 +237,7 @@ export function cmdStage(carouselDir) {
 
   const files = fs.readdirSync(srcDir).filter((f) => f.endsWith('.png') || f === 'caption.txt');
   if (!files.some((f) => f.endsWith('.png'))) {
-    console.error(`No PNG slides found in ${srcDir}.`);
-    process.exit(1);
+    throw new UsageError(`No PNG slides found in ${srcDir}.`);
   }
   for (const f of files) {
     fs.copyFileSync(path.join(srcDir, f), path.join(destDir, f));
@@ -124,8 +257,7 @@ export function readCaption(dir, captionFileArg) {
     ? (path.isAbsolute(captionFileArg) ? captionFileArg : path.join(__dirname, captionFileArg))
     : path.join(dir, 'caption.txt');
   if (!fs.existsSync(captionPath)) {
-    console.error(`Caption file not found: ${captionPath}`);
-    process.exit(1);
+    throw new UsageError(`Caption file not found: ${captionPath}`);
   }
   const raw = fs.readFileSync(captionPath, 'utf8');
   // generate-carousel.mjs wraps the actual caption between ───── divider lines,
@@ -142,25 +274,21 @@ export function readCaption(dir, captionFileArg) {
  *   passes the Notion card's caption, so edits made during review are what goes live.
  */
 export async function cmdPublishCarousel(id, { dryRun, captionFile, caption: captionOverride } = {}) {
-  const { token, igUserId } = requireEnv();
+  const account = requireEnv();
   if (!SITE_URL) {
-    console.error('SITE_URL missing from .env — needed to build public media URLs.');
-    process.exit(1);
+    throw new UsageError('SITE_URL missing from .env — needed to build public media URLs.');
   }
   const dir = path.join(SOCIAL_DIR, id);
   if (!fs.existsSync(dir)) {
-    console.error(`Not staged: social/${id}/ — run the stage command first.`);
-    process.exit(1);
+    throw new UsageError(`Not staged: social/${id}/ — run the stage command first.`);
   }
 
   const pngs = fs.readdirSync(dir).filter((f) => f.endsWith('.png')).sort();
   if (pngs.length === 0) {
-    console.error(`No PNGs in social/${id}/.`);
-    process.exit(1);
+    throw new UsageError(`No PNGs in social/${id}/.`);
   }
   if (pngs.length > MAX_CAROUSEL_SLIDES) {
-    console.error(`Instagram allows at most ${MAX_CAROUSEL_SLIDES} slides; found ${pngs.length}.`);
-    process.exit(1);
+    throw new UsageError(`Instagram allows at most ${MAX_CAROUSEL_SLIDES} slides; found ${pngs.length}.`);
   }
 
   const caption = captionOverride ?? readCaption(dir, captionFile);
@@ -176,82 +304,25 @@ export async function cmdPublishCarousel(id, { dryRun, captionFile, caption: cap
   console.log('Verifying media URLs are live...');
   for (const u of urls) await assertUrlReachable(u);
 
-  let creationId;
-  if (urls.length === 1) {
-    console.log('Creating single-image container...');
-    const container = await graphCall('POST', `/${igUserId}/media`, {
-      image_url: urls[0],
-      caption,
-      access_token: token,
-    });
-    creationId = container.id;
-  } else {
-    console.log(`Creating ${urls.length} carousel item containers...`);
-    const childIds = [];
-    for (const u of urls) {
-      const child = await graphCall('POST', `/${igUserId}/media`, {
-        image_url: u,
-        is_carousel_item: 'true',
-        access_token: token,
-      });
-      childIds.push(child.id);
-    }
-    console.log('Creating carousel container...');
-    const container = await graphCall('POST', `/${igUserId}/media`, {
-      media_type: 'CAROUSEL',
-      children: childIds.join(','),
-      caption,
-      access_token: token,
-    });
-    creationId = container.id;
-  }
-
-  // Instagram fetches the remote image(s) asynchronously. Publishing before the
-  // container reaches FINISHED returns "Media ID is not available" — so wait,
-  // exactly as the Reel path does.
+  const client = instagramClient(account);
+  const kind = urls.length === 1 ? 'IMAGE' : 'CAROUSEL';
+  const containerId = await client.createContainer({ kind, urls, caption });
   console.log('Waiting for Instagram to process the container...');
-  await waitForContainerReady(creationId, token);
-
-  console.log('Publishing...');
-  const published = await graphCall('POST', `/${igUserId}/media_publish`, {
-    creation_id: creationId,
-    access_token: token,
-  });
-  console.log(`Published. IG media id: ${published.id}`);
-  return published.id;
+  return waitAndPublish(client, containerId);
 }
 
 /* ── publish: reel ─────────────────────────────────────────── */
 
-async function waitForContainerReady(containerId, token) {
-  const deadline = Date.now() + REEL_STATUS_TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    const status = await graphCall('GET', `/${containerId}`, {
-      fields: 'status_code,status',
-      access_token: token,
-    });
-    if (status.status_code === 'FINISHED') return;
-    if (status.status_code === 'ERROR') {
-      throw new Error(`Video processing failed: ${status.status || 'no detail from API'}`);
-    }
-    console.log(`  processing (${status.status_code})...`);
-    await new Promise((r) => setTimeout(r, REEL_STATUS_POLL_MS));
-  }
-  throw new Error('Timed out waiting for video processing (5 min). Check the container status later.');
-}
-
 export async function cmdPublishReel({ videoUrl, captionFile, caption, dryRun }) {
-  const { token, igUserId } = requireEnv();
+  const account = requireEnv();
   if (!videoUrl) {
-    console.error('Missing --video-url <public mp4 url>.');
-    process.exit(1);
+    throw new UsageError('Missing --video-url <public mp4 url>.');
   }
   let captionText = caption || '';
   if (captionFile) {
     const p = path.isAbsolute(captionFile) ? captionFile : path.join(__dirname, captionFile);
     if (!fs.existsSync(p)) {
-      console.error(`Caption file not found: ${p}`);
-      process.exit(1);
+      throw new UsageError(`Caption file not found: ${p}`);
     }
     captionText = fs.readFileSync(p, 'utf8').trim();
   }
@@ -262,25 +333,10 @@ export async function cmdPublishReel({ videoUrl, captionFile, caption, dryRun })
     return;
   }
 
-  console.log('Creating Reel container...');
-  const container = await graphCall('POST', `/${igUserId}/media`, {
-    media_type: 'REELS',
-    video_url: videoUrl,
-    caption: captionText,
-    share_to_feed: 'true',
-    access_token: token,
-  });
-
+  const client = instagramClient(account);
+  const containerId = await client.createContainer({ kind: 'REELS', videoUrl, caption: captionText });
   console.log('Waiting for Instagram to process the video...');
-  await waitForContainerReady(container.id, token);
-
-  console.log('Publishing...');
-  const published = await graphCall('POST', `/${igUserId}/media_publish`, {
-    creation_id: container.id,
-    access_token: token,
-  });
-  console.log(`Published. IG media id: ${published.id}`);
-  return published.id;
+  return waitAndPublish(client, containerId);
 }
 
 /* ── CLI ───────────────────────────────────────────────────── */
@@ -331,7 +387,7 @@ async function main() {
 const isCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isCli) {
   main().catch((err) => {
-    console.error(`\nFailed: ${err.message}`);
+    console.error(err instanceof UsageError ? err.message : `\nFailed: ${err.message}`);
     process.exit(1);
   });
 }
