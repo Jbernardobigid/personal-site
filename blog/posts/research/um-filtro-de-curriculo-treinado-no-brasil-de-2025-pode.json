@@ -1,0 +1,70 @@
+{
+  "topic": "taxa de desemprego jovens mulheres negras 18 a 24 anos PNAD Contínua rendimento médio comparado homens brancos IBGE",
+  "slug": "um-filtro-de-curriculo-treinado-no-brasil-de-2025-pode",
+  "generated_at": "2026-12-31T12:01:09.416Z",
+  "sources": [
+    "https://francesnews.com.br/post/2026/06/05/26555-estudo-aponta-que-desemprego-entre-mulheres-negras-jovens-chega-a-247",
+    "https://sitraemfa.org.br/mulheres-jovens-e-negras-sao-as-mais-afetadas-pelo-desemprego-e-informalidade",
+    "https://almapreta.com.br/sessao/cotidiano/brasil-desemprego-mulheres-negras",
+    "https://www.gov.br/trabalho-e-emprego/pt-br/pdfs/1806_revista-3_dieeese_2025.pdf",
+    "https://radiopeaobrasil.com.br/mulheres-negras-jovens-enfrentam-os-piores-indicadores-no-mercado-de-trabalho",
+    "https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/15693-pnad-continua-taxa-de-desocupacao-cai-em-11-das-27-ufs-no-2-trimestre-de-2017",
+    "https://www.oliberal.com/brasil/desemprego-entre-mulheres-negras-jovens-chega-a-24-7-aponta-estudo-1.1130463",
+    "https://revistaraca.com.br/jovens-mulheres-negras-enfrentam-mais-desemprego-informalidade-e-desigualdade-salarial-no-brasil",
+    "https://sp.cut.org.br/noticias/mulheres-jovens-e-negras-sao-as-mais-afetadas-pelo-desemprego-e-informalidade-c198"
+  ],
+  "insights": [
+    "A taxa de desemprego para mulheres negras jovens de 18 a 24 anos é de 16,5%, o que representa 1,6 vez mais do que a taxa de homens brancos na mesma faixa etária.",
+    "As mulheres negras jovens ganham em média 46,5% do rendimento dos homens brancos.",
+    "Em 2023, a taxa de desemprego para jovens mulheres negras foi de 18,3%, três vezes maior que a de homens brancos, que foi de 5,1%.",
+    "Entre adolescentes de 14 a 17 anos, a taxa de desocupação de mulheres negras chega a 24,7%, indicando desigualdades desde a adolescência.",
+    "As desigualdades estruturais no mercado de trabalho persistem, mesmo com avanços em educação e renda."
+  ],
+  "stats": [
+    {
+      "value": "16,5%",
+      "context": "taxa de desemprego para mulheres negras jovens de 18 a 24 anos",
+      "source": "https://revistaraca.com.br/jovens-mulheres-negras-enfrentam-mais-desemprego-informalidade-e-desigualdade-salarial-no-brasil"
+    },
+    {
+      "value": "46,5%",
+      "context": "rendimento médio das mulheres negras jovens em comparação aos homens brancos",
+      "source": "https://revistaraca.com.br/jovens-mulheres-negras-enfrentam-mais-desemprego-informalidade-e-desigualdade-salarial-no-brasil"
+    },
+    {
+      "value": "18,3%",
+      "context": "taxa de desemprego para jovens mulheres negras em 2023",
+      "source": "https://sitraemfa.org.br/mulheres-jovens-e-negras-sao-as-mais-afetadas-pelo-desemprego-e-informalidade"
+    },
+    {
+      "value": "24,7%",
+      "context": "taxa de desocupação de mulheres negras entre 14 e 17 anos",
+      "source": "https://www.oliberal.com/brasil/desemprego-entre-mulheres-negras-jovens-chega-a-24-7-aponta-estudo-1.1130463"
+    },
+    {
+      "value": "5,1%",
+      "context": "taxa de desemprego para homens brancos na mesma faixa etária em 2023",
+      "source": "https://sitraemfa.org.br/mulheres-jovens-e-negras-sao-as-mais-afetadas-pelo-desemprego-e-informalidade"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "As mulheres negras jovens continuam registrando os piores resultados em indicadores como taxa de desocupação, informalidade, desalento e rendimento.",
+      "attribution": "https://radiopeaobrasil.com.br/mulheres-negras-jovens-enfrentam-os-piores-indicadores-no-mercado-de-trabalho"
+    },
+    {
+      "text": "As desigualdades aparecem desde a adolescência.",
+      "attribution": "https://francesnews.com.br/post/2026/06/05/26555-estudo-aponta-que-desemprego-entre-mulheres-negras-jovens-chega-a-247"
+    }
+  ],
+  "time_series": [],
+  "summary": "As mulheres negras jovens enfrentam taxas de desemprego significativamente mais altas do que seus pares brancos, com uma taxa de 16,5% para a faixa etária de 18 a 24 anos. Além disso, seus rendimentos médios são drasticamente inferiores, representando apenas 46,5% do que ganham os homens brancos, evidenciando desigualdades persistentes no mercado de trabalho.",
+  "pillar": "technology",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2026-12-31-um-filtro-de-curriculo-treinado-no-brasil-de-2025-pode.html",
+  "signal": {
+    "title": "JOVENS MULHERES NEGRAS ENFRENTAM MAIS DESEMPREGO, INFORMALIDADE E DESIGUALDADE SALARIAL NO BRASIL",
+    "source": "Revista Raça",
+    "url": "https://revistaraca.com.br/jovens-mulheres-negras-enfrentam-mais-desemprego-informalidade-e-desigualdade-salarial-no-brasil/",
+    "date": "2026-12-30T18:00:03.000Z"
+  }
+}
