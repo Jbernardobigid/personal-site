@@ -1,0 +1,72 @@
+{
+  "topic": "patinetes elétricos compartilhados uso crescimento dados acidentes Campo Grande MS",
+  "slug": "campo-grande-rodou-370-mil-quilometros-de-patinete-e-o-mapa",
+  "generated_at": "2027-01-01T12:00:42.326Z",
+  "sources": [
+    "https://www.campograndenews.com.br/enquetes/para-40-patinetes-eletricos-criaram-mais-problemas-em-campo-grande",
+    "https://jornaldobras.com.br/noticia/142671/jet-completa-tres-meses-em-campo-grande-com-mais-de-170-mil-viagens-em-patinetes-eletricos",
+    "https://www.youtube.com/watch?v=mqyRQSKYjsI",
+    "https://www.instagram.com/p/DeZgthnxrxb",
+    "https://g1.globo.com/ms/mato-grosso-do-sul/noticia/2026/07/08/patinetes-eletricos-compartilhados-comecam-a-circular-em-campo-grande-veja-regras-e-precos.ghtml",
+    "https://jetshr.com.br/cidades/campo-grande",
+    "https://www.instagram.com/reel/DbZJ2PJzMxK",
+    "https://www.facebook.com/cgrnews/videos/desde-que-campo-grande-passou-a-ter-patinetes-el%C3%A9tricos-de-uso-coletivo-nas-ruas/1352159266385182",
+    "https://www.campogrande.ms.gov.br/cgnoticias/noticia/patinetes-eletricos-iniciam-fase-de-testes-em-campo-grande",
+    "https://www.instagram.com/reel/Dai6RuRpZQm?hl=en",
+    "https://www.instagram.com/p/DbDiAG4Egra"
+  ],
+  "insights": [
+    "Os patinetes elétricos compartilhados começaram a circular em Campo Grande em 7 de julho de 2026, inicialmente com 400 equipamentos disponíveis para aluguel.",
+    "Nos primeiros 49 dias de operação, foram registradas cerca de 110 mil viagens, com uma média de aproximadamente 2.245 deslocamentos por dia.",
+    "Após três meses de operação, a JET contabilizou mais de 170 mil viagens e cerca de 60 mil usuários cadastrados.",
+    "Os patinetes percorreram aproximadamente 370 mil quilômetros nos primeiros quatro meses de operação.",
+    "A percepção pública sobre os patinetes é mista, com 40% dos entrevistados acreditando que criaram mais problemas na cidade."
+  ],
+  "stats": [
+    {
+      "value": "110000",
+      "context": "número de viagens registradas nos primeiros 49 dias de operação",
+      "source": "https://www.campograndenews.com.br/enquetes/para-40-patinetes-eletricos-criaram-mais-problemas-em-campo-grande"
+    },
+    {
+      "value": "170000",
+      "context": "número total de viagens após três meses de operação",
+      "source": "https://jornaldobras.com.br/noticia/142671/jet-completa-tres-meses-em-campo-grande-com-mais-de-170-mil-viagens-em-patinetes-eletricos"
+    },
+    {
+      "value": "60000",
+      "context": "número de usuários cadastrados no aplicativo GO JET",
+      "source": "https://jornaldobras.com.br/noticia/142671/jet-completa-tres-meses-em-campo-grande-com-mais-de-170-mil-viagens-em-patinetes-eletricos"
+    },
+    {
+      "value": "370000",
+      "context": "quilômetros percorridos pelos patinetes nos primeiros quatro meses",
+      "source": "https://www.instagram.com/p/DeZgthnxrxb"
+    },
+    {
+      "value": "40%",
+      "context": "percentual de pessoas que acreditam que os patinetes criaram mais problemas na cidade",
+      "source": "https://www.campograndenews.com.br/enquetes/para-40-patinetes-eletricos-criaram-mais-problemas-em-campo-grande"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A experiência foi avaliada positivamente pela Prefeitura.",
+      "attribution": "https://www.campograndenews.com.br/enquetes/para-40-patinetes-eletricos-criaram-mais-problemas-em-campo-grande"
+    },
+    {
+      "text": "O serviço de patinetes elétricos compartilhados já soma mais de 170 mil viagens realizadas.",
+      "attribution": "https://jornaldobras.com.br/noticia/142671/jet-completa-tres-meses-em-campo-grande-com-mais-de-170-mil-viagens-em-patinetes-eletricos"
+    }
+  ],
+  "time_series": [],
+  "summary": "Os patinetes elétricos compartilhados em Campo Grande, MS, começaram a operar em julho de 2026 e rapidamente ganharam popularidade, com mais de 170 mil viagens registradas em três meses. Apesar do crescimento no uso, a percepção pública é dividida, com uma parte significativa da população expressando preocupações sobre os impactos do serviço.",
+  "pillar": "cycling",
+  "post_url": "https://www.jorgebernardo.tech/blog/posts/2027-01-01-campo-grande-rodou-370-mil-quilometros-de-patinete-e-o-mapa.html",
+  "signal": {
+    "title": "Patinetes elétricos mudam a paisagem urbana de Campo Grande",
+    "source": "Capital News",
+    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPT0k3dEN5UWFXMXRhemxsOVRRUjdMSTZmeW90ZjZPTG5EaVdZWkhua0Y5MGhNeEhFNGxEYk9RRTdNc1dIOFpVc3JpUG9qSFNDb2pMQmlTcVRmZzVXdHdSdTVVYThWRUhnM1RDWXIyWU4yM3BENUJaT3dfNm83VmJ2Y2tEcjB1dTQ3QzVmOVJFQjNkaU1RMXgybEdGWkIwVWllTmI0b0hwYVl4ZjZEdl9GZXU0LVZPZTQ?oc=5",
+    "date": "2027-01-01T11:51:00.000Z"
+  }
+}

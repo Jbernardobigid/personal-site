@@ -5,8 +5,16 @@
     <link>https://www.jorgebernardo.tech/blog/</link>
     <description>Ensaios sobre tecnologia, identidade negra, ciclismo, carreira e empreendedorismo.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Thu, 31 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://www.jorgebernardo.tech/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>O mapa dos patinetes de Campo Grande ficou no app</title>
+      <link>https://www.jorgebernardo.tech/blog/posts/2027-01-01-campo-grande-rodou-370-mil-quilometros-de-patinete-e-o-mapa.html</link>
+      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2027-01-01-campo-grande-rodou-370-mil-quilometros-de-patinete-e-o-mapa.html</guid>
+      <pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate>
+      <description>Os patinetes de Campo Grande rodaram 370 mil km em quatro meses. Esse mapa de desejo da cidade ficou com uma empresa, e quem pedala nunca foi contado assim.</description>
+      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2027-01-01-campo-grande-rodou-370-mil-quilometros-de-patinete-e-o-mapa.jpg" length="229001" type="image/jpeg"/>
+    </item>
     <item>
       <title>A IA de RH pode aprender que a jovem negra vale 46,5%</title>
       <link>https://www.jorgebernardo.tech/blog/posts/2026-12-31-um-filtro-de-curriculo-treinado-no-brasil-de-2025-pode.html</link>
@@ -158,14 +166,6 @@
       <pubDate>Wed, 25 Nov 2026 12:00:00 GMT</pubDate>
       <description>Em 2025, 172 mil crianças foram registradas sem o nome do pai. Para famílias negras, que já perderam tanto arquivo, essa linha em branco pesa duas vezes.</description>
       <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-11-25-meu-nome-na-certidao-do-meu-filho-e-o-primeiro-documento-da.jpg" length="129572" type="image/jpeg"/>
-    </item>
-    <item>
-      <title>A aula de IA que falta ao empreendedor negro</title>
-      <link>https://www.jorgebernardo.tech/blog/posts/2026-11-23-a-empreendedora-negra-ja-vende-pela-tela-a-proxima-aula-de.html</link>
-      <guid isPermaLink="true">https://www.jorgebernardo.tech/blog/posts/2026-11-23-a-empreendedora-negra-ja-vende-pela-tela-a-proxima-aula-de.html</guid>
-      <pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate>
-      <description>Cursos gratuitos de IA para empreendedores negros chegam em boa hora. Mas usar a ferramenta é metade da lição: a outra é saber o que ela leva do seu negócio.</description>
-      <enclosure url="https://www.jorgebernardo.tech/blog/posts/images/2026-11-23-a-empreendedora-negra-ja-vende-pela-tela-a-proxima-aula-de.jpg" length="58962" type="image/jpeg"/>
     </item>
   </channel>
 </rss>
